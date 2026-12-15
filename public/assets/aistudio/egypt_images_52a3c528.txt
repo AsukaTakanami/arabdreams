@@ -1,0 +1,1439 @@
+<?php
+
+//i will just use the image links
+
+//Update: Most Gettyimage links have been replaced by more obscure sources
+//Update: the Discord links have stopped working, please contact me for them instead
+
+//EVT A THIRD WORLD SCORE
+$image1954a="https://muammargadhafi.files.wordpress.com/2010/06/be060370qd3.jpg?w=640"; //https://muammargadhafi.wordpress.com/2010/12/12/my-notebook-muammar-al-gadhafi-in-my-opinion/a-nasser-and-a-sukarno-toast-with-j-nehru/
+$imagea954a1="https://images.immediate.co.uk/production/volatile/sites/7/2017/04/Africas-proxy-cold-war-01-9e1aa53.jpg"; //https://www.historyextra.com/period/20th-century/africa-cold-war-proxy-wars-decolonistation/
+
+//EVT B POWER STRUGGLE
+$image1954b="https://cdn.discordapp.com/attachments/552132601205358593/928389177232474152/gettyimages-961804046-612x612.jpg"; //https://www.alaraby.co.uk/عسكرة-الدولة-المصرية-0?amp
+//Nasser in charge
+$image1954b1="https://upload.wikimedia.org/wikipedia/commons/e/e1/Naguib_%26_Nasser_in_military_uniform.jpg"; //https://commons.wikimedia.org/wiki/File:Naguib_%26_Nasser_in_military_uniform.jpg
+//Naguib stay
+$image1954b2="https://en.wikipedia.org/wiki/Egyptian_revolution_of_1952#/media/File:1953_Egypt_revolution_celebrations.jpg"; //https://en.wikipedia.org/wiki/Egyptian_revolution_of_1952
+
+//EVT C NASSER POPULARITY
+$image1954c="https://egyptianstreets.com/wp-content/uploads/2018/07/2015-635732486379578184-957.jpg";
+$image1954c1="https://egyptianstreets.com/wp-content/uploads/2018/07/2015-635732486379578184-957.jpg"; //https://egyptianstreets.com/2018/07/23/on-this-day-egypts-remarkable-1952-revolution-anniversary/
+
+//EVT D EGYPT COUP NASSER FAIL (UNTIMED)
+$image1954d="https://www.alghad.tv/s3/files/styles/drimage_improved_focal_1200_800/s3/2021-10/5.jpg.webp"; //https://www.alghad.tv/حرب-الاستنزاف-الطريق-الوحيد-إلى-نصر-أ/
+
+//EVT E NAGUIB'S BACK
+$image1954e="https://web.archive.org/web/20230330215913im_/https://www.sis.gov.eg/Content/Upload/slider/52016209474698.jpg"; //https://web.archive.org/web/20240221211057/https://www.sis.gov.eg/Story/98422/Mohamed-Naguib--(-1901---1984-)?lang=en-us
+//Naguib return
+$image1954e1="https://cdn.prod.www.spiegel.de/images/79c2795c-0001-0004-0000-000001235468_w1528_r1.3918971562134788_fpx48.12_fpy54.97.jpg"; //https://www.spiegel.de/geschichte/aegypten-gamal-abdel-nasser-der-letzte-pharao-a-1186947.html#fotostrecke-5755f5fe-0001-0002-0000-000000157016
+//Nasser stay, crackdown
+$image1954e2="https://upload.wikimedia.org/wikipedia/commons/7/7a/Nasser_and_Naguib%2C_1954.jpg"; //https://en.wikipedia.org/wiki/Egyptian_revolution_of_1952
+
+//EVT F ANGLO EGYPT AGREEMENT
+$image1954f="https://cdn.discordapp.com/attachments/552132601205358593/928393711866486874/gettyimages-3266375-612x612.jpg"; //https://web.archive.org/web/20241102145747/http://www.toraseyat.com/2017/05/17/نظرة-في-اتفاقية-الجلاء-البريطاني-عن-مص/
+
+//EVT Secret negotiations with Israel
+$image1954k="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEh6IS0HTWtEKVZxz3IA7T4QKUo7lWFwbOVeBrf8-ik6KvAoa7mJKGwknh0s8Be7H-Kwd_hglwqsy9EccKlcgnIEvQng9dOiMSshjtIV5DBmDnJLa4fMlSvLffCjCj8aK9q2hCMBH-bZOL0/s1600/Moshe_Sharett-Amin_Gargurah.jpg" //https://www.billdownscbs.com/2015/05/1955-israeli-prime-minister-moshe.html
+
+//EVT LAVON AFFAIR
+$image1954h="https://static.timesofisrael.com/www/uploads/2015/05/lavon-affair.jpg"; //https://www.timesofisrael.com/new-revelations-in-lavon-affair-raise-more-questions-then-they-answer/
+
+//EVT G NASSER IN CHARGE
+$image1954g="https://www.aljazeera.com/wp-content/uploads/2017/06/cbe5caf67ded47bda6bf9593ccd7ec4b_18.jpeg"; //https://www.aljazeera.com/features/2017/6/18/what-is-the-muslim-brotherhood
+$image1954g1="https://upload.wikimedia.org/wikipedia/commons/6/61/Nasser_and_RCC_members_welcomed_by_Alexandria%2C_1954.jpg"; //https://en.wikipedia.org/wiki/Gamal_Abdel_Nasser
+
+//EVT H ISRAEL ATTACK GAZA
+$image1955a="https://upload.wikimedia.org/wikipedia/commons/5/51/Palestinian_fedayeen_surrendering_to_Israel_after_being_expelled_from_Jordan%2C_21_July_1971.png"; //https://en.wikipedia.org/wiki/Palestinian_fedayeen
+//Attack, israel wins
+$image1955a1="https://upload.wikimedia.org/wikipedia/commons/thumb/d/d6/Fedayeen_1956.jpg/2560px-Fedayeen_1956.jpg"; //https://en.wikipedia.org/wiki/Operation_Black_Arrow
+//Attack, egypt wins
+$image1955a2="https://api.time.com/wp-content/uploads/2018/05/gaza.jpeg"; //https://time.com/5276048/gaza-conflict-history/
+//Fedayeens unleashed
+$image1955a3="https://pinoygamer.ph/proxy.php?image=https%3A%2F%2Fwww.pierre2.net%2Fpictures%2Fcp_fedayin_OLP.jpg&hash=1d10ae633058f4e7271343724c08c8f1" //https://pinoygamer.ph/threads/palestinian-muslim-making-a-game-about-palestine-resistance.7711/page-6 (yeah... a strange source to say the least)
+
+//EVT I BAGHDAD PACT
+$image1955b="https://cdn.discordapp.com/attachments/552132601205358593/885920798869692456/gettyimages-613507042-612x612.jpg" //https://www.gettyimages.com/detail/news-photo/british-prime-minister-harold-macmillan-turkish-premier-news-photo/613507042
+//Join Pact
+$image1955b1="https://upload.wikimedia.org/wikipedia/commons/d/de/Nasser_and_Eisenhower%2C_1960.jpg"; //https://en.wikipedia.org/wiki/Dwight_D._Eisenhower
+//Don't join
+$image1955b2="https://cdn.discordapp.com/attachments/552132601205358593/885920798869692456/gettyimages-613507042-612x612.jpg";
+
+//EVT J BANDUNG CONFERENCE
+$image1955c="https://cdn.discordapp.com/attachments/552132601205358593/928487946519199845/bandung.png"; //Cropped version of https://twitter.com/nam60belgrade/status/1441372652006821892, original source is the Yugoslavian national archives
+$image1955c1="https://cdn.discordapp.com/attachments/552132601205358593/928487946519199845/bandung.png";
+
+//EVT K CZECH ARMS DEAL
+$image1955d="https://cdn.discordapp.com/attachments/552132601205358593/928377279820734464/Screen_Shot_2022-01-06_at_3.59.31_AM.png"; //cropped version of https://i.imgur.com/sLV4N7T.jpg, can be found here https://tanks-encyclopedia.com/egypt.php
+//same image for other options
+
+//EVT L ASWAN DAM
+$image1955e="https://s.abcnews.com/images/International/WireAP_b24867eadae747059bbbe37495324669_16x9_992.jpg"; //https://abcnews.go.com/International/wireStory/fifty-years-nile-dam-changed-face-egypt-75250914
+$image1955e1="https://spb.hse.ru/data/2015/02/15/1092313333/dams-and-development.jpg"; //https://spb.hse.ru/en/humart/history/news/143483428.html
+
+//EVT M ASWAN DAM FINISHED (UNTIMED)
+$image1955f="https://s.yimg.com/ny/api/res/1.2/m1JT1z5EGsKFtCAEQUEECQ--/YXBwaWQ9aGlnaGxhbmRlcjt3PTk2MDtoPTYwNA--/https://s.yimg.com/uu/api/res/1.2/8AckYBH9LzdLcrBetIThhw--~B/aD00ODM7dz03Njg7YXBwaWQ9eXRhY2h5b24-/https://media.zenfs.com/en/afp.com.au/1db7754fd6a843a6779574ae675210e4"; //https://au.lifestyle.yahoo.com/aswan-high-dam-nassers-dream-015311486.html
+$image1955f1="https://archive74.ru/sites/default/files/previews/asuanskaya_plotina_1.jpg"; //https://archive74.ru/news/chelyabinskaya-oblast-i-egipet-burovye-stanki-magnitogorska-dlya-asuanskoy-plotiny
+
+//EVT BAGHDAD PACT V ISRAEL
+$image1955g="https://images2.minutemediacdn.com/image/upload/c_fill,w_1440,ar_16:9,f_auto,q_auto,g_auto/shape%2Fcover%2Fsport%2F521301-gettyimages-50915377-f12db3302841fda7d4bde6d0e213ba02.jpg"; //https://www.mentalfloss.com/article/521301/8-surprising-facts-about-suez-crisis (it'll prompt you to download, the image should be of nasser and eden)
+//Let Jordan Join
+$image1955g1="https://upload.wikimedia.org/wikipedia/commons/b/b7/Jordan_celebrating_the_first_anniversary_of_the_Arabization_of_the_Arab_Army%2C_1_March_1957.png"; //https://en.wikipedia.org/wiki/Arabization_of_the_Jordanian_Army_command
+//No Jordan
+$image1955g2="https://images2.minutemediacdn.com/image/upload/c_fill,w_1440,ar_16:9,f_auto,q_auto,g_auto/shape%2Fcover%2Fsport%2F521301-gettyimages-50915377-f12db3302841fda7d4bde6d0e213ba02.jpg";
+
+//EVT N NATIONALIZE SUEZ
+$image1956a="https://inteng-storage.s3.amazonaws.com/img/iea/r1OrVLKbOn/sizes/suez-canal-1955_resize_md.jpg"; //https://interestingengineering.com/the-ship-blocking-the-suez-canal-could-take-weeks-to-remove
+//SUEZ NATIONALIZED
+$image1956a1="https://ca-times.brightspotcdn.com/dims4/default/af41c8e/2147483647/strip/true/crop/2048x1464+0+0/resize/840x600!/format/webp/quality/90/?url=https%3A%2F%2Fcalifornia-times-brightspot.s3.amazonaws.com%2F64%2Fcd%2F8b6d2e19814bbb1782a744428ceb%2Fsdut-file-in-this-june-18-1956-fi-20160824"; //https://www.sandiegouniontribune.com/sdut-ap-was-there-egyptian-president-nationalizes-the-2015aug05-story.html
+//SUEZ NO CHANGE
+$image1956a2="https://inteng-storage.s3.amazonaws.com/img/iea/r1OrVLKbOn/sizes/suez-canal-1955_resize_md.jpg"; //https://interestingengineering.com/the-ship-blocking-the-suez-canal-could-take-weeks-to-remove
+
+//EVT Na uses the same pictures
+
+//EVT Amer shot down
+$image1956j="https://upload.wikimedia.org/wikipedia/commons/a/a9/Ilyushin.Avia_Av-14T_OK-LCA_LBG_29.05.57_edited-2.jpg";
+
+//EVT O TRIPARTITE AGGRESSION
+$image1956b="https://i.pinimg.com/736x/c3/ba/07/c3ba0722ab6147ffd1131dd9d2e745aa--port-said-suez.jpg"; //https://www.pinterest.ph/pin/51721095703137470/
+//EGYPT WILL FIGHT!
+$image1956b1="https://images2.corriereobjects.it/methode_image/2021/03/24/Esteri/Foto%20Esteri%20-%20Trattate/4310.0.1001840560-kkJE-U3250951680465E1B-656x492@Corriere-Web-Sezioni.jpg"; //https://www.corriere.it/esteri/21_marzo_24/canale-suez-bloccato-li-passa-12percento-commercio-mondiale-02ca88de-8c7f-11eb-9a35-ae00f9335e99.shtml
+//Egypt surrenders...
+$image1956b2="https://media.iwm.org.uk/cantaloupe/iiif/2/55||415||super_000000.jpg/full/865,/0/default.jpg"; //https://www.iwm.org.uk/history/10-photographs-of-operation-musketeer
+
+//EVT P WORLD ON OUR SIDE
+$image1956c="https://origins.osu.edu/sites/default/files/migrated_files/2.%20Nasser%20Being%20Cheered%20by%20Supporters%20%281956%29.jpg"; //https://origins.osu.edu/milestones/suez-crisis-1956?language_content_entity=en
+//Ceasefire - end of suez crisis
+$image1956c1="https://origins.osu.edu/sites/default/files/migrated_files/2.%20Nasser%20Being%20Cheered%20by%20Supporters%20%281956%29.jpg";
+//Suez War - campaign continues
+$image1956c2="https://origins.osu.edu/sites/default/files/migrated_files/3.%20Damage%20to%20Port%20Said%20Following%20Anglo-French%20Bombing%20%281956%29.jpg";
+
+//EVT Q STALINGRAD SUEZ
+$image1956d="https://web.archive.org/web/20230602101732/https://gate.ahram.org.eg/Media/News/2017/10/29/19_2017-636449053869766705-976.jpg"; //https://gate.ahram.org.eg/News/1634242.aspx
+$image1956d1="https://cdn.discordapp.com/attachments/552132601205358593/928500259020238889/gettyimages-53464891-612x612.jpg"; //AKA https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjqj47Xn09JZht8dCAGccFzPD4tdUKIrUFYSWT9M31dPjU7yUsFFSX2DxQCsuSL-UQFqzhU_fB6drlpfsCMKFuDoR5giknnMXPoYj0_HVOxyowFsc23ZvUt4Z8-bEZ59p3V_HXVC2Fi0i0/s1600/23658680_846331692214440_7390423663126331689_n.jpg from http://easteagle1977.blogspot.com/2018/05/64.html
+
+//EVT R EXPAND WAR
+$image1956e="https://origins.osu.edu/sites/default/files/migrated_files/4.%20Israeli%20Troops%20Preparing%20in%20Trenches%20During%20Sinai%20War%20%281956%29.jpg"; //https://origins.osu.edu/milestones/suez-crisis-1956?language_content_entity=en
+//War Expanded
+$image1956e1="https://upload.wikimedia.org/wikipedia/commons/2/25/King_Hussein_of_Jordan_among_his_troops_1_March_1957.png"; //https://en.wikipedia.org/wiki/1957_alleged_Jordanian_military_coup_attempt
+//War not expanded
+$image1956e2="https://origins.osu.edu/sites/default/files/migrated_files/4.%20Israeli%20Troops%20Preparing%20in%20Trenches%20During%20Sinai%20War%20%281956%29.jpg";
+
+//EVT EGYPT VOLUNTEERS
+$image1956n="https://web.archive.org/web/20260127232349im_/https://english.ahram.org.eg/Media/News/2015/8/6/2015-635744603581013134-101.jpg"; //https://web.archive.org/web/20250623180826/https://english.ahram.org.eg/UI/Front/MultimediaInner.aspx?NewsContentID=137107&newsportalname=Multimedia
+//Soviet route
+$image1956n1="https://upload.wikimedia.org/wikipedia/commons/f/f7/Mig15bardwvil.jpg"; //https://en.wikipedia.org/wiki/Mikoyan-Gurevich_MiG-15
+//Soviet route - enemy surrender
+$image1956n2="https://www.historynet.com/wp-content/uploads/2021/04/Suez-Canal.jpg"; //https://www.historynet.com/yom-kippur/suez-canal/ //yes, image from yom kippur instead of suez crisis
+//Chinese route
+$image1956n3="https://pbs.twimg.com/media/FrKo-kZaUAENvQk?format=jpg&name=900x900"; //https://x.com/tongbingxue/status/1635555419107237890/photo/1
+//Egypt can do it alone
+$image1956n4="https://web.archive.org/web/20260127232349im_/https://english.ahram.org.eg/Media/News/2015/8/6/2015-635744603581013134-101.jpg";
+
+//EVT S EGYPT WINS
+$image1956f="http://nasser.bibalex.org/Data/photos/web/1807-7.jpg"; //http://nasser.bibalex.org/Photos/photosmain.aspx?albumId=1807&lang=en
+//Big shoutout to the nasser bibalex archive, the best nasser repository out there
+$image1956f1="http://nasser.bibalex.org/Data/photos/web/1807-7.jpg";
+
+//Suez victory event chain
+
+//Invade Israel
+$image1956g="https://i.pinimg.com/originals/c7/39/00/c7390003c055e505ad86c65bee6a0e24.jpg"; //https://www.pinterest.ph/pin/863424559780116200/
+
+//Economic War USA
+$image1956h="https://ntf.hu/wp-content/uploads/2017/01/Eisenhower-alá%C3%ADrja-a-szerződést.jpg"; //https://ntf.hu/index.php/2017/01/30/ketes_orokseg_az_eisenhower_doktrina/
+
+//Israel Defeated
+$image1956i="https://cdn.discordapp.com/attachments/552132601205358593/928508428031250442/gettyimages-160912427-612x612.jpg"; //https://www.gettyimages.com/photos/egypt-revolution (the one dated 1953)
+
+//Shoah 2
+$image1956j="https://bethbc.edu/wp-content/uploads/2020/05/df8a21a4ced1c10b26c8979d1f1933f2.jpg"; //https://bethbc.edu/blog/2020/05/14/nakba-resilience-and-memory-by-prof-salim-munayer/ //ironically, the picture is from the Palestinian nakba
+$image1956j1="https://cdni0.trtworld.com/w960/h540/q75/105588_AP_490106088_1621068894664.jpg"; //https://www.trtworld.com/magazine/what-is-nakba-the-day-when-palestine-s-ethnic-cleansing-began-explained-46728 //another image from the nakba
+
+//Soviet Offer
+$image1956k="https://pbs.twimg.com/media/EWI5xStXYAE-PW1?format=jpg&name=900x900"; //https://english.ahram.org.eg/NewsContent/5/25/86293/Arts--Culture/Visual-Art/IN-PHOTOS-EgyptianRussian-relations-over-the-years.aspx
+//Accept offer
+$image1956k1="https://web.archive.org/web/20240412183333im_/https://english.ahram.org.eg/Media/News/2013/11/14/2013-635200355154987829-498.jpg"; //https://english.ahram.org.eg/NewsContent/5/25/86293/Arts--Culture/Visual-Art/IN-PHOTOS-EgyptianRussian-relations-over-the-years.aspx
+//No deal
+$image1956k2="https://pbs.twimg.com/media/EWI5xStXYAE-PW1?format=jpg&name=900x900"
+
+//American Offer
+$image1956l="https://www.jta.org/wp-content/uploads/1957/02/eisenhower.jpg"; //https://www.jta.org/archive/eisenhower-reveals-his-1957-aims-to-penalize-israel-on-sinai-issue
+
+//Chinese Aid
+$image1956m"https://www.wilsoncenter.org/sites/default/files/styles/embed_text_block/public/media/images/blog_post/800px-nasser_and_chou-en-lai_n_egypt.jpg"; //https://www.wilsoncenter.org/blog-post/conversations-zhou-enlai-new-additions-to-the-collection
+
+//EVT T EISENHOWER DOCTRINE
+$image1957a="https://cdn.substack.com/image/fetch/f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fbucketeer-e05bbc84-baa3-437e-9518-adb32be77984.s3.amazonaws.com%2Fpublic%2Fimages%2F1ab2d5d0-fb12-493f-bf6b-a7326100c921_635x480.jpeg"; //https://fx.substack.com/p/today-in-middle-eastern-history-the-3a7
+$image1957a1="https://cdn.substack.com/image/fetch/f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fbucketeer-e05bbc84-baa3-437e-9518-adb32be77984.s3.amazonaws.com%2Fpublic%2Fimages%2F1ab2d5d0-fb12-493f-bf6b-a7326100c921_635x480.jpeg"
+
+//EVT U SYRIAN CRISIS
+$image1957b="https://web.archive.org/web/20220901044807im_/https://foreignpolicy.com/wp-content/uploads/2015/07/gettyimages-104410075danforth.jpg?resize=1920,1435&quality=90"; //https://foreignpolicy.com/2015/07/31/a-short-history-of-turkish-threats-to-invade-syria-from-1937-to-1998/
+//intervene in syria
+$image1957b1="https://upload.wikimedia.org/wikipedia/commons/b/bd/Shukri_al-Quwatli_et_Nasser.jpg"; //https://commons.wikimedia.org/wiki/File:Shukri_al-Quwatli_et_Nasser.jpg
+//no intervention: syria becomes closer to ussr
+$image1957b2="https://web.archive.org/web/20220901044807im_/https://foreignpolicy.com/wp-content/uploads/2015/07/gettyimages-104410075danforth.jpg?resize=1920,1435&quality=90"; //https://foreignpolicy.com/2015/10/06/russia-repeating-cold-war-mistakes-syria-crisis-1957-nasser-2/
+
+//EVT V VOICE OF ARABS
+$image1957c="https://egyptianstreets.com/wp-content/uploads/2022/02/19_2021-637658373402564943-256.jpg"; //https://egyptianstreets.com/2022/02/07/sout-al-arab-radio-nassers-paradox-of-unity/
+$image1957c1="https://static.972mag.com/dev/uploads/2013/10/Radio_Ramallah.jpg"; //https://www.972mag.com/radio-ramallah-the-cultural-bridge-that-was/
+
+//EVT W SYRIAN QUESTION
+$image1957d="http://nasser.bibalex.org/Data/photos/web/3922-1.jpg"; //http://nasser.bibalex.org/Photos/photosmain.aspx?albumId=3922&lang=en
+//Unifying with Syria
+$image1957d1="https://rielpolitik.files.wordpress.com/2016/04/00fe0-united-arab-republic.jpg"; //https://rielpolitik.com/2016/04/04/realpolitik-a-timeline-of-middle-east-colonies-partitions-coups-part-2-by-ollie-richardson/
+//Do not unify
+$image1957d2="http://nasser.bibalex.org/Data/photos/web/3922-1.jpg";
+
+//EVT X SYRIA NEGOTIATING
+$image1958a="http://nasser.bibalex.org/Data/photos/web/00146092-0002.jpg"; //http://nasser.bibalex.org/Photos/photosmain.aspx?albumId=206&lang=en
+//push forward
+$image1958a1="https://upload.wikimedia.org/wikipedia/commons/3/31/Nasser_with_Syrian_Delegation.jpg"; //https://en.wikipedia.org/wiki/United_Arab_Republic
+//compromise
+$image1958a2="http://nasser.bibalex.org/Data/photos/web/00146092-0002.jpg";
+
+//EVT Y UAR
+$image1958b="https://upload.wikimedia.org/wikipedia/commons/5/55/NasserQuwatliUAR.jpg"; //https://en.wikipedia.org/wiki/United_Arab_Republic
+$image1958b1="http://nasser.bibalex.org/Data/photos/web/00146088-0044.jpg"; //http://nasser.bibalex.org/Photos/photosmain.aspx?albumId=67&lang=en
+
+//EVT Z ARAB FEDERATION
+$image1958c="https://upload.wikimedia.org/wikipedia/commons/0/05/Arab_Federation_talks_between_Jordan_and_Iraq_early_1958.png"; //https://en.wikipedia.org/wiki/Arab_Federation
+$image1958c1="https://cdn.discordapp.com/attachments/552132601205358593/928555027214258207/gettyimages-514907014-612x612.jpg"; //https://upload.wikimedia.org/wikipedia/commons/8/85/Faisal_II_of_Iraq_and_Hussein_of_Jordan.jpg
+
+//EVT AA UAS
+$image1958d="https://upload.wikimedia.org/wikipedia/commons/thumb/c/cb/Presidents_Gamal_Abdul_Nasser_and_Shukri_al-Quwatli_receiving_Yemeni_Crown_Prince_Mohammad_Badr_in_Damascus_in_February_1958_congratulating_them_on_formation_of_the_United_Arab_Republic.jpg/440px-thumbnail.jpg"; //https://en.wikipedia.org/wiki/Gamal_Abdel_Nasser#United_Arab_Republic
+//Integration Success
+$image1958d1="http://nasser.bibalex.org/Data/photos/web/5172-19.jpg"; //http://nasser.bibalex.org/Photos/photosmain.aspx?albumId=5172&lang=en
+//Integration Failure
+$image1958d2="https://cdn.discordapp.com/attachments/552132601205358593/916654987176722442/39-1.jpg"; //http://nasser.bibalex.org/Photos/photosmain.aspx?albumId=39&lang=en
+//UAS
+$image1958d3="http://nasser.bibalex.org/Data/photos/web/00146097-0015.jpg"; //http://nasser.bibalex.org/Photos/photosmain.aspx?albumId=212&lang=en
+//No unity
+$image1958d4="https://upload.wikimedia.org/wikipedia/commons/thumb/c/cb/Presidents_Gamal_Abdul_Nasser_and_Shukri_al-Quwatli_receiving_Yemeni_Crown_Prince_Mohammad_Badr_in_Damascus_in_February_1958_congratulating_them_on_formation_of_the_United_Arab_Republic.jpg/440px-thumbnail.jpg";
+
+//EVT Yemenite War
+$img1958i="https://www.libya-gate.com/wp-content/uploads/2019/06/1000_d83b9634c6.jpg"; //https://www.libya-gate.com/2019/06/16/7458/
+//Support South Yemen
+$img1958i1="https://miro.medium.com/v2/resize:fit:1400/format:webp/0*bOpXcCZoOE_y21Es.jpeg"; //https://medium.com/war-is-boring/lessons-from-egypts-chemical-war-in-yemen-9d44ba9a4c8e (wikimedia is cited as the source)
+//Support North Yemen
+$img1958i2="https://upload.wikimedia.org/wikipedia/commons/1/10/Taiz-6.jpg"; //https://en.wikipedia.org/wiki/Mutawakkilite_Kingdom_of_Yemen#Army
+//Stay neutral
+$img1958i3="https://www.libya-gate.com/wp-content/uploads/2019/06/1000_d83b9634c6.jpg"; //https://www.libya-gate.com/2019/06/16/7458/
+
+//EVT Yemenite War II
+$img1958j="https://upload.wikimedia.org/wikipedia/commons/4/4f/Sanaa43.jpg"; //https://en.wikipedia.org/wiki/Mutawakkilite_Kingdom_of_Yemen
+//Case 1 Support South Yemen
+$img1958j1="http://nasser.bibalex.org/Data/photos/web/3805-25.jpg"; //http://nasser.bibalex.org/Photos/photosmain.aspx?albumId=3805&lang=en
+//Case 1 Withdrawal
+$img1958j2="http://nasser.bibalex.org/Data/photos/web/1807-1.jpg"; //http://nasser.bibalex.org/Photos/photosmain.aspx?albumId=1807&lang=en
+//Case II Support North Yemen
+$img1958j3="https://upload.wikimedia.org/wikipedia/commons/thumb/d/d4/Albadr-uk-5.jpg/440px-Albadr-uk-5.jpg"; //https://en.wikipedia.org/wiki/Mutawakkilite_Kingdom_of_Yemen
+//Case II Withdrawal
+$img1958j4="http://nasser.bibalex.org/Data/photos/web/3453-1.jpg"; //http://nasser.bibalex.org/Photos/photosmain.aspx?albumId=3453&lang=en
+//Case II Switch to South Yemen
+$img1958j5="https://cdn.discordapp.com/attachments/837327830978134027/1195686118558011411/yemen2.png"; //https://www.youtube.com/watch?app=desktop&v=Zh9Imiw0IEo (random youtube video on the al-wadiah war)
+//Case III Neutral
+$img1958j6="https://upload.wikimedia.org/wikipedia/commons/4/4f/Sanaa43.jpg"; //https://en.wikipedia.org/wiki/Mutawakkilite_Kingdom_of_Yemen
+
+//EVT Saudi Intervention in Yemen
+$img1958k1="https://cdn.discordapp.com/attachments/837327830978134027/1195724038950101063/saudi.png"; //https://kingsaud.org/en/media/photos/the-saudi-army-during-the-reign-of-king-saud/ (watermarks removed by some website)
+$img1958k2="https://upload.wikimedia.org/wikipedia/commons/4/44/Yemen_kingdom_tank.jpg"; //https://en.wikipedia.org/wiki/Mutawakkilite_Kingdom_of_Yemen
+
+//EVT AB LEBANON CRISIS
+$image1958e="https://cdn.discordapp.com/attachments/552132601205358593/826500874707796018/Screen_Shot_2021-03-31_at_12.58.16_AM.png"; //http://www.photorientalist.org/exhibitions/operation-blue-bat-the-1958-u-s-invasion-of-lebanon/article/
+$image1958e1="https://ntf.hu/wp-content/uploads/2017/01/váratlan-látványosság-a-libanoni-tengerparton-amerikai-katonák.jpg"; //https://ntf.hu/index.php/2017/01/30/ketes_orokseg_az_eisenhower_doktrina/
+
+//EVT AC JULY 14 REVOLUTION
+$image1958f="https://magazine.imn.iq/wp-content/uploads/2021/07/99-11.jpg"; //https://magazine.imn.iq/archives/17545
+$image1958f1="https://www.marxist.com/images/stories/iraq/1958_revolution_in_Iraq-public_domain.jpg"; //https://www.marxist.com/communism-and-the-iraqi-revolution-part-one.htm
+
+//EVT AD IRAQ UAR (UNTIMED)
+$image1958g="https://cdn.discordapp.com/attachments/552132601205358593/928562547739725855/gettyimages-542897171-612x612.jpg"; //https://www.gosc.pl/doc/839522.Pociag-do-Medyny
+$image1958g1="https://www.alaraby.co.uk/sites/default/files/2022-07/عبد%20السلام%20%20عارف.jpeg"; //https://www.alaraby.co.uk/opinion/كيف-نتذكّر-ثورة-14-تموز-في-العراق
+
+//EVT AE SARRAJ
+$image1959a="https://upload.wikimedia.org/wikipedia/commons/thumb/2/28/Nasser_and_Sarraj_in_Latakia.jpg/440px-Nasser_and_Sarraj_in_Latakia.jpg"; //https://en.wikipedia.org/wiki/Abdel_Hamid_al-Sarraj
+//Remove Sarraj
+$image1959a1="http://nasser.bibalex.org/Data/photos/web/00146200-0002.jpg"; //http://nasser.bibalex.org/Photos/photosmain.aspx?albumId=320&lang=en
+//Keep Sarraj
+$image1959a2="https://upload.wikimedia.org/wikipedia/commons/thumb/2/28/Nasser_and_Sarraj_in_Latakia.jpg/440px-Nasser_and_Sarraj_in_Latakia.jpg";
+
+//EVT SAUDI JORDAN RAPPROCHEMENT
+$image1959i="https://nasser.bibalex.org/Data/photos/web/00150263-0007.jpg"; //http://nasser.bibalex.org/Photos/photosmain.aspx?albumId=575&lang=en
+
+//EVT CHILDREN OF GEBELAWI
+$image1959j="https://instagram.fmnl4-7.fna.fbcdn.net/v/t51.82787-15/636727497_18081578576594590_8727699403532664009_n.webp?_nc_cat=108&ig_cache_key=MzgzNjY3MTgxODUwMTA3MDA1OA%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6InhwaWRzLjE0NDB4MTEyMC5zZHIuQzMifQ%3D%3D&_nc_ohc=CxWszEfNRSsQ7kNvwHtTEEq&_nc_oc=AdpCQV4CbnwKyJYqtCEPWXXRo-XLkCyHChUO5GOsWTX_VX3ItCeVU101dg23ua6LQlKP0hvcsRLiqrIDt1kJePlx&_nc_ad=z-m&_nc_cid=0&_nc_zt=23&_nc_ht=instagram.fmnl4-7.fna&_nc_gid=tL0robgyf_wtFOizN1ZP8Q&_nc_ss=7a32e&oh=00_Af0QXDV44N969P76Np_fBNKqhl1MyqS-vHMKrUsom3tDKA&oe=69DA9ED0"; //https://www.instagram.com/p/DU-mLD9ghzq/
+
+//EVT AF ARAB UNITY! (UNTIMED)
+$image1959b="https://upload.wikimedia.org/wikipedia/commons/d/d5/Nasser_addressing_Damascus%2C_1960.jpg"; //https://commons.wikimedia.org/wiki/File:Nasser_addressing_Damascus,_1960.jpg
+$image1959b1="https://i.pinimg.com/originals/71/19/c9/7119c9f79ef3b688b48824d220cab7f0.jpg"; //https://www.pinterest.ph/janes2150/gamal-abdel-nasser/
+
+//EVT AG KURDS (UNTIMED)
+$image1959c="https://upload.wikimedia.org/wikipedia/commons/6/67/Kurdish_leader_Mustafa_Barzani_with_Egyptian_leader_Jamal_Abdulnasir.jpg"; //https://en.wikipedia.org/wiki/Mustafa_Barzani
+//Kurds rebel
+$image1959c1="https://www.basnews.com/media/k2/items/cache/93ec198368088f97f54dd38996f7f076_L.jpg?1599826605"; //https://www.basnews.com/en/babat/633130 (image link does not work)
+//Kurds suppressed
+$image1959c2="https://cdn.discordapp.com/attachments/552132601205358593/928564894784184320/gettyimages-514901142-612x612.jpg"; //https://www.gettyimages.de/detail/nachrichtenfoto/iraqi-tank-patrols-street-here-february-11-in-this-nachrichtenfoto/514901142
+//Kurds compromise
+$image1959c3="https://upload.wikimedia.org/wikipedia/commons/6/67/Kurdish_leader_Mustafa_Barzani_with_Egyptian_leader_Jamal_Abdulnasir.jpg";
+
+//EVT IRAQ UAR BALANCE (UNTIMED)
+$image1959d="http://nasser.bibalex.org/Data/photos/web/5574-5.jpg"; //http://nasser.bibalex.org/Photos/photosmain.aspx?albumId=5574&lang=en
+
+//EVT KHUZESTAN (UNTIMED)
+$image1959e="https://images.wsj.net/im-288859/social"; //https://www.wsj.com/articles/the-last-shah-review-a-purely-domestic-conspiracy-11611328138
+//Khuzestan Arabs
+$image1959e1="https://cdn.discordapp.com/attachments/552132601205358593/928704359657795634/gettyimages-515451122-612x612.jpg"; //https://reibert.info/media/img_276838_54284-jpg.193894/
+//Khuzestan Iran
+$image1959e2="https://images.wsj.net/im-288859/social";
+
+//EVT LEBANON QUESTION
+$image1959f="https://upload.wikimedia.org/wikipedia/commons/0/06/United_Arab_Republic_President_Gamal_Abdul_Nasser_meeting_his_Lebanese_counterpart_Fouad_Shihab_in_1958.jpg"; //https://fr.wikipedia.org/wiki/Crise_de_1958_au_Liban
+//Join Syria and Lebanon
+$image1959f1="https://upload.wikimedia.org/wikipedia/commons/2/29/FatehMilitia.jpg"; //https://en.wikipedia.org/wiki/Palestinian_insurgency_in_South_Lebanon
+//Keep them separate
+$image1959f2="https://upload.wikimedia.org/wikipedia/commons/0/06/United_Arab_Republic_President_Gamal_Abdul_Nasser_meeting_his_Lebanese_counterpart_Fouad_Shihab_in_1958.jpg";
+
+//EVT SHAHIST SHOPPING
+$image1966m="https://scontent.fmnl3-4.fna.fbcdn.net/v/t1.6435-9/110171924_1375777799294023_8784356783676529515_n.jpg?_nc_cat=102&ccb=1-7&_nc_sid=7b2446&_nc_ohc=txTDtJuzxYQQ7kNvwF85Amj&_nc_oc=AdoK86NFQ5pTj38NctFu143n7uSOR7hpvm8rmrsSgI8g7QT86AHO4AzCTxXlgGZT3_pt1JjKqzQxPDMlYE11Erqb&_nc_zt=23&_nc_ht=scontent.fmnl3-4.fna&_nc_gid=2fu1iG5dAjDZzJ5T7nbdtw&_nc_ss=7a389&oh=00_Af1r4IY-UNMnGfdmEViCuZzOgHtH0ZtT4tuR8KzL3z2Uww&oe=6A01E686"; //https://web.facebook.com/FortyYearsAgo/posts/king-mohammad-reza-shah-pahlavi-and-us-army-generals-iranian-desert-photo-by-fra/1375777829294020/?_rdc=1&_rdr
+
+//EVT IRAQ NEUTRAL ZONE
+$image1959g="http://tile.loc.gov/image-services/iiif/service:gmd:gmd7:g7531:g7531f:ct000894/full/pct:25/0/default.jpg"; //https://www.loc.gov/resource/g7531f.ct000894/ (it shows an internal service error, but library of congress seems to be a good source of free-to-use stuff)
+//Claim zone
+$image1959g1="https://i.pinimg.com/originals/95/e1/59/95e15979443cb8fd84e6b6fbc1b5c539.jpg"; //https://nl.pinterest.com/pin/151855818656953203/
+//status quo
+$image1959g2="https://i.pinimg.com/originals/95/e1/59/95e15979443cb8fd84e6b6fbc1b5c539.jpg";
+//partition
+$image1959g3="https://i.pinimg.com/originals/95/e1/59/95e15979443cb8fd84e6b6fbc1b5c539.jpg";
+
+//EVT MIDDLE EAST PARANOID
+$image1959h="https://cdn.discordapp.com/attachments/837327830978134027/1195658744789471322/propaganda_poster.png"; //cropped version of http://www.signsofconflict.org/Archive/poster_details/1498
+$image1959h1="https://cdn.discordapp.com/attachments/837327830978134027/1195660540001914982/mixtape.png"; //https://qph.cf2.quoracdn.net/main-qimg-116ada38f06010bd1c9d9f67e863b77f-lq
+
+//EVT AH SYRIA ECONOMY
+$image1961a="https://upload.wikimedia.org/wikipedia/commons/6/6d/Nasser_at_Helwan_car_factory.jpg"; //https://en.wikipedia.org/wiki/Helwan
+//nationalize
+$image1961a1="http://nasser.bibalex.org/Data/photos/web/3926-5.jpg"; //http://nasser.bibalex.org/Photos/photosmain.aspx?albumId=3926&lang=en
+//allow syrians
+$image1961a="http://nasser.bibalex.org/Data/photos/web/1046-1.jpg"; //http://nasser.bibalex.org/Photos/photosmain.aspx?albumId=1046&lang=en
+
+//EVT CONAKRY CONFERENCE
+$image1960as="https://www.mau.rs/images/NewsArticles/2021_08/afro-azijska_konferencija_gvineja.jpg"; //https://www.mau.rs/en/past-exhibitions/non-aligned-world.html
+
+//EVT AI IRAQ KUWAIT
+$image1961b="https://cdn.discordapp.com/attachments/552132601205358593/828547955513884692/gettyimages-451082287-612x612.jpg"; //https://www.gettyimages.com/photos/abd-al-karim-qasim?assettype=image&family=editorial&phrase=abd%20al%20karim%20qasim&sort=mostpopular
+//Qasim stopped
+$image1961b1="https://cdn.discordapp.com/attachments/552132601205358593/928715637302390804/gettyimages-576476307-612x612.jpg"; //https://www.gettyimages.com/photos/abd-al-karim-qasim?assettype=image&family=editorial&phrase=abd%20al%20karim%20qasim&sort=mostpopular
+//Kuwait invaded
+$image1961b2="https://cdn.discordapp.com/attachments/552132601205358593/928718451281895465/gettyimages-514907080-612x612.jpg"; //https://www.gettyimages.com/photos/iraqi-60s?family=editorial&assettype=image&phrase=iraqi%2060s
+
+//EVT AJ KUWAIT TAKEN (UNTIMED)
+$image1961c="https://cdn.discordapp.com/attachments/552132601205358593/928718450933772288/gettyimages-79656507-612x612.jpg"; //https://www.almadasupplements.com/view.php?cat=23960
+//operation vantage: British intervention
+$image1961c1-"https://www.commandoveterans.org/sites/www.commandoveterans.org/files/©%20IWM%20HU%2091209.jpg"; //http://www.commandoveterans.org/OperationVantage
+
+//EVT AK EGYPT IRAQ WAR
+$image1961d="https://cdn.discordapp.com/attachments/552132601205358593/928722522801856572/gettyimages-50677604-612x612.jpg"; //https://www.gettyimages.com/photos/egypt-army-60s?assettype=image&family=editorial&phrase=Egypt%20army%2060s&sort=mostpopular
+//support iraq
+$image1961d1=:"https://cdn.discordapp.com/attachments/552132601205358593/928733737292816404/gettyimages-515935056-612x612.jpg"; //https://www.gettyimages.com/photos/iraq-army-60s?assettype=image&family=editorial&phrase=Iraq%20army%2060s&sort=mostpopular
+//stay neutral
+$image1961d2="https://cdn.discordapp.com/attachments/552132601205358593/928722522801856572/gettyimages-50677604-612x612.jpg";
+
+//EVT KUWAIT WAR OIL
+$image1961i="https://i0.wp.com/www.curbsideclassic.com/wp-content/uploads/2025/04/dc7d549e26825d0aec1a76da25cf3972.jpg?quality=75&ssl=1"; //https://www.curbsideclassic.com/vintage-snapshots-and-photography/vintage-snapshots-gas-stations-in-the-50s-60s-2/ (as there was no actual oil crisis in 1961 we just use a simple picture of a gas station from that time)
+
+//EVT AL SYRIA LEAVES UAR (UNTIMED)
+$image1961e="https://cdn.discordapp.com/attachments/552132601205358593/928734433035575427/syriaparade.png"; //cropped version, original source at https://milinme.wordpress.com/2014/05/25/the-syrian-army-1960-military-parade/
+//Abandon Syria
+$image1961e1="https://cdn.discordapp.com/attachments/552132601205358593/829365294941470730/gettyimages-515396112-612x612.jpg"; //https://www.n-3rab.com/محمد-أنور-السادات/
+//Retake Syria
+$image1961e2="https://cdn.discordapp.com/attachments/552132601205358593/829367855073591356/gettyimages-514881838-612x612.jpg"; //https://www.fineartstorehouse.com/p/629/soldiers-salute-coffin-39035741.jpg.webp
+
+//EVT AM DOUBTS (PAN AFRICANIST PATH STARTS)
+$image1961f="https://www.aljazeera.com/wp-content/uploads/2012/02/2012221142821508734_20.jpeg?resize=570%2C380"; //https://www.aljazeera.com/opinions/2012/2/22/how-nasser-shaped-the-arab-spring
+//join africa
+$image1961f1="http://nasser.bibalex.org/Data/photos/web/5496-4.jpg"; //http://nasser.bibalex.org/Photos/photosmain.aspx?albumId=5496&lang=en
+//stay with the arabs
+$image1961f2="https://nasseryouthmovement.net/uploads/images/2022/09/image_750x_633425d235878.jpg"; //https://nasseryouthmovement.net/Nasser-3092
+
+//EVT AN CHARTER OF NATIONAL ACTION
+$image1962a="https://www.egypttoday.com/siteimages/Larg/20211026020840840.jpg"; //https://www.egypttoday.com/Article/4/109239/Memory-of-the-day-Former-Egyptian-President-Gamal-Abdel-Nasser
+$image1962a1="https://upload.wikimedia.org/wikipedia/commons/5/5f/Nasser%27s_Second_Term.jpg"; //https://en.wikipedia.org/wiki/Gamal_Abdel_Nasser
+
+//EVT AP YEMEN COUP
+$image1962b="https://upload.wikimedia.org/wikipedia/commons/1/1e/26_September_Yemeni_Revolution.jpg"; //https://ar.wikipedia.org/wiki/ثورة_26_سبتمبر_اليمنية
+$image1962b1="https://upload.wikimedia.org/wikipedia/commons/7/74/Abdullah_al-Sallal_in_a_military_display_March_1963.jpg"; //https://en.wikipedia.org/wiki/Abdullah_al-Sallal
+
+//truly massive amounts of yemen pics on this website http://alamree.net/alboum-sanaa_7.htm - might use it to replace some of the getty links if ever push comes to shove
+
+//EVT AR YEMEN SPIRAL
+$image1962c="https://cdn.discordapp.com/attachments/552132601205358593/830108114027544627/Screen_Shot_2021-04-09_at_11.51.42_PM.png"; //cropped version, original is here https://tanks-encyclopedia.com/egypt.php
+//send troops
+$image1962c1="https://upload.wikimedia.org/wikipedia/commons/c/cf/Egyptian_army_in_sanaa_1962.jpg"; //https://en.wikipedia.org/wiki/Egyptian_Army
+//send advisors
+$image1962c2="https://upload.wikimedia.org/wikipedia/commons/a/a4/Egyptian_instructing.jpg"; //https://en.wikipedia.org/wiki/North_Yemen_Civil_War
+//send nothing
+$image1962c3="https://upload.wikimedia.org/wikipedia/commons/a/a6/Royalist_camp_in_North_Yemen_war_1962.jpg"; //https://en.wikipedia.org/wiki/Mutawakkilite_Kingdom_of_Yemen
+
+//EVT AS YEMEN CEASEFIRE
+$image1963a="http://downloads.unmultimedia.org/photo/medium/159/159703.jpg"; //https://www.unmultimedia.org/s/photo/detail/159/0159703.html
+//ceasefire
+$image1963a1="http://downloads.unmultimedia.org/photo/medium/159/159703.jpg";
+//no peace
+$image1963a2="https://upload.wikimedia.org/wikipedia/commons/0/0e/Prince_Abdullah_Hussein.jpg"; //https://en.wikipedia.org/wiki/North_Yemen_Civil_War
+
+//EVT AT RAMADAN OFFENSIVE
+$image1963b="https://upload.wikimedia.org/wikipedia/commons/6/6d/Abdel_Hakim_Amer_in_sanaa.jpg"; //https://ar.wikipedia.org/wiki/ثورة_26_سبتمبر_اليمنية
+//launch offensive
+$image1963b1="https://upload.wikimedia.org/wikipedia/commons/3/36/Republican_helicopter.jpg"; //https://en.wikipedia.org/wiki/North_Yemen_Civil_War
+//don't launch
+$image1963b2="https://upload.wikimedia.org/wikipedia/commons/6/6d/Abdel_Hakim_Amer_in_sanaa.jpg";
+
+//EVT AU HARADH OFFENSIVE
+$image1964a="https://upload.wikimedia.org/wikipedia/commons/e/ea/Royalist_camp.jpg"; //https://ar.wikipedia.org/wiki/ثورة_26_سبتمبر_اليمنية
+//launch offensive: fail
+$image1964a1="https://upload.wikimedia.org/wikipedia/commons/3/33/Royalists_on_armored_car.jpg"; //https://en.wikipedia.org/wiki/North_Yemen_Civil_War
+//launch offensive: victory
+$image1964a2="https://origins.osu.edu/sites/default/files/migrated_files/Salal_1962_0.jpg"; //https://origins.osu.edu/article/yemen-civil-war-houthi-humanitarian-crisis-arabia-zaydi
+//no offensive
+$image1964a3="https://wwiiafterwwii.files.wordpress.com/2018/09/royalists.jpg"; //https://wwiiafterwwii.wordpress.com/2018/09/09/wwii-weapons-in-yemens-civil-war/
+
+//EVT AV NASSER FAISAL
+$image1964b="https://i.pinimg.com/736x/2b/55/e2/2b55e2fd29ba5e98ffd6b9b959c3e7ed--the-man.jpg"; //https://www.pinterest.ph/pin/572449802617693465/
+
+//EVT AW PEACE IN YEMEN
+$image1964c="https://cdn.discordapp.com/attachments/552132601205358593/832212376232132638/gettyimages-106757903-612x612.jpg"; //https://www.gettyimages.no/photos/nasser-imam?assettype=image&family=editorial&phrase=nasser%20imam&sort=mostpopular
+//Bombard royalists, no peace
+$image1964c1="https://upload.wikimedia.org/wikipedia/ar/d/de/Maarek_nkel.jpg"; //https://ar.wikipedia.org/wiki/ثورة_26_سبتمبر_اليمنية
+//Peace
+$image1964c2="https://upload.wikimedia.org/wikipedia/ar/b/b5/Sheikh_alahmar_in_haradh_conference.jpg"; //https://ar.wikixpedia.org/wiki/ثورة_26_سبتمبر_اليمنية
+//Talks break down
+$image1964c3="http://nasser.bibalex.org/Data/photos/web/3609-18.jpg"; //http://nasser.bibalex.org/Photos/photosmain.aspx?albumId=3609&lang=en
+
+//EVT AX YEMEN REFERENDUM
+$image1965a="https://cdn.discordapp.com/attachments/369148563315228684/756498904760975540/yemen62.jpg"; //(the picture is simply recycled from generic yemeni reunification)
+//KING WIN
+$image1965a1="https://origins.osu.edu/sites/default/files/16%20imam%20muhammad%20al.jpg"; //https://origins.osu.edu/article/yemen-civil-war-houthi-humanitarian-crisis-arabia-zaydi/images
+//REPUBLICAN WIN
+$image1965a2="https://almawqeapost.net/upimages/news/Almawqea2021-05-20-10-13-00-563909.jpg"; //https://almawqeapost.net/news/60486
+
+//EVT AY SOVIET AID YEMEN
+$image1965b="https://cdn.discordapp.com/attachments/552132601205358593/928747677179588618/gettyimages-522509320-612x612.jpg"; //https://zen.yandex.ru/media/id/62430587520c042da1ed703e/siniaia-papka-kgb-62435078f4224e2f5b4d800c
+//aid accepted
+$image1965b1="https://cdn.discordapp.com/attachments/837327830978134027/1465920374272163851/s.jpg.webp?ex=697adc3c&is=69798abc&hm=981a75e766977aa7be3f45e20a213ff7c8b0873ad371c05a865c52912e860969"; //https://www.imago-images.com/photos/abdullah-al-sallal
+//aid rejected
+$image1965b2="https://cdn.discordapp.com/attachments/869195236260339722/1060580790683050144/ussr_yemen.png"; //cropped from http://nasser.bibalex.org/Photos/photosmain.aspx?albumId=1192&lang=en
+
+//EVT AZ LONG BREATH YEMEN
+$image1966a="http://nasser.bibalex.org/Data/photos/web/5182-4.jpg"; //http://nasser.bibalex.org/Photos/photosmain.aspx?albumId=5182&lang=en
+$image1966a2="https://web.archive.org/web/20211220095939/http://www.thelondonglobalist.org/wp-content/uploads/2017/02/yemen-1962.jpg"; //https://thelondonglobalist.org/yemen-civil-war-what-you-should-know/
+
+//EVT BA WITHDRAWAL FROM YEMEN HISTORICAL
+$image1967a="https://upload.wikimedia.org/wikipedia/ar/4/49/Yemen1967.jpg"; //https://ar.wikipedia.org/wiki/ثورة_26_سبتمبر_اليمنية
+$image1967a1="https://cdn.discordapp.com/attachments/552132601205358593/834726263561781258/gettyimages-515982286-612x612.jpg"; //https://www.gettyimages.com/photos/egypt-army-60s?assettype=image&family=editorial&phrase=Egypt%20army%2060s&sort=mostpopular
+
+//EVT REMOVE SALLAL
+$image1967af="https://nasser.bibalex.org/Data/photos/web/2880-8.jpg"; //http://nasser.bibalex.org/Photos/photosmain.aspx?albumId=2880&lang=en
+//get him out
+$image1967af1="https://scontent.fmnl3-3.fna.fbcdn.net/v/t39.30808-6/509974733_24142238372054459_5111680752418077734_n.jpg?_nc_cat=111&ccb=1-7&_nc_sid=0327a3&_nc_ohc=AzGf2_IFTbcQ7kNvwGksmIz&_nc_oc=AdpbP7R8-8k1mqqdIHfiUbHv3OApp-o1ECDNO0DBZxlrhNR9F9Nvv55AdCE_Zu_4IIhvUB8zT1_LFWlLzQN9h-Wm&_nc_zt=23&_nc_ht=scontent.fmnl3-3.fna&_nc_gid=NTBFtkhGeJqCdsG2UQKHyg&_nc_ss=7a389&oh=00_Af3Jrk9A5pbNSy58wgZo8HZkRIREbS-9pTjnS-iD-mn_JA&oe=69DC7372"; //https://web.facebook.com/photo.php?fbid=819442731427352&id=349024545135842&set=a.349031921801771
+//keep him
+$image1967af2="https://nashwannews.com/ar/secontna/uploads/2020/09/nashwannews-2020-09-15_19-00-53_941103.jpg"; //https://nashwannews.com/223798/الرئيس-عبدالله-السلال-منقذ-الثورة-الي
+
+//EVT BB SIEGE OF SANAA
+$image1968a="https://upload.wikimedia.org/wikipedia/ar/a/a3/Sanaa_siege_1967.JPG"; //https://ar.wikipedia.org/wiki/حصار_السبعين
+
+//EVT BC YEMEN WAR END HISTORICAL
+$image1970a="https://upload.wikimedia.org/wikipedia/commons/0/07/Abd_al-Rahman_al-Baidhani_in_National_Guard_camps.jpg"; //https://ar.wikipedia.org/wiki/ثورة_26_سبتمبر_اليمنية
+
+//EVT BD ADEN EMERGENCY
+//this image goes hard https://phrespecter.substack.com/p/a-riot-in-aden, will use to replace getty link if the time comes
+$image1964d="https://cdn.discordapp.com/attachments/552132601205358593/928752674520846336/gettyimages-561474727-612x612.jpg"; //https://www.gettyimages.com/photos/aden-emergency?family=editorial&assettype=image&phrase=aden%20emergency
+//Aid to Aden
+$image1964d1="https://cdn.discordapp.com/attachments/552132601205358593/928752674818625536/gettyimages-557645209-612x612.jpg"; //https://www.gettyimages.com/photos/aden-emergency?family=editorial&assettype=image&phrase=aden%20emergency
+//no help
+$image1964d2="https://www.adengad.net/uploadfiles/2014/04/1397823885-780x470.jpg"; //https://adengad.net/posts/101488
+
+//EVT BE GAS
+$image1963c="https://upload.wikimedia.org/wikipedia/commons/1/1f/Red_Cross_at_Uqd.jpg"; //https://en.wikipedia.org/wiki/North_Yemen_Civil_War
+$image1963c1="http://alamree.net/sanaa1/s5/harb1.jpg"; //http://alamree.net/alboum-sanaa_7.htm
+
+//EVT BF YEMEN MILITARY VICTORY (UNTIMED)
+$image1962d="https://upload.wikimedia.org/wikipedia/commons/2/2c/Nasser_and_Sallal_in_Sanaa.jpg"; //https://en.wikipedia.org/wiki/North_Yemen_Civil_War
+$image1962d1="https://cdn.discordapp.com/attachments/869195236260339722/1060911402757394552/yemen_celebration.png"; //http://nasser.bibalex.org/Photos/photosmain.aspx?albumId=1182&lang=en
+
+//EVT BG YEMEN WITHDRAWAL (UNTIMED)
+$image1962e="https://cdn.discordapp.com/attachments/552132601205358593/928754124147818526/gettyimages-524214010-612x612.jpg"; //https://www.gettyimages.com/photos/north-yemen-civil-war?family=editorial&assettype=image&phrase=north%20yemen%20civil%20war
+//Withdrawal
+$image1962e1="https://cdn.discordapp.com/attachments/552132601205358593/928754124147818526/gettyimages-524214010-612x612.jpg";
+//No withdrawal, riots in cairo
+$image1962e2="https://english.ahram.org.eg/Media/News/2015/1/24/2015-635577225062445763-244.jpg"; //https://english.ahram.org.eg/NewsContent/1/64/120835/Egypt/Politics-/January’s-dream-Egypt’s-protest-veterans-recall--y.aspx (not really the best source...)
+
+//EVT BH KICKED OUT YEMEN (UNTIMED)
+$image1962f="https://wwiiafterwwii.files.wordpress.com/2018/08/1960sm198kenfieldmauserlong.jpg"; //https://wwiiafterwwii.wordpress.com/2018/09/09/wwii-weapons-in-yemens-civil-war/
+$image1962f1="http://alamree.net/sanaa1/s5/17april-1964.jpg"; //http://alamree.net/alboum-sanaa_7.htm
+
+//EVT BI YEMEN REUNIFIED (UNTIMED)
+$image1962g="https://cdn.discordapp.com/attachments/552132601205358593/835867414964600862/gettyimages-557645207-612x612.jpg"; //https://www.gettyimages.com/photos/aden-emergency?family=editorial&assettype=image&phrase=aden%20emergency
+$image1962g1="https://cdn.discordapp.com/attachments/552132601205358593/835867414964600862/gettyimages-557645207-612x612.jpg";
+
+//EVT Nasser Kennedy
+$image1962h="https://www.billboard.com/wp-content/uploads/media/jfk-650-430.jpg?w=650"; //https://www.billboard.com/music/music-news/jfk-playlist-10-songs-remembering-john-f-kennedy-5793376/
+
+//EVT BJ DOUBLE COUP
+$image1963d="https://pbs.twimg.com/media/Dy5TrygXgAAyK8l.jpg"; //https://en.wikipedia.org/wiki/Ramadan_Revolution
+$image1963d1="https://lh4.googleusercontent.com/-6WPFMjvXr7E/UaIa6peLYaI/AAAAAAAAnt0/WVFaAb86DBc/s800/37mm-M1939-damascus-19630310.jpg"; //http://m.syrianhistory.com/en/photos/5792
+
+//EVT BK ARAB UNION (again?)
+$image1963e="http://nasser.bibalex.org/Data/photos/web/1663-4.jpg"; //http://nasser.bibalex.org/Photos/photosmain.aspx?albumId=1663&lang=en
+//inflexible
+$image1963e1="http://nasser.bibalex.org/Data/photos/web/1177-4.jpg"; //http://nasser.bibalex.org/Photos/photosmain.aspx?albumId=1177&lang=en
+//status quo
+$image1963e2="http://nasser.bibalex.org/Data/photos/web/1663-1.jpg"; //http://nasser.bibalex.org/Photos/photosmain.aspx?albumId=1663&lang=en
+//concession
+$image1963e3="http://nasser.bibalex.org/Data/photos/web/1683-7.jpg"; //http://nasser.bibalex.org/Photos/photosmain.aspx?albumId=1683&lang=en
+
+//EVT Unity Iraq Syria Egypt
+$image1963f="http://nasser.bibalex.org/Data/photos/web/1696-3.jpg"; //http://nasser.bibalex.org/Photos/photosmain.aspx?albumId=1696&lang=en
+
+//EVT BL SYRIA CRACKDOWN
+$image1963g="https://cdn.discordapp.com/attachments/552132601205358593/928763881332019261/gettyimages-107423932-612x612.jpg"; //https://www.gettyimages.com/search/2/image?phrase=syria%2060s%20nasser&sort=mostpopular&license=rf%2Crm
+//no more negotiating
+$image1963g1="https://fanack.com/wp-content/uploads/2023/01/Politics-in-Syria_Fanack_AFP_STRINGER_1024PX.jpg"; //https://fanack.com/syria/politics-of-syria/history-of-politics-in-syria-1946-2011/
+//continuing negotiations
+$image1963g2="https://upload.wikimedia.org/wikipedia/commons/9/95/Nasser%2C_Aref%2C_Atassi%2C_Boumeiddin.jpg" //https://en.wikipedia.org/wiki/Abdul_Rahman_Arif
+
+//EVT BM United Arab State (UNTIMED)
+$image1963h="https://upload.wikimedia.org/wikipedia/commons/a/af/Nasser%2C_al-Bakr_and_Atassi%2C_1963.jpg"; //https://en.wikipedia.org/wiki/Ahmed_Hassan_al-Bakr
+$image1963h1="https://media.assettype.com/gulfnews%2Fimport%2F2018%2F1%2F10%2F1_16a084741e1.2154942_1254365897_16a084741e1_large.jpg?w=640&auto=format%2Ccompress&fit=max"; //https://gulfnews.com/world/mena/syrian-politicians-recall-mass-adoration-of-nasser-1.2154948
+
+//EVT BO NEGOTIATIONS FAIL (UNTIMED)
+$image1963i="https://upload.wikimedia.org/wikipedia/commons/9/95/Nasser%2C_Aref%2C_Atassi%2C_Boumeiddin.jpg"; //recycled from $image1963g2
+
+//EVT BP ALGERIA INDEPENDENCE (UNTIMED)
+$image1962i="https://d1v9pyzt136u2g.cloudfront.net/blog/wp-content/uploads/2021/07/03062749/000_ARP1167160-copie.jpg"; //https://www.yoair.com/blog/political-anthropology-post-colonial-effects-on-the-origin-of-algerian-nationalism/
+
+//EVT Boumediene or Ben Bella
+$image1965g="https://commons.wikimedia.org/wiki/File:Nasser_and_Ben_Bella.jpg"; //https://en.wikipedia.org/wiki/History_of_Algeria
+//Keep Ben Bella
+$image1965g1="https://www.middleeasteye.net/sites/default/files/Nasser%20Ben%20Bella.jpg"; //https://www.middleeasteye.net/opinion/france-algeria-israel-settler-colonies-arab-world
+//We need Boumediene
+$image1965g2="http://nasser.bibalex.org/Data/photos/web/2699-1.jpg"; //http://nasser.bibalex.org/Photos/photosmain.aspx?albumId=2699&lang=en
+
+//EVT Arabizing Algeria
+$image1966i="https://www.alquds.co.uk/wp-content/uploads/2024/02/01-8-730x438.jpg"; //https://www.alquds.co.uk/في-الجزائر-العربية-خلف-حيطان-الدين/
+
+//EVT Assad is cooking
+$image1970h="https://i.ytimg.com/vi/_w9wUZUvbfQ/sddefault.jpg"; //https://www.youtube.com/watch?v=_w9wUZUvbfQ
+
+//EVT BQ ARAB SUMMIT?
+$image1963j="http://nasser.bibalex.org/Data/photos/web/1204-1.jpg"; //http://nasser.bibalex.org/Photos/photosmain.aspx?albumId=1204&lang=en
+//yes to the summit
+$image1963j1="http://nasser.bibalex.org/Data/photos/web/1204-1.jpg";
+//no summit
+$image1963j2="http://nasser.bibalex.org/Data/photos/web/1204-2.jpg"; //http://nasser.bibalex.org/Photos/photosmain.aspx?albumId=1204&lang=en
+
+//EVT BR ARAB SUMMIT
+$image1964e="http://nasser.bibalex.org/Data/photos/web/1202-3.jpg"; //http://nasser.bibalex.org/Photos/photosmain.aspx?albumId=1202&lang=en
+$image1964e1="https://upload.wikimedia.org/wikipedia/commons/e/e6/1964_Alexandria_Arab_Summit.png"; //https://en.wikipedia.org/wiki/1964_Arab_League_summit_(Alexandria)
+
+//EVT NASSER LBJ
+$image1965c="https://www.washingtoninstitute.org/sites/default/files/imports/LBJEshkolIsrael.jpg"; //https://www.washingtoninstitute.org/policy-analysis/lbj-and-june-1967-war-lessons-american-role
+
+//EVT NASSER GOLDWATER
+$image1965e="https://bostonglobe-prod.cdn.arcpublishing.com/resizer/CoabEhFSH5YKhC3t2W0hQSedVoc=/960x0/arc-anglerfish-arc2-prod-bostonglobe.s3.amazonaws.com/public/LEB62BQYXQI6RAHYXG2C2K2BGM.jpg"; //https://www.bostonglobe.com/opinion/2018/02/26/the-goldwater-rule-has-been-turned-into-silencing-mechanism-aimed-those-who-would-speak-out/6A9zC7XTGldEm9j5NbyW2K/story.html
+
+//EVT NASSER KENNEDY II
+$image1965f="https://www.nps.gov/articles/000/images/RFK-Rackets-Committee.png"; //https://www.nps.gov/articles/000/rfk-an-agent-of-hope.htm
+
+//EVT BS Non Aligned Summit
+$image1964f="http://nasser.bibalex.org/Data/photos/web/3654-71.jpg"; //http://nasser.bibalex.org/Photos/photosmain.aspx?albumId=3654&lang=en
+
+//EVT BSa Non Aligned Summit - Reinvigorated Non Aligned Movement
+$image1964g="http://nasser.bibalex.org/Data/photos/web/1306-2.jpg"; //http://nasser.bibalex.org/Photos/photosmain.aspx?albumId=1306&lang=en
+
+//EVT BT FIELD MARSHAL AMER
+$image1962j="https://upload.wikimedia.org/wikipedia/commons/5/57/Sadat%2C_Nasser_and_Amer.jpg"; //https://en.wikipedia.org/wiki/Abdel_Hakim_Amer
+//Standoff
+$image1962j1="https://cdn.historycollection.com/wp-content/uploads/2018/08/Egyptian-army-tanks-and-field-guns-are-drawn-up-in-front-of-the-royal-Abdin-Palace-in-Cairo-on-July-26-1952.-Appointed-Premier-Ali-Maher-Pasha-issued-an-ultimatum-to-King-Farouk-I-forcing-the-Egyptian-monarch-to-abdicate.-AP.jpg"; //https://historycollection.com/stunning-photographs-of-egypts-july-23-revolution/2/
+//Nasser wins
+$image1962j2="https://img.youm7.com/ArticleImgs/2018/7/23/98374-الاحتفال-بالاطاحة-بمحد-نجيب.jpg"; //https://m2.youm7.com/story/2018/7/23/فى-الذكرى-الـ66-15-صورة-نادرة-لمجلس-قيادة-ثورة-23/3884045
+//Amer wins
+$image1962j3="https://cdn.discordapp.com/attachments/552132601205358593/928776450398634064/gettyimages-106500728-612x612.jpg"; //https://www.gettyimages.com/photos/abdel-hakim-amer  OR use http://nasser.bibalex.org/Data/photos/web/3784-22.jpg from http://nasser.bibalex.org/Photos/photosmain.aspx?albumId=3784&lang=en
+//No action
+$image1963j4="https://www.aljazeera.net/wp-content/uploads/2018/09/d311b733-4c4e-4093-a90a-9573d1ac5f9b.jpeg?fit=686%2C515"; //https://www.tellerreport.com/news/2020-12-11-%0A---the-end-of-field-marshal----this-is-how-abdel-hakim-amer-drank-the-poison-of-the-military-struggle-for-power%0A--.BkGnfIeZnw.html
+
+//EVT BU MUSLIM BROTHERHOOD
+$image1954h="https://i.insider.com/4d494c0bccd1d518420c0000?width=400&format=jpeg"; //https://www.businessinsider.com/everything-you-need-to-know-about-the-muslim-brotherhood-in-egypt-2011-2
+$image1954h1="https://media.npr.org/assets/img/2013/08/16/ap541027011_wide-e17a3993d8d1063c0e2a35e8a0210d1356fec954-s1600-c85.webp"; //https://www.npr.org/sections/parallels/2013/08/17/212583097/muslim-brotherhood-a-force-throughout-the-muslim-world
+
+//EVT END OF MUSLIM BROTHERHOOD
+$image1954j="https://cdn2.opendemocracy.net/media/images/Sayed_Qotb_trial.max-1520x1008.jpg"; //https://www.opendemocracy.net/en/global-extremes/the-enduring-appeal-of-sayyid-qutbs-jihadist-ideology/
+
+//EVT LIQUIDATING FEUDALISM
+$image1966i="https://img.youm7.com/large/201711010920522052.jpg"; //https://www.youm7.com/story/2019/9/14/زى-النهاردة-عام-1967-الإعلان-عن-انتحار-المشير-عبد-الحكيم/4415867
+
+//EVT ADRIFT ON NILE
+$image1966l="https://i.pinimg.com/736x/25/fd/5a/25fd5aa6c8445d8864679e42a1a1be5e.jpg"; //https://www.pinterest.com/pin/memories-of-1970s-cairo-1st-film-festival-at-abu-nawas-night-club-wwwmenahousehotelcom--293578469431712754/
+
+//EVT GANEFO
+$image1966k="https://images.theconversation.com/files/413403/original/file-20210727-19-1sx10qp.jpg?ixlib=rb-4.1.0&q=30&auto=format&w=600&h=731&fit=crop&dpr=2"; //https://theconversation.com/the-politics-of-the-olympics-how-a-counter-movement-in-1963-changed-the-games-forever-165142
+//host GANEFO
+$image1966k1="https://images.theconversation.com/files/413406/original/file-20210727-13-zf3azw.jpg?ixlib=rb-4.1.0&q=30&auto=format&w=600&h=368&fit=crop&dpr=2"; //https://theconversation.com/the-politics-of-the-olympics-how-a-counter-movement-in-1963-changed-the-games-forever-165142
+//don't host
+$image1966k2="https://www.researchgate.net/profile/Michael-Falser-3/publication/314626961/figure/fig18/AS:880526118363160@1586945194340/Running-the-flame-for-the-GANEFO-games-of-1966-down-the-central-passageway-of-Angkor-Wat.jpg"; //https://www.researchgate.net/figure/Running-the-flame-for-the-GANEFO-games-of-1966-down-the-central-passageway-of-Angkor-Wat_fig18_314626961
+
+//EVT GANEFO CANCELLED
+$image1967ad="https://arab-architecture.org/fetch_pic.php?which=4295" //https://arab-architecture.org/db/building/cairo-international-stadium
+
+//EVT GANEFO HELD
+$image1967ae="https://arab-architecture.org/fetch_pic.php?which=4297"; //https://arab-architecture.org/db/building/cairo-international-stadium
+$image1967ae1="https://www.youngpioneertours.com/wp-content/uploads/2021/07/Opening-Ceremony-Jakarta.jpg"; //https://www.youngpioneertours.com/ganefo-indonesias-attempt-at-their-own-olympic-games/
+
+//EVT BV DEFENDING SYRIA
+$image1966b="https://israeled.org/wp-content/uploads/2019/10/4-nov.png"; //https://israeled.org/syria-egypt-sign-defense-treaty/
+//defense treaty signed
+$image1966b1="https://ichef.bbci.co.uk/news/976/cpsprodpb/13925/production/_96256108_hussein-nasser.jpg"; //https://www.bbc.com/news/world-middle-east-39960461
+//no treaties
+$image1966b2="https://israeled.org/wp-content/uploads/2019/10/4-nov.png";
+
+//EVT BW EXPEL UN
+$image1967b="https://upload.wikimedia.org/wikipedia/commons/thumb/e/e6/UNEF_Soldiers_in_Sinai_Resting_%281%29.tif/lossy-page1-2560px-UNEF_Soldiers_in_Sinai_Resting_%281%29.tif.jpg"; //https://en.wikipedia.org/wiki/United_Nations_Emergency_Force
+//UN expelled
+$image1967b1="https://unmik.unmissions.org/sites/default/files/old_dnn/Hammarskjold.jpg"; //https://unmik.unmissions.org/dag-hammarskjöld-and-united-nations-peacekeeping-carl-bildt
+//UN stays
+$image1967b2="https://upload.wikimedia.org/wikipedia/commons/thumb/e/e6/UNEF_Soldiers_in_Sinai_Resting_%281%29.tif/lossy-page1-2560px-UNEF_Soldiers_in_Sinai_Resting_%281%29.tif.jpg";
+
+//EVT BX TRAIN STRAIT
+$image1967c="https://www.middleeasteye.net/sites/default/files/styles/article_page/public/main-images/Tiran_AFP.jpg.webp?itok=9WQVG0ZC"; //https://www.middleeasteye.net/fr/news/egypt-hands-over-disputed-islands-tiran-sanafir-saudi-arabia-1246995118
+//straits closed
+$image1967c1="https://th-thumbnailer.cdn-si-edu.com/QZ4KDhcct9wNyBv6BQnRIVF9gMs=/1000x750/filters:no_upscale():focal(530x576:531x577)/https://tf-cmsv2-smithsonianmag-media.s3.amazonaws.com/filer/dc/52/dc523a26-fa96-49a0-ab1d-c630711016cd/ap_06071407004_copy.jpg"; //https://www.smithsonianmag.com/history/what-six-day-war-tells-us-about-cold-war-180963590/
+//straits not closed
+$image1967c2="https://www.middleeasteye.net/sites/default/files/styles/article_page/public/main-images/Tiran_AFP.jpg.webp?itok=9WQVG0ZC";
+
+//EVT BY STRIKE FIRST
+$image1967d="https://commons.wikimedia.org/wiki/File:Nasser_and_Egyptian_pilots_pre-1967.gif"; //https://en.wikipedia.org/wiki/Bir_Gifgafa_Airfield
+//Striking first: success!
+$image1967d1="https://i.imgur.com/CKlrNEm.jpg"; //https://tanks-encyclopedia.com/egypt.php
+//Nuclear Strike Samson Option
+$image1967d2="https://cdn.britannica.com/46/112546-050-26EF4EF9/atomic-bomb-Soviet-Joe-1-West-Semipalatinsk-Test-Aug-29-1949.jpg"; //https://www.britannica.com/technology/nuclear-weapon/The-Soviet-Union
+//Striking first: failure
+$image1967d3="https://img.haarets.co.il/img/1.3849084/3133089933.jpg?precrop=1024,595,x0,y84&height=698&width=1200"; //https://www.haaretz.co.il/news/politics/.premium-1.3848681
+//No first strike: inevitable war
+$image1967d4="https://ichef.bbci.co.uk/news/976/cpsprodpb/048D/production/_96256110_shelters.jpg"; //https://www.bbc.com/news/world-middle-east-39960461
+//No first strike: war avoided
+$image1967d5="https://cdn.britannica.com/20/99920-050-441604E2/Israeli-troop-unit-Gaza-Six-Day-War-June-6-1967.jpg"; //https://www.britannica.com/event/Six-Day-War
+
+//EVT SUEZ PEACEFUL HANDOVER
+$image1968k="https://upload.wikimedia.org/wikipedia/commons/4/4a/Raising_the_flag_over_Port_Said.jpg"; //https://en.wikipedia.org/wiki/Gamal_Abdel_Nasser
+$image1968k1="https://upload.wikimedia.org/wikipedia/commons/4/4a/Raising_the_flag_over_Port_Said.jpg";
+
+//EVT BZ ARABIA IN UAR (UNTIMED)
+$image1967e="https://qph.fs.quoracdn.net/main-qimg-3cc73a7de5abebf0a1b6432b4d63bc84-lq"; //https://lite.almasryalyoum.com/lists/70825/
+$image1967e1="http://nasser.bibalex.org/Data/photos/web/00146152-0012.jpg"; //http://nasser.bibalex.org/Photos/photosmain.aspx?albumId=269&lang=en
+
+//EVT SAUDI OIL (UNTIMED)
+$image1967f="https://www.treehugger.com/thmb/akJaRqL64uCdOoHR16BLyMODlxo=/768x0/filters:no_upscale():max_bytes(150000):strip_icc()/__opt__aboutcom__coeus__resources__content_migration__treehugger__images__2019__04__GettyImages-2989652-ac167ac8c67e41efb0fdedd14f8cae27.jpg"; //https://www.treehugger.com/remember-peak-oil-its-back-4856326
+//oil nationalized
+$image1967f1="https://static01.nyt.com/images/2016/10/16/books/review/16Thomas1/16Thomas1-superJumbo.jpg?quality=75&auto=webp"; //https://www.nytimes.com/2016/10/16/books/review/ikes-gamble-michael-doran-blood-and-sand-alex-von-tunzelmann.html
+//no nationalization
+$image1967f2="https://daily.jstor.org/wp-content/uploads/2019/09/the_jim_crow_roots_of_the_us_saudi_arabia_relationship_1050x700.jpg"; //https://daily.jstor.org/the-jim-crow-roots-of-the-u-s-saudi-arabia-relationship/
+
+//EVT FREE PRINCES (UNTIMED)
+$image1967g="https://www.mjhosts.com/wp-content/uploads/2017/08/421855763.jpg"; //https://npaapress.com/ar/post/46498
+//Ally with the princes
+$image1967g1="https://static01.nyt.com/images/2018/12/26/obituaries/26TALAL-OBIT-SUB/merlin_148479525_3676b863-b4a6-40ee-95c1-7ca6285d4d02-superJumbo.jpg?quality=75&auto=webp"; //https://www.nytimes.com/2018/12/24/obituaries/talal-bin-abdulaziz-dead.html
+//oppose the princes
+$image1967g2="https://www.mjhosts.com/wp-content/uploads/2017/08/421855763.jpg";
+
+//EVT CA OPERATION FOCUS
+$image1967h="https://ichef.bbci.co.uk/news/976/cpsprodpb/79BD/production/_96256113_wreckage.jpg"; //https://www.bbc.com/news/world-middle-east-39960461
+
+//EVT CB OPERATION FOCUS FAIL
+$image1967i="https://avatars.dzeninfra.ru/get-zen_doc/198359/pub_5b55ca4248667b00a91b83dc_5b55cad2e0ff0900aac6c3c4/scale_1200"; //https://zen.yandex.ru/media/zeitgeist/nasha-aviaciia-v-araboizralskoi-voine-5b55ca4248667b00a91b83dc
+
+//EVT CC NAKSA
+$image1967j="https://www.aljazeera.com/wp-content/uploads/2017/06/d36b73fcf63341caa47af105607187df_18.jpeg?resize=770%2C513"; //https://www.aljazeera.com/features/2018/6/4/the-naksa-how-israel-occupied-the-whole-of-palestine-in-1967
+
+//EVT CD BARAKAH
+//recycle the image from $Image1967d1
+
+//EVT CE NASSER RESIGNS
+$image1967k="https://cdn.discordapp.com/attachments/552132601205358593/883282765674602537/Screen_Shot_2021-09-03_at_3.49.44_PM.png"; //uncropped version: https://www.facebook.com/centerforisraeleducation/photos/egyptian-president-gamal-abdel-nasser-resignation-broadcast-june-9-1967in-four-d/2233469870065806/
+//go through with resignation
+$image1967k1="https://cdn.discordapp.com/attachments/552132601205358593/883282765674602537/Screen_Shot_2021-09-03_at_3.49.44_PM.png";
+//we shall stay!
+$image1967k2="http://nasser.bibalex.org/Data/photos/web/2834-2.jpg"; //http://nasser.bibalex.org/Photos/photosmain.aspx?albumId=2834&lang=en
+
+//EVT CF LIES OF THE ARABS
+$image1967l="https://i.arabi21.com/arabi21/908x510/62018820716494.jpg"; //https://arabi21.com/story/1100149/خبير-إسرائيلي-يعير-العرب-ويكشف-سبب-وفاة-عبد-الناصر
+
+//EVT CG ECONOMY CRASHING
+$image1967m="https://static.timesofisrael.com/www/uploads/2021/03/AP21087418005987-e1616942696448-640x400.jpg"; //https://www.timesofisrael.com/not-only-grounded-ships-a-look-at-past-crises-that-closed-suez/
+$image1967m1="https://static.timesofisrael.com/www/uploads/2021/03/AP21087418005987-e1616942696448-640x400.jpg";
+
+//EVT CH ARAB STIPEND
+$image1967n="https://upload.wikimedia.org/wikipedia/commons/a/a1/Khartoum_Arab_Summit%2C_1967.jpg"; //https://en.wikipedia.org/wiki/1967_Arab_League_summit
+
+//EVT CH ARAB STIPEND ALTERNATE
+$image1967n1="http://nasser.bibalex.org/Data/photos/web/3775-6.jpg"; //http://nasser.bibalex.org/Photos/photosmain.aspx?albumId=3775&lang=en
+
+//EVT Open Up The Party
+$image1967v="https://upload.wikimedia.org/wikipedia/commons/d/d3/Executive_Committee_of_ASU%2C_1969.jpg"; //https://en.wikipedia.org/wiki/Arab_Socialist_Union_(Egypt)
+//1 1/2 parties
+$image1967v1="https://upload.wikimedia.org/wikipedia/commons/d/d3/Executive_Committee_of_ASU%2C_1969.jpg";
+//proposal rejected
+$image1967v2="http://nasser.bibalex.org/Data/photos/web/3751-77.jpg" //http://nasser.bibalex.org/photos/photosmain.aspx?albumId=3751&lang=en
+
+//EVT CI KHARTOUM RESOLUTION
+$image1967o="https://media.akhbar-alkhaleej.com/source/16850/images/891746-1536360109.jpg"; //https://akhbar-alkhaleej.com/news/article/1366569
+
+//EVT ARAB UNION INSTABILITY
+$image1967v="https://sarabiany.files.wordpress.com/2013/04/1940s_aleppo.jpg?w=640"; //https://sarabiany.wordpress.com/2013/04/17/flag-of-our-forefathers/ (not the best source considering the image is 2 decades out of date...)
+
+//EVT CJ NO MORE AMER
+$image1967p="http://nasser.bibalex.org/Data/photos/web/1728-2.jpg"; //http://nasser.bibalex.org/Photos/photosmain.aspx?albumId=1728&lang=en
+$image1967p1="https://www.marefa.org/w/images/9/90/جمال_عبد_الناصر_وعبد_الحكيم_عامر_وصلاح_سالم.jpg"; //https://www.marefa.org/عبد_الحكيم_عامر
+
+//EVT CK NUCLEAR BOMB START
+$image1967q="https://www.almendron.com/tribuna/wp-content/uploads/2016/11/which-countries-will-get-the-bomb.jpg"; //https://www.almendron.com/tribuna/which-countries-will-get-the-bomb/
+
+//EVT CL SOVIET HELP
+$image1967r="https://cdni.rt.com/russian/images/2019.10/original/5db56db7ae5ac960de748759.jpg"; //https://www.tellerreport.com/news/2019-10-27---part-of-partnerships--why-russia-and-egypt-conduct-the-strela-of-friendship---2019-air-defense-exercise-.HkxMMaNm5B.html
+//accept soviet help
+$image1967r1="https://i.imgur.com/aFT9Ji0.jpg"; //https://tanks-encyclopedia.com/egypt.php
+//reject soviets
+$image1967r2="https://cdni.rt.com/russian/images/2019.10/original/5db56db7ae5ac960de748759.jpg";
+
+//EVT CM UAR 2
+$image1967s="http://www.syrianhistory.com/uploads/photo/image/show_82a7cf9c-b438-456f-8c51-95b2d1b12873.jpg"; //http://www.syrianhistory.com/en/photos/6008 (yes, there is a watermark, just ignore it since it isn't too visible)
+//2nd UAR
+$image1967s1="https://qph.fs.quoracdn.net/main-qimg-adecacf85c6b02223b14431676fbbf6d-lq"; //https://www.quora.com/Why-did-Abdel-Nassers-policy-of-pan-Arabism-fail-to-unite-the-Arab-world
+//protests suppressed, Assad launches a coup
+$image1967s2="https://www.syriahr.com/en/wp-content/uploads/2020/11/79647.HR_.jpg"; //https://www.syriahr.com/en/192584/
+
+//EVT CN KARAMEH
+$image1968b="https://upload.wikimedia.org/wikipedia/commons/0/06/Karama_aftermath_1.jpg"; //https://en.wikipedia.org/wiki/Battle_of_Karameh
+$Image1968b1="http://en.fatehnews.org/wp-content/uploads/2021/03/54458044_2251113891813945_8244951492956520448_n.png"; //https://en.fatehnews.org/2021/03/al-karameh-battle-1968/
+
+//EVT CO SOVIET BASES
+$image1968c="http://nasser.bibalex.org/Data/photos/web/5924-1.jpg"; //http://nasser.bibalex.org/Photos/photosmain.aspx?albumId=5924&lang=en
+//accept bases
+$image1968c1="https://static01.nyt.com/images/2017/06/08/opinion/08bergman-inyt/08bergman-inyt-superJumbo.jpg?quality=75&auto=webp"; //https://www.nytimes.com/2017/06/07/opinion/how-the-kgb-started-the-war-that-changed-the-middle-east.html
+//no bases
+$image1968c2="http://nasser.bibalex.org/Data/photos/web/3796-27.jpg"; //
+
+//EVT POPULARITY 100% (UNTIMED)
+$image1954i="https://cdn.discordapp.com/attachments/552132601205358593/928819147834544148/gettyimages-107423930-612x612.jpg"; //https://www.gettyimages.com/photos/gamal-abdel-nasser?assettype=image&family=editorial&phrase=Gamal%20abdel%20nasser&sort=mostpopular
+$image1954i1="https://cdn.discordapp.com/attachments/837327830978134027/1198525368240451645/pyramid.jpeg?ex=697b083b&is=6979b6bb&hm=0c8a603f49312ab56e838a5de7aed16ac80a4e99d047d390dc378332f051278e"; //https://twitter.com/DabSquad_Slank/status/1175819429193617408 (curiously, there's no source i could find for this image outside of that twitter account.. i take it to mean this is in public domain)
+
+//EVT Popularity 80%
+$image1954j="http://nasser.bibalex.org/Data/photos/web/2604-1.jpg"; //http://nasser.bibalex.org/photos/photosmain.aspx?albumId=2604&lang=en
+
+//EVT Bar Lev Line
+$image1968m="https://sheldonkirshner.com/wp-content/uploads/2023/09/The-Bar-Lev-Line-in-1970-2-e1694985324591.jpg"; //https://sheldonkirshner.com/yom-kippur-war-memories-2/
+
+//EVT CP WAR OF ATTRITION
+$image1968d="https://www.alquds.co.uk/wp-content/uploads/2019/08/4a00396cf8afcf04da00d726d3e406bd-730x438.jpg"; //https://www.alquds.co.uk/لماذا-تغيب-حرب-الاستنزاف-من-ذاكرة-الص/
+$image1968d1="https://www.jpost.com//HttpHandlers/ShowImage.ashx?id=325872&w=822&h=537"; //https://www.jpost.com/opinion/remembering-the-rogers-plan-and-israels-forgotten-war-630770
+
+//EVT HA-300
+$image1969e="https://upload.wikimedia.org/wikipedia/commons/4/4c/HA-300_side.jpg"; //https://en.wikipedia.org/wiki/Helwan_HA-300
+//fund it
+$image1969e1="https://www.reddit.com/media?url=https%3A%2F%2Fpreview.redd.it%2Fhelwan-ha-300-egypts-only-indigenous-supersonic-fighter-v0-u71jwn2rkm3d1.jpg%3Fwidth%3D600%26format%3Dpjpg%26auto%3Dwebp%26s%3D9c69f253a4623f1d8f344b1f8fc3a3d852800ead"; //https://www.reddit.com/r/WarplanePorn/comments/1d4dy1x/helwan_ha300_egypts_only_indigenous_supersonic/
+
+//EVT CQ LIBYA REVOLUTION
+$image1969a="https://api.time.com/wp-content/uploads/2014/08/gaddafi.jpeg?w=1600&quality=70"; //https://time.com/3207127/gaddafi-1969/
+$image1969a1="https://upload.wikimedia.org/wikipedia/commons/4/48/Nasser_receiving_Gaddafi.jpg"; //https://fr.wikipedia.org/wiki/1969
+
+//EVT Quad conference
+$image1969f="http://nasser.bibalex.org/Data/photos/web/4691-3.jpg"; //http://nasser.bibalex.org/photos/photosmain.aspx?albumId=4691&lang=en
+
+//EVT Operation Raviv
+//israeli success
+$image1969g1="https://upload.wikimedia.org/wikipedia/commons/6/65/Nt36raviv.jpg"; //https://en.wikipedia.org/wiki/Operation_Raviv
+//israeli failure
+$image1961g2="https://upload.wikimedia.org/wikipedia/commons/thumb/c/ce/Dan_Hadani_collection_%28990044411870205171%29.jpg/2560px-Dan_Hadani_collection_%28990044411870205171%29.jpg"; //https://he.wikipedia.org/wiki/מבצע_רביב
+
+//EVT CR ROGERS PLAN
+$image1970b="https://upload.wikimedia.org/wikipedia/commons/thumb/a/ac/President_Nasser%27s_visit_to_the_Suez_front_with_Egypt%27s_top_military_commanders_during_the_War_of_Attrition.jpg/440px-President_Nasser%27s_visit_to_the_Suez_front_with_Egypt%27s_top_military_commanders_during_the_War_of_Attrition.jpg"; //https://en.wikipedia.org/wiki/War_of_Attrition
+//plan accepted
+$image1970b1="https://upload.wikimedia.org/wikipedia/commons/6/6f/President_Nixon%2C_Henry_Kissinger_and_Israeli_Prime_Minister_Golda_Meir%2C_meeting_in_the_Oval_Office_1973.gif"; //https://en.wikipedia.org/wiki/Rogers_Plan
+//plan rejected
+$image1970b2="https://www.ynetnews.com/PicServer2/20122005/766449/001_wa.jpg"; //https://www.ynetnews.com/articles/0,7340,L-3611617,00.html
+
+//EVT CS SADAT OR BOGHDADI
+$image1970c="https://www.albawabhnews.com/upload/photo/parags/406/2/224.jpg"; //https://www.albawabhnews.com/4238304
+//boghdadi
+$image1970c1="http://nasser.bibalex.org/Data/photos/web/961-3.jpg"; //http://nasser.bibalex.org/Photos/photosmain.aspx?albumId=961&lang=en
+//sadat
+$image1970c2="https://www.aljazeera.net/wp-content/uploads/2019/10/a5ee73fd-cf61-4d38-a71f-ee7a4f5260ec.jpeg?resize=770%2C513&quality=80"; //https://www.aljazeera.net/blogs/2020/3/25/حقيقة-دور-السادات-بمجالس-القيادة //the sadat troll face still gets me
+
+//EVT CT ARAB VICE PRESIDENT
+$image1970d="https://cdn.discordapp.com/attachments/552132601205358593/928812143346864208/gettyimages-643958743-612x612.jpg"; //https://www.spiegel.de/geschichte/aegypten-gamal-abdel-nasser-der-letzte-pharao-a-1186947.html#fotostrecke-5755f5fe-0001-0002-0000-000000157016
+//Abdel Hakim Amer
+$image1970d1="https://static.majalla.com/styles/1200xauto/public/2023-09/159161.jpeg?itok=jFUCRYmj"; //https://en.majalla.com/node/300421/documents-memoirs/did-abdel-nassers-right-hand-man-commit-suicide-or-was-he-killed
+//Ali Sabri
+$image1970d2="https://upload.wikimedia.org/wikipedia/commons/thumb/1/1d/Nasser%2C_Sadat%2C_Sabri_and_Shafei.jpg/440px-Nasser%2C_Sadat%2C_Sabri_and_Shafei.jpg"; //https://en.wikipedia.org/wiki/Ali_Sabri
+//Zakaria Mohieddin
+$image1970d3="https://upload.wikimedia.org/wikipedia/commons/8/81/Yuri_Gagarin_and_Zakaria_Mohieddin_05-02-1962_Cairo_Almaza_Air_Base_003.png"; //https://commons.wikimedia.org/wiki/File:Yuri_Gagarin_and_Zakaria_Mohieddin_05-02-1962_Cairo_Almaza_Air_Base_003.png
+//Hafez al-Assad
+$image1970d4="https://cdn.cfr.org/sites/default/files/blog_img/hafez-al-assad-570x352.jpg"; //https://www.cfr.org/blog/remembering-hafez-al-assad
+
+//EVT CU ATTRITION WAR ENDS
+$image1970e="https://fanack.com/wp-content/uploads/2014/10/the-military_Egypt_Sadat_Sam_missiles_Suez_1974_730px_01843848_3aa2487699.jpg"; //https://fanack.com/egypt/politics-of-egypt/the-military/
+
+//EVT BLACK SEPTEMBER ALTERNATE
+$image1970f="https://ichef.bbci.co.uk/news/976/cpsprodpb/3B51/production/_96258151_fatah.jpg"; //https://www.bbc.com/news/world-middle-east-39960461
+
+//EVT BLACK OCTOBER ISRAELI INVASION
+$image1970p="https://upload.wikimedia.org/wikipedia/commons/a/a7/Operation_Inferno._XXII.jpg"; //https://commons.wikimedia.org/wiki/File:Operation_Inferno._XXII.jpg
+
+//EVT CV NASSER DEATH
+$image1970g="https://cdn.discordapp.com/attachments/552132601205358593/885512126339350608/gettyimages-515398650-612x612.jpg"; //https://kufarooq.blogspot.com/2013/01/gamal-abdel-nasser.html
+//Sadat is now president
+$image1970g1="https://www.mobtada.com/uploads/images/2018/12/578683.jpg" //https://www.mobtada.com/cases/797398/فيديو-أنور-السادات-مذيع-الثورة-رئيسا-للبرلمان
+//Boghdadi is president
+$image1970g2="https://www.presidency.eg/media/93249/عبد-اللطيف-البغداديjpg.jpg" //https://www.presidency.eg/EN/الرئاسة/قائمة-الشرف/عبد-اللطيف-محمود-البغدادي/
+//to increase flavor, there is now a unique picture for every death event
+//ver2 failure
+$image1970g3="http://nasser.bibalex.org/Data/photos/web/3757-17.jpg"; //http://nasser.bibalex.org/Photos/photosmain.aspx?albumId=3757&lang=en
+//ver3 won at suez and 6 day war
+$image1970g4="http://nasser.bibalex.org/Data/photos/web/1477-7.jpg"; //http://nasser.bibalex.org/Photos/photosmain.aspx?albumId=1477&lang=en
+//ver4 suez lost, uar made
+$image1970g5="http://nasser.bibalex.org/Data/photos/web/1478-6.jpg"; //http://nasser.bibalex.org/Photos/photosmain.aspx?albumId=1478&lang=en
+//ver5 defeated israel
+$image1970g6="http://nasser.bibalex.org/Data/photos/web/4946-6.jpg"; //http://nasser.bibalex.org/Photos/photosmain.aspx?albumId=4946&lang=en
+//ver6 succeeded most, but didn't unite arabs
+$image1970g7="http://nasser.bibalex.org/Data/photos/web/1477-20.jpg"; //http://nasser.bibalex.org/Photos/photosmain.aspx?albumId=1477&lang=en
+//ver7 united arabs
+$image1970g8="https://upload.wikimedia.org/wikipedia/commons/e/e5/Nasser%27s_Funeral_Procession.png"; //https://en.wikipedia.org/wiki/Death_and_state_funeral_of_Gamal_Abdel_Nasser
+//alternate leaders are president (the ones chosen in EVT CT)
+$image1970g9="https://english.ahram.org.eg/Media/News/2013/9/27/2013-635158896634540560-454.jpg"; //https://english.ahram.org.eg/UI/Front/MultimediaInner.aspx?NewsContentID=82636&newsportalname=Multimedia
+
+//EVT CW ABU SIMBEL (UNTIMED)
+$image1960a="https://pbs.twimg.com/media/DYKA4R-XcAAa48Q?format=jpg&name=large"; //https://www.searlecanada.org/misc/photographers.html
+$image1960a1="https://3.bp.blogspot.com/-NvInNgcyVYE/XfUf9aaia_I/AAAAAAAATLE/r14Uqcdm4nc7Ho_xFGkkVbZNgAASpj7QQCLcBGAsYHQ/s1600/Abu_Simbel_relocation%2B%25283%2529.jpg"; //https://rarehistoricalphotos.com/abu-simbel-relocation-1964-1968/
+
+//EVT CX ARAB ECONOMIC UNION (UNTIMED)
+$image1960b="http://nasser.bibalex.org/Data/photos/web/00146305-0071.jpg"; //http://nasser.bibalex.org/Photos/photosmain.aspx?albumId=3991&lang=en
+$image1960b1="https://i.pinimg.com/originals/e0/f3/5f/e0f35f81d5a836d43f7cd208784c1c64.png"; //https://www.pinterest.ph/pin/508203139184236611/
+
+//EVT 1 1/2 parties sequel
+$image1970o="http://nasser.bibalex.org/Data/photos/web/3310-1.jpg"; //http://nasser.bibalex.org/photos/photosmain.aspx?albumId=3310&lang=en
+
+//EVT CY EPILOGUE SADAT
+$image1970m="https://www.bard.edu/files/pr/main_news_image.php?id=15480"; //https://hac.bard.edu/amor-mundi/anwar-el-sadat-on-changing-reality-and-making-progress-2015-10-06
+
+//EVT CZ EPILOGUE BOGHDADI
+$image1970n="https://cdn.discordapp.com/attachments/869195236260339722/1131346444616482856/boghdadi.png"; //image from boghdadi's memoirs: https://archive.org/details/manarchive_yahoo/مذكرات%20عبد%20اللطيف%20البغدادي%20-الجزء%20الثاني/page/n321/mode/2up
+
+
+
+
+
+//PAN AFRICAN PATH
+
+//UNION OF AFRICAN STATES
+$image1961g="https://images.squarespace-cdn.com/content/v1/592893dc37c581de80b7f3fd/1500475039275-N4FLTDVPWLGJTS9B7111/modibo-keita-nkrumah-sekou-toure+2.jpg?format=2500w"; //https://www.eaumf.org/ejm-blog/jul-19-independent-states
+//economic cooperation
+$image1961g1="http://nasser.bibalex.org/Data/photos/web/5501-1.jpg"; //http://nasser.bibalex.org/Photos/photosmain.aspx?albumId=5501&lang=en
+//military force
+$image1961g2="https://ichef.bbci.co.uk/images/ic/640x360/p01px192.jpg"; //https://www.bbc.co.uk/programmes/p01pgpz4
+
+//ECOWAS (UNTIMED)
+$image1961h="https://upload.wikimedia.org/wikipedia/commons/7/7a/Nasser_at_African_Summit_1964_Cairo.jpg?1641524302828"; //https://www.wikiwand.com/en/Organisation_of_African_Unity
+
+//AFRICAN ECONOMIC UNION (UNTIMED)
+$image1961i="https://cdn.discordapp.com/attachments/552132601205358593/896809689365495888/Screen_Shot_2021-10-11_at_1.21.02_AM.png"; //uncropped version: https://www.tellerreport.com/life/2020-09-20-the-african-debate---senegal--the-results-of-60-years-of-independence.SkG8DOGrrw.html
+
+//WEST AFRICAN UNION (UNTIMED)
+$image1961j="https://www.pambazuka.org/sites/default/files/field/image/all_africa.jpg"; //https://www.pambazuka.org/pan-africanism/nkrumah’s-all-africa-people’s-conference-zimbabwean-factor
+
+//CASABLANCA V. MONROVIA
+$image1962k="http://nasser.bibalex.org/Data/photos/web/1280-4.jpg"; //http://nasser.bibalex.org/Photos/photosmain.aspx?albumId=1280&lang=en
+
+//CONGO CRISIS
+$image1961h="https://pbs.twimg.com/media/FsQvrnkWcAIGg8r?format=jpg&name=large"; //https://x.com/AfricaFactsZone/status/1640488603674345473
+//support stanleyville
+$image1961h1="https://alchetron.com/cdn/congo-crisis-c53a1f59-9b0b-41c2-8198-a3382407eed-resize-750.jpeg"; //https://alchetron.com/Congo-Crisis
+//no support
+$image1961h2="https://upload.wikimedia.org/wikipedia/commons/8/8b/Swedish_soldiers_advancing_upon_Kaminaville.jpg"; //https://en.wikipedia.org/wiki/Congo_Crisis, will need to crop
+
+//AL ZAIM
+$image1963i="https://pbs.twimg.com/media/Eg2pNF3XsAATMrJ.jpg"; //https://twitter.com/hamzehkarkhi/status/1300881918095962114
+$image1963i1="https://thenational-the-national-prod.cdn.arcpublishing.com/resizer/ivpZBydYN1TfvrXAthuX39XYhAQ=/800x0/filters:format(jpg):quality(70)/cloudfront-eu-central-1.images.arcpublishing.com/thenational/KBCUR7F4FBEATQXRDZ46UW4W5M.jpg"; //https://www.thenationalnews.com/arts-culture/books/her-revolutions-1.497401
+
+//AFRICAN UNITY ORGANIZATION
+$image1963j="https://upload.wikimedia.org/wikipedia/commons/5/5c/Selassie_and_Nasser%2C_1963.jpg"; //https://en.wikipedia.org/wiki/Organisation_of_African_Unity
+//join OAU
+$image1963j1="http://nasser.bibalex.org/Data/photos/web/3807-25.jpg"; //http://nasser.bibalex.org/Photos/photosmain.aspx?albumId=3807&lang=en
+//boycott
+$image1063j2="https://upload.wikimedia.org/wikipedia/commons/5/5c/Selassie_and_Nasser%2C_1963.jpg";
+
+//EAST AFRICAN FEDERATION
+$image1963k="http://2.bp.blogspot.com/-tJqtWKQAvls/VWTzbElleoI/AAAAAAAAAFE/R2RG81TXBG0/s1600/Courtesy%2Bof%2BAfrica%2BReport%252C%2BAugust%2B1963.png"; //http://azariambughuni.blogspot.com/2015/05/nyerere-vs-nkrumah-why-did-east-african.html
+$image1963k1="http://nasser.bibalex.org/Data/photos/web/711-2.jpg"; //http://nasser.bibalex.org/Photos/photosmain.aspx?albumId=711&lang=en
+
+//EAF SUCCESS
+$image1964g="http://nasser.bibalex.org/Data/photos/web/2628-11.jpg"; //http://nasser.bibalex.org/Photos/photosmain.aspx?albumId=2628&lang=en
+
+//EAF FAILRUE
+$image1964h="http://nasser.bibalex.org/Data/photos/web/2627-5.jpg"; //http://nasser.bibalex.org/Photos/photosmain.aspx?albumId=2627&lang=en
+
+//EVT SAND WAR
+$image1963l="https://cdn.discordapp.com/attachments/552132601205358593/928981307550232657/gettyimages-163154639-612x612.jpg"; //https://www.gettyimages.co.nz/photos/la-guerre-des-sables?assettype=image&family=editorial&phrase=la%20guerre%20des%20sables&sort=mostpopular
+//send forces
+$image1963l1="https://cdn.discordapp.com/attachments/552132601205358593/928981610207006730/gettyimages-163154273-612x612.jpg"; //https://www.gettyimages.co.nz/photos/la-guerre-des-sables?assettype=image&family=editorial&phrase=la%20guerre%20des%20sables&sort=mostpopular
+//no troops
+$image1963l2="https://cdn.discordapp.com/attachments/552132601205358593/897510947160199298/gettyimages-163154633-612x612.jpg"; //https://www.gettyimages.co.nz/photos/la-guerre-des-sables?assettype=image&family=editorial&phrase=la%20guerre%20des%20sables&sort=mostpopular
+
+//EVT SAND WAR PEACE (UNTIMED)
+$image1963m="https://cdn.discordapp.com/attachments/552132601205358593/897510944853332030/gettyimages-162731355-612x612.jpg"; //https://www.gettyimages.co.nz/photos/la-guerre-des-sables?assettype=image&family=editorial&phrase=la%20guerre%20des%20sables&sort=mostpopular
+//yes to peace
+$image1963m1="https://mjmes.files.wordpress.com/2014/03/163154271.jpg"; //https://mjmes.wordpress.com/2014/03/29/article-6/
+//no peace in algeria
+$image1963m2="https://cdn.discordapp.com/attachments/552132601205358593/928983475648864256/gettyimages-163154640-612x612.jpg"; //https://www.gettyimages.co.nz/photos/la-guerre-des-sables?assettype=image&family=editorial&phrase=la%20guerre%20des%20sables&sort=mostpopular
+
+//EVT ETHIOPIA SITUATION
+$image1963n="http://nasser.bibalex.org/Data/photos/web/1188-1.jpg"; //http://nasser.bibalex.org/Photos/photosmain.aspx?albumId=523&lang=en
+//start offensive
+$image1963n1="https://www.semanticscholar.org/paper/The-Eritrean-Liberation-Front-%3A-social-and-factors-Tedla/cc0eb0ced86a19acec447b3fd8cc8667d0b1910b/figure/0"; //https://www.semanticscholar.org/paper/The-Eritrean-Liberation-Front-%3A-social-and-factors-Tedla/cc0eb0ced86a19acec447b3fd8cc8667d0b1910b
+//stay peaceful
+$image1963n2="http://nasser.bibalex.org/Data/photos/web/00149119-0011.jpg"; //http://nasser.bibalex.org/Photos/photosmain.aspx?albumId=523&lang=en
+
+//EVT SOMALI ETHIOPIA WAR
+//update Jul 2023: unfortunately, the website containing the 1964 war images went down some time ago - I eventually collected the images I intended for the event, but with differing sources
+/*
+$image1964i="http://www.biyokulule.com/bk/wp-content/uploads/2019/02/Ogaden-war2.jpg"; //http://www.biyokulule.com/the-1964-war-somalia-and-ethiopia-announcements/
+//Aid somalia
+$image1964i1="http://www.biyokulule.com/bk/wp-content/uploads/2019/02/Ogaden-war2.jpg";
+//no comment
+$image1964i2="http://www.biyokulule.com/bk/wp-content/uploads/2019/02/Haile-war1.jpg"; //http://www.biyokulule.com/the-1964-war-ethiopia-inflames-border-issue/
+*/
+
+$image1964i="https://pbs.twimg.com/media/Em0eJOYXcAAV0u2?format=png&name=small"; //https://twitter.com/FikrAlJabarti/status/1327753494342873088
+//Aid somalia
+$image1964i1="https://pbs.twimg.com/media/Em0eJOYXcAAV0u2?format=png&name=small";
+//no comment
+$image1964i2="https://img-fotki.yandex.ru/get/4130/74257169.9f8/0_b3c41_ebc9606a_XXL.jpg"; //https://katia-lexx.livejournal.com/1595525.html
+
+//EVT END OF ETHIOPIA (UNTIMED)
+$image1964j="https://eawrenglish2.files.wordpress.com/2013/03/et04_05a.jpg"; //https://eawrenglish2.wordpress.com/2013/03/12/ethiopia-red-terror-1976-1978/
+$image1964j1="https://www.reuters.com/investigates/special-report/assets/ethiopia-conflict-fractured/PIC-8.jpg?v=471021201221"; //https://www.reuters.com/investigates/special-report/ethiopia-conflict-fractured/
+
+//EVT LIBYA REVOLUTION
+$image1965d="https://web.archive.org/web/20051222100624im_/http://www.libyanet.com/sept-003.jpg"; //https://web.archive.org/web/20070806080535/http://www.libyanet.com/sept.htm
+$image1965d1="http://nasser.bibalex.org/Data/photos/web/1474-1.jpg"; //http://nasser.bibalex.org/Photos/photosMain.aspx?lang=en&page=1&search=true&ttl=&fDate=&TDate=&category=40
+
+//EVT LIBYA NEGOTIATIONS
+$image1966c="https://media.gettyimages.com/id/107707881/photo/egypt-sitting-in-a-jeep-watching-the-manoeuvres-are-president-nasser-and-president-gaddafi.jpg?s=612x612&w=0&k=20&c=C-6s_tII22LSrFZqFB12HhcA-B2bjRwh2rf7OQnDydc="; //https://www.gettyimages.com/search/2/image?phrase=nasser%20gaddafi&sort=mostpopular&license=rf%2Crm
+//keep gaddafi
+$image1966c1="https://prod.cdn-medias.theafricareport.com/medias/2020/07/SIPA_AP21108064_000005-scaled-e1593602924808-732x419.jpg"; //https://www.theafricareport.com/31883/egypt-and-libyas-tumultuous-relationship-since-1969/
+//gaddafi has to go
+$mage1966c2="http://nasser.bibalex.org/Data/photos/web/4947-13.jpg"; //https://www.artofit.org/image-gallery/408631366162446482/جنازة-الزعيم-الخالد-الرئيس-جمال-عبد-الناصر/
+
+//EVT FEDERATION ARAB REPUBLICS
+$image1966d="http://nasser.bibalex.org/Data/photos/web/1470-2.jpg"; //http://nasser.bibalex.org/Photos/photosmain.aspx?albumId=1470&lang=en
+$image1966d1="http://nasser.bibalex.org/Data/photos/web/3743-3.jpg"; //http://nasser.bibalex.org/Photos/photosmain.aspx?albumId=3743&lang=en
+
+//EVT NKRUMAH FALL
+$image1966e="https://cdn.discordapp.com/attachments/552132601205358593/929014031979774023/gettyimages-3097353-612x612.jpg"; //https://www.gettyimages.com/photos/ghana-1966?assettype=image&begindate=1966-01-01&enddate=1966-12-31&editorialproducts=archival&family=editorial&phrase=ghana%201966&recency=daterange&sort=mostpopular
+//support nkrumah, people rise up
+$image1966e1="http://nasser.bibalex.org/Data/photos/web/4972-5.jpg"; //http://nasser.bibalex.org/Photos/photosmain.aspx?albumId=4972&lang=en
+//support nkrumah
+$image1966e2="https://cdn.discordapp.com/attachments/552132601205358593/929014031740710942/gettyimages-3097363-612x612.jpg"; //https://www.gettyimages.com/photos/ghana-1966?assettype=image&begindate=1966-01-01&enddate=1966-12-31&editorialproducts=archival&family=editorial&phrase=ghana%201966&recency=daterange&sort=mostpopular
+//abandon ghana
+$image1966e3="https://pan-african-music-production.fra1.digitaloceanspaces.com/wp-content/uploads/2017/03/0d2a3787-large-crowds-gathered-to-celebrate-the-overthrow-of-nkrumah-in-1966.jpg"; //https://pan-african-music.com/en/ghana-freedom-5/
+
+//EVT MAY REVOLUTION SUDAN
+$image1966f="https://cdn.discordapp.com/attachments/552132601205358593/929070162492133496/gettyimages-992101172-612x612.jpg"; //https://www.gettyimages.com/photos/sudan-gaafar-nimeiry
+$image1966f1="http://nasser.bibalex.org/Data/photos/web/1466-1.jpg"; //http://nasser.bibalex.org/Photos/photosmain.aspx?albumId=1466&lang=en
+
+
+//Sudan war events
+//From here on, the search for sources is going to be very hard - lots of events for such an unknown war
+//expect a decrease in quality and some sketchy sites
+
+//EVT SUDAN SPIRAL
+$image1966g="https://paanluelwel2011.files.wordpress.com/2018/03/anyanya-one-in-the-upper-nile.jpg"; //https://paanluelwel2011.wordpress.com/2018/03/23/revisiting-the-past-the-history-of-anya-nya-one-movement-in-the-upper-nile-region/
+//intervene in sudan
+$image1966g1="https://cdn.discordapp.com/attachments/552132601205358593/929080396619079681/gettyimages-515119060-612x612.jpg"; //https://www.gettyimages.com/photos/sudan-army?assettype=image&family=editorial&phrase=sudan%20army&sort=mostpopular
+//no intervention
+$image1966g2="https://paanluelwel2011.files.wordpress.com/2018/03/anyanya-one-in-the-upper-nile.jpg";
+
+//EVT HALAIB
+$image1966h="https://qph.cf2.quoracdn.net/main-qimg-6fd107f4e6e13877ed27eba434e26090-lq"; //https://www.quora.com/Is-there-any-unclaimed-land-left-in-the-world
+
+//EVT PEACE VILLAGE
+$image1966i="https://paanluelwel2011.files.wordpress.com/2015/12/anyanya1.jpg"; //https://paanluelwel2011.wordpress.com/2017/12/18/revisiting-the-meaning-of-the-anya-nya-movement/
+//set up villages
+$image1966i1="https://paanluelwel2011.files.wordpress.com/2015/12/anyanya6.jpg"; //https://paanluelwel2011.wordpress.com/2015/12/11/gen-david-uri-ben-uziel-the-israeli-soldier-who-fought-with-the-anyanya-one-under-the-leadership-of-gen-joseph-lagu/
+//no villages
+$image1966i2="https://paanluelwel2011.files.wordpress.com/2015/12/anyanya7.jpg"; //https://paanluelwel2011.wordpress.com/2015/12/11/gen-david-uri-ben-uziel-the-israeli-soldier-who-fought-with-the-anyanya-one-under-the-leadership-of-gen-joseph-lagu/
+
+//EVT ANSAR
+$image1966j="https://pbs.twimg.com/media/EaQCmUtWkAIlJr4?format=jpg&name=large"; //https://x.com/ObaiCJ/status/1271143871506939906
+//ansar crushed
+$Image1966j1="https://i.dawn.com/primary/2017/06/59561ab84fc1e.jpg"; //https://www.dawn.com/news/1342342
+//ansar rising
+$image1966j2="https://pbs.twimg.com/media/EaQCmUtWkAIlJr4?format=jpg&name=large"; //https://x.com/ObaiCJ/status/1271143871506939906
+
+//EVT SUDAN SOVIET AID
+$image1967t="https://sudan.mid.ru/upload/resize_cache/main/57a/10000_576_1/57a8c281c32f09e8bda7e88e06049bc3.png"; //https://sudan.mid.ru/en/dvustoronnie_otnosheniya/
+//aid accepted
+$image1967t1="http://www.country-data.com/frd/cs/sudan/sd05_04b.jpg"; //http://www.country-data.com/cgi-bin/query/r-13442.html
+//aid rejected
+$image1967t2="https://sudan.mid.ru/upload/resize_cache/main/57a/10000_576_1/57a8c281c32f09e8bda7e88e06049bc3.png";
+
+//EVT SUDAN WAR ESCALATION
+$image1967u="http://nasser.bibalex.org/Data/photos/web/5936-4.jpg"; //http://nasser.bibalex.org/Photos/photosmain.aspx?albumId=5936&lang=en
+//send troops into south sudan
+$image1967u1="https://cdn.discordapp.com/attachments/552132601205358593/929098429278343178/gettyimages-515041234-612x612.jpg"; //https://www.gettyimages.com/photos/soldiers-khartoum?assettype=image&family=editorial&phrase=soldiers%20khartoum&sort=mostpopular
+//north sudan only
+$image1967u2="http://nasser.bibalex.org/Data/photos/web/5936-4.jpg";
+
+//EVT SOUTH COOPERATES
+$image1967v="https://64.media.tumblr.com/5cd666c4ca1409fc227b78ea4fe1eed3/tumblr_nube6hpqQB1t1h94xo1_1280.jpg"; //https://southsud.tumblr.com/post/128594483287/fighters-from-the-anya-nya-the-separatist-army
+
+//EVT ISRAEL HELPS SUDAN
+$image1967w="https://paanluelwel2011.files.wordpress.com/2015/12/anyanya5.jpg"; //https://paanluelwel2011.wordpress.com/2015/12/11/gen-david-uri-ben-uziel-the-israeli-soldier-who-fought-with-the-anyanya-one-under-the-leadership-of-gen-joseph-lagu/
+$image1967w1="https://paanluelwel2011.files.wordpress.com/2015/12/anyanya4.jpg"; //https://paanluelwel2011.wordpress.com/2015/12/11/gen-david-uri-ben-uziel-the-israeli-soldier-who-fought-with-the-anyanya-one-under-the-leadership-of-gen-joseph-lagu/
+
+//EVT COMMUNIST COUP SUDAN
+$image1967x="https://storage.googleapis.com/afs-prod/media/5aebe759223847fcb68a91fe22b18cdc/1000.jpeg"; //https://www.dawn.com/news/1342342
+//coup fail
+$image1967x1="https://upload.wikimedia.org/wikipedia/commons/c/c0/Hashem_al_Atta%2C_1971_Sudanese_coup_d%27état.jpg"; //https://en.wikipedia.org/wiki/1971_Sudanese_coup_d%27état
+//coup success
+$image1967x2="https://pbs.twimg.com/media/DVZj2EHUMAAFS0l?format=jpg&name=medium"; //https://mobile.twitter.com/Sudanhistory280/status/961065582035693568 (this is the only place where i could find an image of the coup in progress)
+
+//EVT SUDAN ESCAPE
+$image1967y="https://i.redd.it/najjkh7a1lh71.jpg"; //https://www.reddit.com/r/ForgottenWeapons/comments/p518b9/egyptian_soldiers_with_hakim_rifles_and_a_vz26/
+//escape peacefully
+$image1967y1="http://nasser.bibalex.org/Data/photos/web/2094-1.jpg"; //http://nasser.bibalex.org/Photos/photosmain.aspx?albumId=2094&lang=en
+//through sudan - success
+$image1967y2="http://nasser.bibalex.org/Data/photos/web/00150282-0040.jpg"; //http://nasser.bibalex.org/Photos/photosmain.aspx?albumId=589&lang=en
+//through sudan - failure
+$image1967y3="https://i.pinimg.com/736x/0f/bb/7e/0fbb7eab21065ff66568776f92a9f35a.jpg"; //https://belfastchildis.com/2017/06/05/six-day-war-arab-israeli-war-1967/ (another picture from the 6 day war..)
+
+//EVT ISOLATE SUDAN
+$image1968e="https://upload.wikimedia.org/wikipedia/commons/7/73/Arab_leaders_at_a_Summit_in_Cairo.jpg"; //https://en.wikipedia.org/wiki/Faisal_of_Saudi_Arabia
+
+//EVT GADDAFI SUGGESTION
+$image1968f="https://cdn.discordapp.com/attachments/552132601205358593/929126766876962856/gettyimages-607379968-612x612.jpg"; //https://www.gettyimages.com/photos/muammar-gaddafi?assettype=image&family=editorial&phrase=muammar%20gaddafi&sort=mostpopular&page=2
+//invade sudan
+$image1968f1="https://i.imgur.com/Wyih1aa.jpg"; //https://tanks-encyclopedia.com/egypt.php
+//libyan joke
+$images1968f2="https://cdn.discordapp.com/attachments/552132601205358593/929126766876962856/gettyimages-607379968-612x612.jpg";
+
+//EVT SOVIET PRESSURE
+$image1968g="http://nasser.bibalex.org/Data/photos/web/3796-31.jpg"; //http://nasser.bibalex.org/Photos/photosmain.aspx?albumId=3796&lang=en
+//move to the usa
+$image1968g1="https://tile.loc.gov/storage-services/service/pnp/ds/01400/01481v.jpg"; //https://www.loc.gov/resource/ds.01481/
+//bow to soviets
+$image1968g2="http://nasser.bibalex.org/Data/photos/web/2423-9.jpg"; //http://nasser.bibalex.org/Photos/photosmain.aspx?albumId=2423&lang=en
+//independent path
+$image1968g3="http://nasser.bibalex.org/Data/photos/web/3607-91.jpg"; //http://nasser.bibalex.org/Photos/photosmain.aspx?albumId=3607&lang=en
+
+//EVT UNITING SUDAN (UNTIMED)
+$image1968h="http://nasser.bibalex.org/Data/photos/web/1473-2.jpg"; //http://nasser.bibalex.org/Photos/photosmain.aspx?albumId=1473&lang=en
+//push for unity - success
+$image1968h1="http://nasser.bibalex.org/Data/photos/web/1465-5.jpg"; //http://nasser.bibalex.org/Photos/photosmain.aspx?albumId=1465&lang=en
+//push for unity - failure
+$image1968h2="http://nasser.bibalex.org/Data/photos/web/1465-2.jpg"; //http://nasser.bibalex.org/Photos/photosmain.aspx?albumId=1465&lang=en
+//abandon unity
+$image1968h3="http://nasser.bibalex.org/Data/photos/web/1473-1.jpg"; //http://nasser.bibalex.org/Photos/photosmain.aspx?albumId=1473&lang=en
+
+//EVT SUDAN JOINS FAR (UNTIMED)
+$image1968i="https://i.dawn.com/primary/2017/06/595619d6726f9.jpg"; //https://www.dawn.com/news/1342342
+$image1968i1="https://upload.wikimedia.org/wikipedia/commons/5/59/Nasser_addresses_Aleppo%2C_1960.jpg"; //https://commons.wikimedia.org/wiki/File:Nasser_addresses_Aleppo,_1960.jpg
+
+//EVT TIRED OF THE WAR
+$image1967z="https://cdn.discordapp.com/attachments/552132601205358593/929138651579973632/gettyimages-3136744-612x612.jpg"; //https://www.gettyimages.com/photos/egyptian-tank (another photo from palestine... at least they look tired)
+//withdrawal
+$image1967z1="https://cdn.discordapp.com/attachments/552132601205358593/929139214614953984/gettyimages-3336252-612x612.jpg"; //http://nasser.bibalex.org/Photos/photosmain.aspx?albumId=4711&lang=en (again from palestine)
+//staying in sudan
+$image1967z2="https://cdn.discordapp.com/attachments/552132601205358593/929138651579973632/gettyimages-3136744-612x612.jpg";
+
+//EVT PEACE SUDAN
+$image1970h="https://i.dawn.com/primary/2017/06/59561ab84af8d.jpg"; //https://www.dawn.com/news/1342342
+
+//EVT PACIFIED SUDAN (UNTIMED)
+$image1970i="http://nasser.bibalex.org/Data/photos/web/3177-7.jpg"; //http://nasser.bibalex.org/Photos/photosmain.aspx?albumId=3177&lang=en
+$image1970i1="http://nasser.bibalex.org/Data/photos/web/4711-4.jpg"; //http://nasser.bibalex.org/Photos/photosmain.aspx?albumId=4711&lang=en
+
+//EVT SOUTH SUDAN FALL
+$image1970j="https://pbs.twimg.com/media/FaYNNulXgAAOfT2?format=jpg&name=small"; //https://twitter.com/sudanhistory280/status/1560344235861311490 (the account is the only source for the image i could find)
+$image1970j1="https://www.jpost.com//HttpHandlers/ShowImage.ashx?id=319664&w=822&h=537"; //https://www.jpost.com/jerusalem-report/intelligence-report-sudan-saga-435715
+
+//same image can be recycled for both events
+
+//end of the Sudan War Events
+
+//EVT FIX SOUTH SUDAN
+$image1960au="https://iu.pressbooks.pub/app/uploads/sites/1182/2024/09/Picture28.jpg"; //https://iu.pressbooks.pub/travelingfarmer/chapter/aspects-of-khartoum/
+//i can fix him
+$image1960au1="https://res.cloudinary.com/andariya-new-new/image/upload/v1565021126/slnvzjdrqafnkxcy5b3e.jpg"; //https://andariya.com/post/Vintage-Sudan-From-Wadi-Halfa-to-Nimule-in-the-1960s/
+//no i cant
+$image1960au2="https://iu.pressbooks.pub/app/uploads/sites/1182/2024/09/Picture28.jpg";
+
+//EVT NILE CANAL COMPLETION
+$image1960av="https://media.licdn.com/dms/image/v2/D4D22AQHsa-CQuv_DZA/feedshare-shrink_800/B4DZW52iO7HYAk-/0/1742579852504?e=2147483647&v=beta&t=xzmI25o3kV-KqVIHNrCc0r2pTBWEX20R7H9H_IrcPFI"; //https://www.linkedin.com/posts/achikule-alex-azaria-701644109_aerial-view-of-jonglei-canal-over-duk-poktap-activity-7308909662207184897-_A7d
+
+//EVT SUDAN ENVIRONMENTAL DISASTER
+$image1960aw="https://www.chinadaily.com.cn/world/images/attachement/jpg/site1/20160716/f8bc126d97c418f3df1c49.jpg"; //https://www.chinadaily.com.cn/world/2016-07/16/content_26112983_8.htm#Contentp (pic from the 90s famine)
+
+//EVT SUDAN BREADBASKET
+$image1960ax="https://iu.pressbooks.pub/app/uploads/sites/1182/2024/09/Tuti-veggies-scaled-1.jpg"; //https://iu.pressbooks.pub/travelingfarmer/chapter/aspects-of-khartoum/
+//invest
+$image1960ax1="https://iu.pressbooks.pub/app/uploads/sites/1182/2024/09/Picture6-1.jpg"; //https://iu.pressbooks.pub/travelingfarmer/chapter/aspects-of-khartoum/
+//dont invest
+$image1960ax2="https://iu.pressbooks.pub/app/uploads/sites/1182/2024/09/Picture34.jpg"; //https://iu.pressbooks.pub/travelingfarmer/chapter/aspects-of-khartoum/
+
+//EVT SYRIAN TREATY
+//note: the syrianhistory site is nice but they do have the annoying habit of sticking their watermark over the whole image
+$image1967aa="https://syrianhistory.com/uploads/photo/image/show_9750c06a-2f19-411e-9022-c2f5209d7b36.jpg"; //https://syrianhistory.com/en/photos/6238#demoLightbox
+//sign treaties
+$image1967aa1="https://media.assettype.com/gulfnews%2Fimport%2F2016%2F1%2F13%2F1_16a080314c7.1653365_781907030_16a080314c7_large.jpg?w=640&auto=format%2Ccompress&fit=max"; //https://gulfnews.com/world/mena/last-survivor-of-first-baath-state-dies-1.1653173
+//no deals
+$image1967aa="https://syrianhistory.com/uploads/photo/image/show_9750c06a-2f19-411e-9022-c2f5209d7b36.jpg";
+
+//EVT OIL OF LIBYA
+$image1967ab="https://cdn.discordapp.com/attachments/552132601205358593/929144293900292126/gettyimages-3400390-612x612.jpg"; //https://www.gettyimages.com/photos/libya-oil
+
+//EVT BIAFRA WAR
+$image1967ac="https://static01.nyt.com/images/2020/01/15/opinion/15Siollun/15Siollun-superJumbo.jpg"; //https://www.nytimes.com/2020/01/15/opinion/nigeria-civil-war-anniversary.html
+//send planes
+$image1967ac1="https://autojosh.com/wp-content/uploads/2020/08/Ilyushin-Bomber-biafra-aircraft-autojosh-5.jpg"; //https://autojosh.com/bomber-aircraft/
+//stay out of war
+$image1967ac2="https://static01.nyt.com/images/2020/01/15/opinion/15Siollun/15Siollun-superJumbo.jpg";
+
+//EVT CHAD INTERVENTION
+$image1968j="https://upload.wikimedia.org/wikipedia/commons/9/98/Notables_in_Fort_Lamy%2C_Chad.jpg"; //https://en.wikipedia.org/wiki/Chadian_Civil_War_(1965–1979)
+//intervene and annex
+$image1968j1="https://upload.wikimedia.org/wikipedia/commons/8/84/33F_Sikorsky_H34_Tchad.jpg"; //https://en.wikipedia.org/wiki/Chadian_Civil_War_(1965–1979)
+//intervene, no annexing
+$image1968j2="https://alchetron.com/cdn/operation-manta-1806900a-6b41-4873-a3c6-e9ca0aeaef8-resize-750.jpeg"; //https://alchetron.com/Operation-Manta
+//no intervention
+$image1968j3="http://nasser.bibalex.org/Data/photos/web/5495-10.jpg"; //http://nasser.bibalex.org/Photos/photosmain.aspx?albumId=5495&lang=en
+
+//EVT ALGERIA REVOLUTIONARIES
+$image1968k="https://i.redd.it/pnlmlbtey2151.jpg"; //https://www.reddit.com/r/algeria/comments/gqtzee/fidel_castro_che_guevara_and_the_algerian/
+
+//EVT PANAF FESTIVAL
+$image1969b="https://64.media.tumblr.com/2cd727178a85c72b4d96f56e8041db33/tumblr_inline_p7wgmyu9rx1s66aw6_500.jpg"; //https://thejazzspot.tumblr.com/post/110488997103/photobook
+
+//EVT BAATH IRAQ
+$image1968l="https://cdn.discordapp.com/attachments/552132601205358593/929147181057867878/gettyimages-515285288-612x612.jpg"; //https://www.gettyimages.com/photos/iraq-army-60s?assettype=image&family=editorial&phrase=Iraq%20army%2060s&sort=mostpopular
+//rapprochement iraq
+$image1968l1="https://upload.wikimedia.org/wikipedia/commons/9/95/Bitar%2C_Atassi%2C_Nasser_and_Aflaq%2C_1963.jpg"; //https://commons.wikimedia.org/wiki/File:Bitar,_Atassi,_Nasser_and_Aflaq,_1963.jpg
+//no compromise
+$image1968l2="https://cdn.discordapp.com/attachments/552132601205358593/929147181057867878/gettyimages-515285288-612x612.jpg";
+
+//EVT FIGHT APARTHEID
+$image1969c="https://assets.editorial.aetnd.com/uploads/2019/04/photo-gallery-apartheid-getty-78952509.jpg?width=2048&height=1386&crop=2048%3A1386%2Csmart&quality=75"; //https://www.history.com/news/apartheid-policies-photos-nelson-mandela
+//peaceful way
+$image1969c1="https://assets.editorial.aetnd.com/uploads/2019/04/photo-gallery-apartheid-gettyimages-98281561.jpg?width=2048&height=1386&crop=2048%3A1386%2Csmart&quality=75"; //https://www.history.com/news/apartheid-policies-photos-nelson-mandela
+//war on apartheid
+$image1969c2="https://images.jacobinmag.com/wp-content/uploads/2025/01/14190140/GettyImages-3321320.jpg"; //https://jacobin.com/2025/01/angola-portugal-alvor-agreement
+
+//EVT NORTH AFRICA UNITED
+$image1969d="https://upload.wikimedia.org/wikipedia/commons/thumb/b/bc/Nasser_Qaddafi_Atassi_1969.jpg/300px-Nasser_Qaddafi_Atassi_1969.jpg"; //https://en.wikipedia.org/wiki/Muammar_Gaddafi
+$image1969d1="https://cdn.discordapp.com/attachments/552132601205358593/929149848920416366/gettyimages-515303010-612x612.jpg"; //https://www.gettyimages.com/photos/nasser-crowd?assettype=image&family=editorial&phrase=nasser%20crowd&sort=mostpopular
+
+//EVT DEATH OF NASSER PAN AFRICAN
+//use $image1970g
+//gaddafi president
+$image1970k="https://www.theguardian.com/world/gallery/2011/feb/22/muammar-gaddafi-life-in-pictures#img-2"; //https://www.theguardian.com/world/gallery/2011/feb/22/muammar-gaddafi-life-in-pictures
+//sabri president: use images1970d2
+
+
+
+
+
+//EVT ALTHIST ARAB WORLD UNITED
+$image1970l="https://cdn-live.foreignaffairs.com/sites/default/files/styles/x_large_1x/public/public-assets/legacy/images/Nasser_in_Mansoura%2C_1960%20%281%29.jpg?itok=8GZ_irB3"; //https://www.foreignaffairs.com/articles/middle-east/2013-11-05/nasser-playbook
+
+//EVT FALL OF THE ARAB FEDERATION
+$image1958h="https://i.guim.co.uk/img/media/a3cb84b3df99a4e2ff5719f017267173cb1eaf42/0_705_5028_3020/master/5028.jpg?width=620&quality=45&fit=max&dpr=2&s=029a571bbfe45fc9a477475ed0a07ea8"; //https://www.theguardian.com/world/2017/jul/26/iraq-revolution-ousts-monarchy-1958
+
+//EVT ARAB NEGLECT
+$image1960ay="https://upload.wikimedia.org/wikipedia/commons/d/d2/Soldiers_carry_the_logo_of_Syria%27s_ruling_Ba%27ath_Party_during_a_military_parade.jpg"; //yes its from the 90s and the baath shhhhhh
+
+//EVT QATTARA PROJECT
+$image2001a="https://en.wikipedia.org/wiki/Qattara_Depression#/media/File:Qattara_Depression_(March_2007).jpg"; //https://en.wikipedia.org/wiki/Qattara_Depression
+//use nuclear bombs
+$iamge2001aa="https://static.srpcdigital.com/styles/1037xauto/public/2024-02/534663_0.jpeg.webp"; //https://english.aawsat.com/arab-world/4853381-intl-organizations-condemn-frances-‘silence’-over-nuclear-waste-sites-algeria (from the algerian tests)
+
+//EVT QATTARA PROJECT COMPLETION
+$image2001b="https://farm6.staticflickr.com/5489/32047892046_748ce0afbd_b.jpg"; //https://www.grida.no/resources/4838
+//This is a picture of the Toshka Lakes in Egypt
+
+//EVT GREAT MAN-MADE RIVER
+$image2001c="https://qantara.de/sites/default/files/import/2017-07/75180-great_manmade_river._libya.jpg"; //https://qantara.de/en/article/libya′s-great-man-made-river-irrigation-project-eighth-wonder-world
+//commence construction
+$image2001d="https://upload.wikimedia.org/wikipedia/commons/e/eb/MMR_13.jpg"; //https://en.wikipedia.org/wiki/Great_Man-Made_River#/media/File:MMR_13.jpg
+
+//EVT MAN MADE DISASTER
+$image2001e="https://i.guim.co.uk/img/static/sys-images/Guardian/Pix/pictures/2011/2/21/1298300283473/August-1973-Muammar-Gadda-019.jpg?width=1010&quality=45&auto=format&fit=max&dpr=2&s=ad08171b249d419f72ded1d6f798d17d"; //https://www.theguardian.com/world/gallery/2011/feb/22/muammar-gaddafi-life-in-pictures
+
+//EVT DUBAI
+$image2001f="https://monovisions.com/wp-content/uploads/2016/12/vintage-pre-oil-era-in-dubai-1960s-09.jpg"; //https://monovisions.com/vintage-pre-oil-era-in-dubai-1960s/
+//build dubai
+$image2001g="https://cdn.discordapp.com/attachments/837327830978134027/1390733327547367545/dubai.jpg?ex=686954d7&is=68680357&hm=56167cd9ecf7289262891544e874e62825cc6bcc886c9afe27bae82811a1e71c&"; //https://www.gettyimages.co.uk/search/2/image?sort=mostpopular&phrase=dubai%201960s&license=rf%2Crm (photo is 'dubai under construction' dated 1967)
+
+//EVT ABU DHABI PROTEST
+$image2001h="https://files.libcom.org/files/styles/wide/public/images/library/bahrain-1965.jpg?itok=5owiaNsC"; //https://libcom.org/article/march-intifada-bahrain-1965 (astute viewers will notice that this is in fact bahrain)
+
+//EVT NASR CITY
+$image2001i="https://64.media.tumblr.com/31acbe179dc62b55fe4a86e22a28d0fe/tumblr_inline_nlnm41mSzd1qhij0y_500.jpg"; //https://cairobserver.com/post/114391196879/nasr-city-was-once-egypts-new-capital-but-things
+//build nasr city
+$image2001j="https://64.media.tumblr.com/62adbeae78cadd0ce95c44a5c2867af4/tumblr_inline_nlnm17Xcgm1qhij0y_500.jpg"; //https://cairobserver.com/post/114391196879/nasr-city-was-once-egypts-new-capital-but-things (will need to crop a little)
+//build baghdad instead
+$image2001k="https://commons.wikimedia.org/wiki/File:Unknown_Soldier_Monument_under_construction,_Baghdad,_1959.jpg"; //https://ar.wikipedia.org/wiki/نصب_الجندي_المجهول_(الرصافة)
+
+//EVT GULF BRIDGE
+$image2001l="https://cdn.discordapp.com/attachments/837327830978134027/1390982474460434442/gettyimages-1401365049-612x612.jpg?ex=686a3ce1&is=6868eb61&hm=4db84142ca7d7ee3b0fd2bb223a10880301a7aae53bfaa036c82d9eef13a7f3e&"; //https://www.gettyimages.dk/search/2/image?sort=oldest&phrase=doha%20qatar%201960s&license=rf%2Crm (3rd picture in the series)
+//build bridge
+$image2001m="https://scontent.fmnl9-7.fna.fbcdn.net/v/t39.30808-6/495106013_1113607430807661_4652969008970631287_n.jpg?_nc_cat=104&ccb=1-7&_nc_sid=833d8c&_nc_ohc=448H3YkOIkYQ7kNvwHka7KR&_nc_oc=Adm2DroGrny5-F4uGPCvas1P0q8WRCkSA2xWGcHSspIyT1gJIqSE3xvAmQ_GniR4n0E&_nc_zt=23&_nc_ht=scontent.fmnl9-7.fna&_nc_gid=YGg8K5riHS0eq1n0f4YNug&oh=00_AfQMR-rVM8pTcReaJjdXLWxfAiQ_RKoGWtP_YlImfc2vwg&oe=686EA452"; //https://www.facebook.com/saudiexpatriatesblog/posts/the-king-fahd-causeway-which-links-bahrain-with-khobar-saudiarabia-in-constructi/1113607450807659/ (will need some cropping)
+
+//EVT TIRAN BRIDGE
+$image2001n="https://media.sciencephoto.com/image/c0467525/800wm/C0467525-Sharm_El_Sheikh_and_Straits_of_Tiran,_satellite_image.jpg"; //https://www.sciencephoto.com/media/1039085/view/sharm-el-sheikh-and-straits-of-tiran-satellite-image (can't find anything better so you get that for now)
+
+//EVT TIRAN BRIDGE DESTROYED
+$image2001o="https://upload.wikimedia.org/wikipedia/commons/f/fe/Allenby_bridge_destroyed_after_1967_war.png"; //https://commons.wikimedia.org/wiki/File:Allenby_bridge_destroyed_after_1967_war.png (a bit too short and forested to pass for the straits of tiran, but that will have to do)
+
+//EVT MECCA RENOVATION
+$image2001p="https://i.pinimg.com/736x/fb/da/04/fbda04519ea64ccdd638865e6bdeec66.jpg"; //https://in.pinterest.com/pin/makkah-1960--529876712383012948/
+//renovate mecca
+$image2001q="https://cdn4.premiumread.com/?url=https://www.al-madina.com/uploads/images/2024/10/28/2352522.jpeg&w=800&q=100&f=jpg"; //https://www.al-madina.com/article/909199/محليات/الصور-التاريخية-للمسجد-الحرام-رحلة-بصرية-عبر-العصور
+//don't renovate
+$image2001r="https://image.jimcdn.com/app/cms/image/transf/none/path/se80bcf7e1bbfb507/image/idbb54f5170ab99eb/version/1619852281/image.jpg"; //https://www.meherbabatravels.com/location-gallery/saudi-arabia-mecca/
+
+//EVT AL JUBAIL
+$image2001s="https://www.flickr.com/photos/8021817@N07/3681242440/in/photostream/lightbox/"; //https://www.flickr.com/photos/8021817@N07/3681242440/in/photostream/
+//build it
+$image2001t="https://epcmholdings.com/wp-content/uploads/2022/02/Saudi-petrochemical-company-SADAF-complex-in-Jubail.jpg"; //https://epcmholdings.com/an-overview-of-jubail-ii-industrial-complex/ (don't worry, it won't steal your data... i think)
+
+//EVT TABQA DAM
+$image2001u="https://scontent.fmnl4-7.fna.fbcdn.net/v/t39.30808-6/499080606_682455741165624_2682204924875877300_n.jpg?_nc_cat=104&ccb=1-7&_nc_sid=833d8c&_nc_ohc=eZH8Lwk3bkwQ7kNvwEmerM3&_nc_oc=AdnkY-CAxQgIQcpiBeEk4tliiFKVfkHq-6mMJ3x-KeHHcg5jSCVvIFk7V-sVfCv94PEfljyMOW4fVQK12dZQqdcB&_nc_zt=23&_nc_ht=scontent.fmnl4-7.fna&_nc_gid=Y87dtgt_Faefp5zv4Jt0YA&oh=00_AfRbJqkeQcVSIGzNj1fXPXciJBnkjJxWaK-2OxzlF8aF5A&oe=686EB7B1"; //https://www.facebook.com/photo/?fbid=682455737832291&set=pcb.682455957832269 (will need some editing to remove the watermark - thankfully, it's on a white background)
+
+//EVT ALGERIA INDUSTRIALIZATION
+$image2001v="https://orientxxi.info/IMG/logo/hadjar-2.jpg?1658697843"; //https://orientxxi.info/magazine/at-el-hadjar-algeria-s-hopes-of-building-a-steel-industry-have-gone-up-in-smoke,5794
+
+//EVT GREEN DAM
+$image2001w="https://alisonanddon.com/wp-content/uploads/2024/08/p1500851-enhanced-nr.jpg"; //https://alisonanddon.com/2024/08/04/the-land-of-false-borders-the-sahara-and-algeria/ (image of the algerian desert. this is what you're fighting against!)
+//build dam
+$image2001x="https://www.mdn.dz/site_principal/sommaire/presentation/images/histoire/histoire3_3.jpg"; //https://www.mdn.dz/site_principal/sommaire/presentation/histoire2_an.php
+
+//EVT ARABIAN CANAL
+$image2001y="https://kandoraonline.wordpress.com/wp-content/uploads/2020/05/jpeg.jpg"; //https://kandoraonline.wordpress.com/2020/05/22/before-the-oil-era-began-it-was-simple-village-life-in-uae/ (treat as placeholder)
+//use the bombs
+//recycle image2001aa
+//build pipelines
+$image2001z="https://www.aramco.com/-/jssmedia/magazine/2021/tapline/_hero_img_tapline.jpg?cx=0.37&cy=0.62&cw=1504&ch=846"; //https://www.aramco.com/en/news-media/elements-magazine/2021/the-tapline-a-legacy-of-triumph
+
+//EVT ARABIAN CANAL COMPLETE
+//recycle image2001y
+
+//EVT FIVE YEAR PLANS
+$image1960c="https://static01.nyt.com/images/2015/12/27/blogs/27iht-old1965-dec28/27iht-old1965-dec28-blog480.jpg"; //https://archive.nytimes.com/iht-retrospective.blogs.nytimes.com/2015/12/27/1965-egypt-feels-the-economic-pinch/
+//placeholer, we can use it for everything here (damn im getting lazy)
+
+//EVT DROWNING IN STEEL
+$image1960d="http://nasser.bibalex.org/Data/photos/web/00146229-0050.jpg"; //http://nasser.bibalex.org/photos/photosmain.aspx?albumId=334&lang=en
+
+//For Drowned In Steel use some filters to make the image uncannier lol
+
+//EVT GROWING BUSINESS
+$image1960e-"https://www.touregypt.net/images/touregypt/cotton17.jpg"; //https://www.touregypt.net/featurestories/cotton.htm
+
+//EVT COTTON CHALLENGED
+$image1960f="https://flashbak.com/wp-content/uploads/2017/04/067_boutique-shopping-on-the-kings-road.jpg"; //https://flashbak.com/40-found-photos-of-ladies-clothes-shopping-in-the-1960s-and-70s-377491/ (no, i don't know if it's actually polyester... but you get the idea!)
+//shift to making sugar instead
+$image1960f1="https://gtufwe.com/wp-content/uploads/2024/03/MHAMED-ALI-BASHA.jpg"; //https://gtufwe.com/?p=12282
+
+//EVT SUGAR OVER STEEL
+$image1960g="https://www.siicegypt.com/uploads/imgs/komombo.jpg?img=55555"; //https://www.siicegypt.com/sugar-industry
+//shift to heavy industry finally
+$image1960g1="https://trafo.hypotheses.org/files/2021/04/img2.jpg"; //https://trafo.hypotheses.org/28429
+//shift to infitah
+$image1960g2="https://cdn.discordapp.com/attachments/837327830978134027/1466080334876512387/thecall.png?ex=697b7136&is=697a1fb6&hm=994c2d5dd0f21a7ec8da957ac1d6a1c84a5b1a4db065d484bd71599fa6932313"; //https://www.ebay.com/itm/396633830341 (placeholder for now, would've been ideal but unfortunately people had to stick their stupid watermarks on it)
+
+//EVT TOO MUCH SUGAR
+//i don't think i can dig up an obscure sugar industry image this time, use some filters to make a past image uncannier
+
+//EVT NILE MIRACLE
+$image1960h="https://imgix.bustle.com/mic/a7be7a8d1bf351bc2e1a054bd3c73013a3bbd8c28db008af4b908aedf349c724.jpg?w=824&h=543&fit=crop&crop=faces&dpr=2"; //https://www.mic.com/articles/93406/11-vintage-images-that-will-make-you-wish-you-lived-in-cairo-in-the-1960s
+
+//EVT INFITAH FOOD SUBSIDIES
+$image1960i="https://imgix.bustle.com/mic/14579207514ad571f7144c20d239c44fc0f14089354411765dcacc13128b016e.jpg?w=448&h=670&fit=crop&crop=faces&dpr=2"; //https://www.mic.com/articles/93406/11-vintage-images-that-will-make-you-wish-you-lived-in-cairo-in-the-1960s
+//Bread Riots
+$image1960i1="https://files.libcom.org/files/styles/wide/public/images/history/egypt77.jpg?itok=a1TlyK0r"; //https://libcom.org/article/1977-egypts-bread-intifada
+//Nasser intervenes
+$image1960i2="http://nasser.bibalex.org/Data/photos/web/3229-2.jpg"; //http://nasser.bibalex.org/photos/photosmain.aspx?albumId=3229&lang=en
+
+//EVT DOUBTS II
+$image1960j="http://nasser.bibalex.org/Data/photos/web/3224-6.jpg"; //http://nasser.bibalex.org/photos/photosmain.aspx?albumId=3224&lang=en
+//Change course
+$image1960j1="http://nasser.bibalex.org/Data/photos/web/3224-24.jpg"; //http://nasser.bibalex.org/photos/photosmain.aspx?albumId=3224&lang=en
+//No more doubts
+$image1960j2="http://nasser.bibalex.org/Data/photos/web/3224-19.jpg"; //http://nasser.bibalex.org/photos/photosmain.aspx?albumId=3224&lang=en
+
+//EVT COME TO EGYPT
+$image1960k="https://a.1stdibscdn.com/unknown-prints-works-on-paper-circa-1960-egypt-uar-united-arab-republic-travel-poster-for-sale/a_17922/1699625094237/AP_19510_Insta_2_master.jpg?disable=upscale&auto=webp&quality=60&width=1400"; //https://www.1stdibs.com/art/prints-works-on-paper/unknown-circa-1960-egypt-uar-united-arab-republic-travel-poster/id-a_13411512/
+
+//EVT INFITAH BANKS
+$image1960l="https://www.reddit.com/media?url=https%3A%2F%2Fpreview.redd.it%2Fbanknotes-from-egypt-the-1970s-series-25-piastres-50-v0-bjcb4yt771rb1.jpg%3Fwidth%3D1080%26crop%3Dsmart%26auto%3Dwebp%26s%3D67cc102b2c143e5addd2b6edf7d018fc315abdf7"; //https://www.reddit.com/r/papermoney/comments/16uma8x/banknotes_from_egypt_the_1970s_series_25_piastres/ (yes, it's just a picture of money lol)
+
+//EVT INFITAH ELITES
+$image1960m="https://commoncrowbooks.cdn.bibliopolis.com/pictures/h32443.jpg?auto=webp&v=1689688868"; //https://www.commoncrowbooks.com/pages/books/H32443/osman-ahmed-osman-or-uthman-ahmad-uthman/safahat-min-tajribati-pages-from-my-experience
+
+//EVT NO MORE TOURISTS
+//like the 'come to egypt' image but uncanny lol
+
+//EVT INFITAH IMPORTS
+$image1960n="https://pbs.twimg.com/media/FlZLxwKXwAEz3_T?format=jpg&name=small"; //https://x.com/menavisualss/status/1609557243875188736
+
+//EVT INFITAH MIGRANTS
+$image1960o="https://trafo.hypotheses.org/files/2022/04/Fig3-e1649152061815-520x245.jpg"; //https://trafo.hypotheses.org/28429 (will need cropping)
+
+//EVT NASSERIST DREAM DEAD
+$image1960p="https://cdn.discordapp.com/attachments/837327830978134027/1400341928935034900/sadat.png?ex=697ae90c&is=6979978c&hm=cfc7cb87cd1dfda40af26784aa95a821ed2f6894921f680d6c43e9cb3c5f17e5&"; //uncanny version of https://commons.wikimedia.org/wiki/File:Nasser_and_Sadat_in_National_Assembly.JPG
+
+//EVT NASSER DEATH INFITAH
+$image1960q="https://cdn.discordapp.com/attachments/837327830978134027/1400341929241215037/nasser.png?ex=697ae90d&is=6979978d&hm=c9134b62b81b5a539eda72fdec981e162a08d021ff9258cebd05c520135740a4&"; //uncanny version of https://ichef.bbci.co.uk/images/ic/640x360/p08s76mz.jpg from https://www.bbc.co.uk/programmes/w3cszmkg
+
+//EVT PIOUS PRESIDENT
+$image1960r="http://nasser.bibalex.org/Data/photos/web/2325-1.jpg"; //http://nasser.bibalex.org/photos/photosmain.aspx?albumId=2325&lang=en
+
+//EVT ISLAMISTS CROSSING LINES
+$image1960s="https://martinkramer.org/wp-content/uploads/2014/08/sadat4large.jpg"; //https://martinkramer.org/reader/archives/anwar-sadat-visit-jerusalem-1955/ (yes, it's not related to the MB at all...)
+
+//EVT FREE QUTB
+$image1960t="https://live-production.wcms.abc-cdn.net.au/85aa8b895a47f700c965c4a8303d00b2?impolicy=wcms_crop_resize&cropH=394&cropW=700&xPos=0&yPos=0&width=862&height=485"; //https://www.abc.net.au/religion/sayyid-qutb-father-of-salafi-jihadism-forerunner-of-the-islamic-/10096380
+
+//EVT QUTB DEATH
+$image1960u="https://www.islam21c.com/wp-content/uploads/15041836492373-1-e1504183729738.jpg"; //https://www.islam21c.com/news/56-years-since-execution-remembering-syed-qutb/
+
+//EVT SOCIETY
+$image1960v="https://www.aberfoylesecurity.com/wp-content/uploads/2016/05/Sayyid-Qutb.jpg"; //https://www.aberfoylesecurity.com/?p=2152 (yes, it's qutb in prison and he's canonically dead by now)
+
+//EVT IKHWAN V ISRAEL
+$image1960w="https://www.palestineremembered.com/GeoPoints/Gaza_526/Picture_73761.html"; //no good ideas here, let's use this as a placeholder
+
+//EVT MUSLIM BROTHERHOOD ENTRENCHED
+//make $image1954h more uncanny
+
+//EVT IKHWAN DRIVE-BY
+$image1960x="http://nasser.bibalex.org/Data/photos/web/464-1.jpg"; //http://nasser.bibalex.org/Photos/photosmain.aspx?albumId=464&lang=en
+//shot up (text block 3)
+$image1960x1="https://media-cldnry.s-nbcnews.com/image/upload/t_fit-1000w,f_auto,q_auto:best/MSNBC/Components/Photo/_new/110706-sadat-assassination-hlarge-5a.jpg"; //https://www.nbcnews.com/id/wbna43640995 (will prompt for download unfortunately)
+
+//EVT SOVIET BROTHERS
+$image1960y="https://preview.redd.it/ov5t5ltucrq41.png?width=1080&crop=smart&auto=webp&s=fe63cf499feae42c2e9b3c2c15cb5bfcc1cba6dc"; //https://www.reddit.com/r/PropagandaPosters/comments/fupsjc/poster_on_the_construction_of_the_aswan_dam_in/ (let's just use this poster as placeholder...)
+
+//EVT LEGALIZE COMMUNISTS
+$image1960z="http://nasser.bibalex.org/Data/photos/web/00146164-0003.jpg"; //http://nasser.bibalex.org/Photos/photosmain.aspx?albumId=284&lang=en
+//you legalized the party!
+$image1960z1="http://nasser.bibalex.org/Data/photos/web/271-1.jpg"; //http://nasser.bibalex.org/Photos/photosmain.aspx?albumId=271&lang=en
+
+//EVT COMECON
+$image1960aa="http://nasser.bibalex.org/Data/photos/web/00146159-0007.jpg"; //http://nasser.bibalex.org/Photos/photosmain.aspx?albumId=278&lang=en
+
+//EVT ANGRY COMECON
+$image1960ab="https://upload.wikimedia.org/wikipedia/commons/4/4f/Comeconexecutivecommittee.JPG"; //https://en.wikipedia.org/wiki/Comecon
+
+//EVT ISLAMIC SOCIALISM
+$image1960ac="http://nasser.bibalex.org/Data/photos/web/4307-4.jpg"; //http://nasser.bibalex.org/Photos/photosmain.aspx?albumId=4307&lang=en
+
+//EVT HEAVY MILITARY
+$image1960ad="http://nasser.bibalex.org/Data/photos/web/3784-21.jpg"; //http://nasser.bibalex.org/Photos/photosmain.aspx?albumId=3784&lang=en
+
+//EVT OUR OWN MILITARY INDUSTRY
+$image1960ae="http://nasser.bibalex.org/Data/photos/web/00146248-0064.jpg"; //http://nasser.bibalex.org/Photos/photosmain.aspx?albumId=349&lang=en
+
+//EVT PRAGUE SPRING
+$image1968n="https://upload.wikimedia.org/wikipedia/commons/3/3c/10_Soviet_Invasion_of_Czechoslovakia_-_Flickr_-_The_Central_Intelligence_Agency.jpg"; //you know this one - you've seen it already
+
+//EVT TOTAL ALIGNMENT
+//make $image1968c2 more uncanny
+
+//EVT INSTRUMENTALITY
+//make http://nasser.bibalex.org/Data/photos/web/5153-15.jpg from http://nasser.bibalex.org/Photos/photosmain.aspx?albumId=5153&lang=en more uncanny
+
+//EVT SHUTTLE DIPLOMACY
+//recycle $image1955b1 (im feeling lazy rn)
+
+//EVT OPEN UP EGYPT
+$image1960af="https://upload.wikimedia.org/wikipedia/commons/e/eb/USS_Inchon_%28LPH-12%29_at_Alexandria%2C_Egypt_in_1974.jpg"; //https://en.wikipedia.org/wiki/USS_Inchon
+
+//EVT ANTI COMMUNISM
+$image1960ag="http://nasser.bibalex.org/Data/photos/web/4825-3.jpg"; //http://nasser.bibalex.org/Photos/photosmain.aspx?albumId=4825&lang=en (lol, just to make it look like he's writing something)
+
+//EVT GO TO AMERICA
+$image1960ah="http://nasser.bibalex.org/Data/photos/web/5726-1.jpg"; //http://nasser.bibalex.org/Photos/photosmain.aspx?albumId=5726&lang=en
+
+//EVT AMERICAN MILITARY
+$image1960ai="http://nasser.bibalex.org/Data/photos/web/3549-18.jpg"; //http://nasser.bibalex.org/Photos/photosmain.aspx?albumId=3549&lang=en
+
+//EVT WESTOXICATION
+$image1960aj="https://www.reddit.com/media?url=https%3A%2F%2Fi.redd.it%2F58qn7ffl94y41.jpg"; //https://www.reddit.com/r/HistoryPorn/comments/ghldpg/downtown_cairo_egypt_circa_1960_960x636/
+
+//EVT MUSLIM BROTHERHOOD FIGHTS BACK
+//recycle $image1954h
+
+//EVT OPPOSITION IN EXILE
+$image1960ak="https://upload.wikimedia.org/wikipedia/commons/a/a8/Bundesarchiv_B_145_Bild-F009529-0018%2C_Staatspräsident_von_Pakistan_in_München.jpg"; //https://de.wikipedia.org/wiki/Said_Ramadan
+
+//EVT NATIONWIDE PROTEST
+$iamge1960al="https://i0.wp.com/landioustravel.com/wp-content/uploads/2022/09/1968-Protests-in-Egypt.jpg?fit=294%2C171&ssl=1"; //https://landioustravel.com/egypt/history-egypt/1968-protests-egypt/
+//nasser resigns
+//recycle $image1967k
+//crack down
+//recycle $image1960i1
+//attack isr- oops you got couped
+//recycle $image1954d
+//attack israel but for real this time
+//recycle $image1967d
+//reuse the 6 day war events for the rest of the chain
+
+//EVT ARAB CULTURE CENTER
+$image1960am="https://egyptianstreets.com/wp-content/uploads/2025/02/oum_kalthoum.jpg"; //https://egyptianstreets.com/2025/02/08/egypt-marks-2025-as-the-year-of-umm-kulthum-with-grand-celebrations/
+
+//EVT COLONIALISM VANQUISHED
+$image1960an="https://i.guim.co.uk/img/static/sys-images/Guardian/Pix/pictures/2012/7/3/1341329279557/Algiers-006.jpg?width=620&dpr=2&s=none&crop=none"; //https://www.theguardian.com/theguardian/2012/jul/04/archive-1962-algiers-algeria-independence
+
+//EVT LAND REFORM DIMINISHING RETURNS
+$image1960ao="https://nasseryouthmovement.net/uploads/images/2023/09/image_750x_64fc9ca19d893.jpg"; //https://nasseryouthmovement.net/EFarmerDay
+
+//EVT STAGNATION KILLS DREAM
+$image1960ap="https://www.bygonely.com/wp-content/uploads/2022/06/Egypt_1970s_66.jpg"; //https://www.bygonely.com/egypt-1970s/#google_vignette
+
+//EVT ORDER REIGNS EGYPT
+$image1960aq="https://upload.wikimedia.org/wikipedia/commons/c/c4/Salah_Zulfikar_in_1952.jpg"; //https://en.wikipedia.org/wiki/National_Police_Day_%28Egypt%29 (placeholder for now)
+
+//EVT OFFICERS' CLUB
+$image1960ar="https://pictures.abebooks.com/inventory/30636046663.jpg"; //https://www.abebooks.com/photographs/général-égyptien-Abdel-Hakim-Amer-Photographie/30636046663/bd (will need cropping)
+
+//EVT DEEP STATE
+$image1960as="https://www.madamasr.com/wp-content/uploads/2020/02/sfdsfdsgfd.jpg"; //https://www.madamasr.com/en/2020/02/25/feature/politics/hosni-mubarak-1928-2020-the-rise-and-fall-of-egypts-longest-ruling-president/
+
+//EVT LOST ILLUSIONS
+$image1960at="https://ids.si.edu/ids/media_view?id=NPG-NPG_78_TC613Nasser-000001&container.fullpage&iframe=true&width=85%25&height=85%25"; //https://npg.si.edu/object/npg_NPG.78.TC613 (placeholder,  just make his portrait uncanny for now - not fully satisfied)
+
+//EVT NO ONE HEARS VOICE OF ARABS
+//recycle $image1967i (maybe uncannify it)
+
+//EVT STUDENTS DISCONTENTED
+//
+
+//EVT BLOOD ON THE NILE (AGAIN)
+//
+
+//EVT ARAB OIL
+$image1960aw="https://smartcdn.gprod.postmedia.digital/calgaryherald/wp-content/uploads/2014/11/opec1.jpg?quality=90&strip=all&w=1128&h=846&type=webp&sig=0Zv_NBM65xk8VbzZEBGNVw"; //https://calgaryherald.com/business/energy/a-brief-history-of-opec
+
+//EVT WELFARE STRAINED
+$image1960ax="http://nasser.bibalex.org/Data/photos/web/00146313-0040.jpg"; //http://nasser.bibalex.org/Photos/photosmain.aspx?albumId=414&lang=en (can be made more uncanny
+
+?>

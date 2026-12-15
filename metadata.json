@@ -1,0 +1,6 @@
+{
+  "name": "Cold War: Iron Dossier",
+  "description": "A turn-based Cold War geopolitical grand strategy browser game inspired by Cold War 2, featuring prestige competition, national policies, regional intelligence bureaus, and historical crises.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
