@@ -58,7 +58,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
       <header className="bg-[#18120e] border-b border-[#3a2a1e] px-6 py-2.5 flex items-center justify-between gap-8 text-xs font-mono text-[#c2b8a3]">
         <div className="flex items-center gap-4">
           <span className="font-display text-sm tracking-wider text-[#f2eee4] whitespace-nowrap shrink-0">
-            ARAB DREAMS · EGYPT MINOR POWER
+            ARAB DREAMS · AT YOUR SERVICE, ABDEL NASSER
           </span>
         </div>
         <nav className="flex items-center gap-5">
