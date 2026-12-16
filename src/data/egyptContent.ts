@@ -163,6 +163,21 @@ export const TRAIT_LABELS: Record<string, { label: string; description: string }
     description:
       'The Muslim Brotherhood is in control. <br>\nNothing more can be done. <br>\n<b> Cost of changing policy: 1500 prestige </b> <br>\n---> Muslim Brotherhood opposition: +10 <br>\n---> <b> Yearly Muslim Brotherhood opposition: +5 </b> <br>\n---> Monthly Hamas strength: +1 <br>\n---> Social spendings: -$5/turn <br>\n---> Corruption: -$5 <br>\n---> <b> Yearly popularity: -8 </b> <br>\n---> The Muslim Brotherhood can still cause troubles! <br>\n---> You will receive no penalty to subverting countries influenced by the Radical Islam opposition <br>\n---> <b> Whatever you do, do not, at any cost, negotiate with Israel </b>',
   },
+  pan_africanist: {
+    label: 'Pan-Africanist',
+    description:
+      'This guerrilla follows the pan-African ideologies espoused by Egypt: it fights for no less than the unification of all African nations: it will be very difficult to get this group to cooperate with other guerrillas or the government. If a Pan-African guerrilla takes over a country, defense treaties are automatically signed with Egypt.',
+  },
+  islamic_socialism: {
+    label: 'Islamic Socialism',
+    description:
+      "The final synthesis of Islam and socialist thought has taken shape in the minarets of Al-Azhar. <br>\nThere, a combination of social justice, equity, and the moral teachings of the Prophet is rapidly gaining ground amongst the poor and downtrodden of the Islamic world. <br>\nThis is a serious ideological alternative to liberalism and fundamentalism, resulting in a disadvantage (-2) to subversive actions by the USA. <br>\nThis also grants a bonus (+2) to Soviet subversive actions, as well as Egyptian ones, as long as Egypt is either Soviet-aligned or following the 'Garden of Socialism' policy.",
+  },
+  ugr: {
+    label: 'United Gulf Republics',
+    description:
+      'The former Trucial States reorganized as a confederation of Gulf Republics within the broader United Arab Republic.',
+  },
 };
 
 export const EGYPT_EVENTS: HistoricalEvent[] = [
@@ -224,10 +239,100 @@ export const TELEX_POOLS = {
     { flag: '🇪🇬', text: 'UAR: An Israeli air raid is foiled, many planes are shot down (prestige +25)' },
     { flag: '🇷🇺', text: 'UAR: Soviet pilots shoot down Israeli planes! (USSR prestige +5)' },
   ],
+  neglect: {
+    over75: [
+      { key: 'neglected2', textSuffix: ': the people are becoming disenchanted with President Nasser (popularity -1)' },
+      { key: 'neglected4', textSuffix: ': small-scale demonstrations against the union with Egypt (prestige -5)' },
+    ],
+    over80: [
+      { key: 'neglected1', textSuffix: ': popular discontent against the union with Egypt grows (stability -1)' },
+      { key: 'neglected3', textSuffix: ': infrastructure is crumbling without any investment! (economic development -5)' },
+    ],
+    over90: [
+      { key: 'neglected5', textSuffix: ': huge demonstrations against the union with Egypt (prestige -10)' },
+      { key: 'neglected6', textSuffix: ': this province kept a share of its oil wealth for itself! (-$5)' },
+      { key: 'neglected13', textSuffix: ': provincial officials are appropriating State funds!' },
+      { key: 'neglected14', textSuffix: ': people are migrating abroad in search of work opportunities (economic development -10)' },
+    ],
+    revoltSeparatist: ': separatists have taken up arms! (prestige -25)',
+    revoltTribal: ': tribal rebels have taken up arms! (prestige -10)',
+    revoltKurds: ': the Kurds are revolting (prestige -20)',
+    revoltSouthSudan: ': the southern Sudanese are revolting (prestige -20)',
+    revoltBerbers: ': the Berbers are revolting (prestige -20)',
+    revoltMaronites: ': the Maronites are revolting (prestige -20)',
+  },
+  cherished: {
+    below25: [
+      { key: 'cherished2', textSuffix: ": President Nasser's support reaches new heights! (popularity +1)" },
+      { key: 'cherished3', textSuffix: ': spontaneous demonstrations celebrating Arab unity (prestige +5)' },
+      { key: 'cherished8', textSuffix: ': volunteers are rushing to join the garrisons!' },
+    ],
+    below10: [
+      { key: 'cherished1', textSuffix: ': the people are content with the Arab Union (stability +1)' },
+      { key: 'cherished5', textSuffix: ': the rebels decided to enter negotiations' },
+    ],
+    at5: ': increased oversight by the central government eliminates opportunities for corruption',
+    at0: [
+      { key: 'cherished4', textSuffix: ': local elites pledge their loyalty to Cairo (stability +2)' },
+      { key: 'cherished6', textSuffix: ': the rebels laid down their arms!' },
+    ],
+  },
+  sudanBreadbasket: [
+    { flag: '🇸🇩', text: 'Sudan: increase in agricultural exports (+$5)', budget: 5, prestige: 0, dev: 0 },
+    { flag: '🇸🇩', text: 'Sudan: record cotton harvest! (prestige +5)', budget: 0, prestige: 5, dev: 0 },
+    { flag: '🇸🇩', text: 'Sudan: record wheat harvest! (prestige +5)', budget: 0, prestige: 5, dev: 0 },
+    { flag: '🇸🇩', text: 'Sudan: record sugar harvest! (prestige +5)', budget: 0, prestige: 5, dev: 0 },
+    { flag: '🇸🇩', text: 'Sudan: more sugar refineries are opened (development +1)', budget: 0, prestige: 0, dev: 1 },
+    { flag: '🇸🇩', text: 'Sudan: more textile factories are opened (development +1)', budget: 0, prestige: 0, dev: 1 },
+    { flag: '🇸🇩', text: 'Sudan: agricultural mechanization continues (development +1)', budget: 0, prestige: 0, dev: 1 },
+  ],
+  ecowasAeu: [
+    { key: 'economydevelop', textSuffix: ': development of the economy' },
+    { key: 'economydevelop2', textSuffix: ': rapid economic growth, the oppositions are speechless!' },
+    { key: 'economydevelop3', textSuffix: ': economic boom! (stability +1)' },
+    { key: 'egyptprojects', textSuffix: ': UAR finances infrastructure projects in this country (prestige +5)' },
+    { key: 'egyptresources', textSuffix: ': natural resources from this country go to Egypt (+$5)' },
+  ],
+  policyFlavor: {
+    heavyInd: [
+      { key: 'moresteel', textSuffix: ': increase in steel production (prestige +5)', prestige: 5 },
+      { key: 'morecars', textSuffix: ': increase in automobile production (prestige +10)', prestige: 10 },
+      { key: 'industrializationsuccess', textSuffix: ': successful industrialization! (prestige +5 / economic development +20)', prestige: 5 },
+    ],
+    lightIndCotton: ': increase in exports of Egyptian cotton (relations +1)',
+    lightIndSugar: ': increase in exports of Egyptian sugar (relations +1)',
+    landReformSuccess: ': land reform is a success! (prestige +10 / economic development +5)',
+    liquidateFeudalism: ': liquidate feudalism! (prestige -10 / stability +1)',
+    emptyShelves: ': empty shelves! (prestige -10)',
+    infitahMig: 'Egypt: increased migration to the Gulf (economic development -1)',
+    infitahGuest: ': guest workers from Egypt arrive',
+    infitahIslam: 'Egypt: the guest workers from the Gulf return with Islamist beliefs (Muslim Brotherhood opposition +1)',
+    stagnationProt: ': this region resents being chained to the stagnating Egyptian economy (neglect +5)',
+    socialPrograms: ': large-scale social welfare programs (prestige +10 / popularity +2 / neglect -5)',
+    conservativeRes: ': conservative opposition to the social programs (stability -1)',
+    popMobNasser: ': the people have never felt closer to their President! (neglect -3)',
+    popMobSupport: ': strong support for President Nasser (popularity +2)',
+    buildupConcern: ": this nation is concerned at the Arab Union's military buildup",
+    buildupMore: ': large-scale military buildup',
+    militaryBusiness: ': the Army gets involved in another business venture (prestige -5)',
+    militaryAnger: ': popular discontent at miltiary dominance',
+    thirdWorldTogether: ': third-world solidarity with Egypt! (relations +1)',
+    nonAlignedTogether: ': non-aligned solidarity with Egypt! (relations +1)',
+    americaAid: [
+      { flag: '🇺🇸', text: 'Egypt: American financial aid (+$5)', budget: 5, tw: 0 },
+      { flag: '🇺🇸', text: 'Egypt: massive American financial aid (+$10)', budget: 10, tw: -1 },
+      { flag: '🇺🇸', text: 'Egypt: American economic aid (development +1)', budget: 0, tw: 0 },
+    ],
+    sovietAid: [
+      { flag: '🇷🇺', text: "UAR: Khrushchev's visit to the country, more aid is promised to Egypt", budget: 5, dev: 0 },
+      { flag: '🇷🇺', text: 'Egypt: Soviet industrial technicians inspect factories (development +1)', budget: 0, dev: 1 },
+    ],
+    egyptIsolation: 'Egypt: slow isolation from the Arab world (prestige -5)',
+  },
   global: [
-    { flag: '🇨🇳', text: 'Egypt: official recognization of the People\'s Republic of China' },
+    { flag: '🇨🇳', text: "Egypt: official recognization of the People's Republic of China" },
     { flag: '🇵🇦', text: 'Panama: the country is inspired by the Suez example!' },
-    { flag: '🇪🇬', text: 'Egypt: Afro-Asian People\'s Solidarity Conference in Cairo (prestige +5)' },
+    { flag: '🇪🇬', text: "Egypt: Afro-Asian People's Solidarity Conference in Cairo (prestige +5)" },
     { flag: '🇮🇶', text: 'Iraq: riots against the Western presence' },
     { flag: '🇩🇿', text: 'Algeria: Massive Soviet aid to Algerian rebels' },
     { flag: '🇷🇺', text: "UAR: Khrushchev's visit to the country, more aid is promised to Egypt" },

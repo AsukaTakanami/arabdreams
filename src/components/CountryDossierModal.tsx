@@ -26,6 +26,7 @@ import {
   canSwitchPolicy,
   computeMonthlyNetBudget,
   CountryActionType,
+  getBudgetCap,
   getCountryGuerrillas,
   GUERRILLA_TRAIT_DESCRIPTIONS,
   GuerrillaActionType,
@@ -203,6 +204,19 @@ function getPolicyShortLabel(title: string): string {
     .trim();
 }
 
+function getEffectivePolicyMeta(pol: PolicyDefinition, flags: string[]): PolicyDefinition {
+  if (pol.id !== 'islamist_concessions') return pol;
+  for (const stage of [5, 4, 3, 2]) {
+    if (flags.includes(`islamist_stage_${stage}`)) {
+      const entry = TRAIT_LABELS[`islamist_appeasement_${stage}`];
+      if (entry) {
+        return { ...pol, title: entry.label, description: entry.description };
+      }
+    }
+  }
+  return pol;
+}
+
 export const CountryDossierModal: React.FC<CountryDossierModalProps> = ({
   country,
   state,
@@ -233,8 +247,10 @@ export const CountryDossierModal: React.FC<CountryDossierModalProps> = ({
   // ------------------------------------------------------------------
   if (isPlayerEgypt) {
     const budgetInfo = computeMonthlyNetBudget(state);
+    const budgetCap = getBudgetCap(state);
     const activeForeign = FOREIGN_POLICIES.find((p) => p.id === state.foreignPolicy);
-    const activeSociety = SOCIETY_POLICIES.find((p) => p.id === state.societyPolicy);
+    const rawSociety = SOCIETY_POLICIES.find((p) => p.id === state.societyPolicy);
+    const activeSociety = rawSociety ? getEffectivePolicyMeta(rawSociety, state.flags) : undefined;
     const activeEconomic = ECONOMIC_POLICIES.find((p) => p.id === state.economicPolicy);
 
     const sphereCountries = Object.values(state.countries).filter(
@@ -246,7 +262,10 @@ export const CountryDossierModal: React.FC<CountryDossierModalProps> = ({
           getCountryGuerrillas(c).length > 0)
     );
 
-    const inspectedPolicy = hoveredPolicy ?? activeForeign ?? FOREIGN_POLICIES[0];
+    const inspectedPolicy = getEffectivePolicyMeta(
+      hoveredPolicy ?? activeForeign ?? FOREIGN_POLICIES[0],
+      state.flags
+    );
     const inspectedTrack = inspectedPolicy.track;
     const inspectedActiveId =
       inspectedTrack === 'foreign'
@@ -477,15 +496,20 @@ export const CountryDossierModal: React.FC<CountryDossierModalProps> = ({
                         Remaining: {budgetInfo.net >= 0 ? `$${budgetInfo.net}` : `-$${Math.abs(budgetInfo.net)}`}
                         /mo
                       </span>
-                      <span className="text-[#fbbf24]">
-                        Treasury Reserves: ${state.egypt.budget}
+                      <span className={state.egypt.budget < 0 ? 'text-[#f87171]' : 'text-[#fbbf24]'}>
+                        Treasury Reserves:{' '}
+                        {state.egypt.budget < 0
+                          ? `-$${Math.abs(state.egypt.budget)} (DEBT)`
+                          : `$${state.egypt.budget}`}{' '}
+                        / ${budgetCap} Cap
                       </span>
                     </div>
 
                     <p className="text-xs text-[#9aa6b5] leading-relaxed">
                       Monthly revenue comes from the Nile economy, Suez Canal tolls, oil fields,
-                      and Arab solidarity. Surplus funds accumulate in Egypt’s treasury for
-                      diplomatic aid, guerrilla warfare, and Pharaonic megaprojects.
+                      and Arab solidarity. Due to inflation, treasury reserves are capped at $
+                      {budgetCap} ($100 once Arab unity is achieved). Cairo may still spend into
+                      debt, though monthly deficits strain domestic popularity and prestige.
                     </p>
                   </div>
                 </div>
@@ -554,8 +578,8 @@ export const CountryDossierModal: React.FC<CountryDossierModalProps> = ({
                                       proj.active ? proj.monthlyCost : 0
                                     } ($${proj.monthlyCost}/mo when active)`}
                             </div>
-                            <div className="text-[11px] text-[#8f9cab] mt-0.5 leading-relaxed">
-                              <FormattedGameText text={proj.description} />
+                            <div className="text-[11px] text-[#8f9cab] mt-0.5 leading-relaxed max-h-28 overflow-y-auto pr-2">
+                              <FormattedGameText text={proj.description} state={state} />
                             </div>
                           </div>
                         </div>
@@ -599,7 +623,8 @@ export const CountryDossierModal: React.FC<CountryDossierModalProps> = ({
                         {row.label}
                       </div>
                       <div className="flex flex-wrap justify-center gap-2">
-                        {row.items.map((pol) => {
+                        {row.items.map((rawPol) => {
+                          const pol = getEffectivePolicyMeta(rawPol, state.flags);
                           const isActive = pol.id === row.activeId;
                           const check = canSwitchPolicy(state, row.track, pol.id);
                           const isFailState =
@@ -661,7 +686,7 @@ export const CountryDossierModal: React.FC<CountryDossierModalProps> = ({
                       )}
                     </div>
                     <div className="text-xs text-[#e6e2d8] leading-relaxed max-h-40 overflow-y-auto pr-2">
-                      <FormattedGameText text={inspectedPolicy.description} />
+                      <FormattedGameText text={inspectedPolicy.description} state={state} />
                     </div>
                     <div className="text-xs text-[#cbd2dc] space-y-0.5 pt-1">
                       <div className="text-[#9aa6b5]">
@@ -669,7 +694,7 @@ export const CountryDossierModal: React.FC<CountryDossierModalProps> = ({
                       </div>
                       {inspectedPolicy.effectsSummary.map((line, i) => (
                         <div key={i}>
-                          <FormattedGameText text={line} />
+                          <FormattedGameText text={line} state={state} />
                         </div>
                       ))}
                     </div>
@@ -696,7 +721,7 @@ export const CountryDossierModal: React.FC<CountryDossierModalProps> = ({
                             {item.title}:
                           </span>
                           <span className="text-[#d4d8df]">
-                            <FormattedGameText text={item.desc} />
+                            <FormattedGameText text={item.desc} state={state} />
                           </span>
                         </div>
                       ))}
@@ -953,7 +978,17 @@ export const CountryDossierModal: React.FC<CountryDossierModalProps> = ({
                 )}
                 <div className="pt-2 font-mono text-sm">
                   <span className="text-[#eab308]">Budget left: </span>
-                  <span className="text-[#f2eee4] tabular-nums">{actionReport.budgetLeft}</span>
+                  <span
+                    className={
+                      actionReport.budgetLeft < 0
+                        ? 'text-[#f87171] tabular-nums'
+                        : 'text-[#f2eee4] tabular-nums'
+                    }
+                  >
+                    {actionReport.budgetLeft < 0
+                      ? `-$${Math.abs(actionReport.budgetLeft)} (DEBT)`
+                      : `$${actionReport.budgetLeft}`}
+                  </span>
                 </div>
               </div>
 
@@ -1248,7 +1283,9 @@ export const CountryDossierModal: React.FC<CountryDossierModalProps> = ({
                   {renderGuerrillaTiles()}
                 </div>
               ) : (
-                <p className="text-xs text-[#b5bec9] leading-relaxed">{country.summary}</p>
+                <div className="text-xs text-[#b5bec9] leading-relaxed max-h-40 overflow-y-auto pr-2">
+                  <FormattedGameText text={country.summary} state={state} />
+                </div>
               )}
             </>
           )}
@@ -1258,7 +1295,7 @@ export const CountryDossierModal: React.FC<CountryDossierModalProps> = ({
         <div className="lg:col-span-7 flex gap-3 items-start">
           <div className="flex-1">
             {foreignMode === 'traits' ? (
-              <div className="bg-[#06080b]/96 border border-[#242b35] p-6 space-y-5 shadow-2xl">
+              <div className="bg-[#06080b]/96 border border-[#242b35] p-6 space-y-5 shadow-2xl max-h-[460px] overflow-y-auto pr-3">
                 <h3 className="font-display text-base tracking-wider text-[#f2eee4] uppercase text-center">
                   Details of the Traits
                 </h3>
@@ -1268,7 +1305,7 @@ export const CountryDossierModal: React.FC<CountryDossierModalProps> = ({
                     <span className="font-display uppercase tracking-wider mr-2">
                       Intelligence Alert:
                     </span>
-                    {country.alertNote}
+                    <FormattedGameText text={country.alertNote} state={state} />
                   </div>
                 )}
 
@@ -1285,7 +1322,7 @@ export const CountryDossierModal: React.FC<CountryDossierModalProps> = ({
                           {trait}:
                         </span>
                         <span className="text-[#d4d8df]">
-                          {getCountryTraitDescription(trait)}
+                          <FormattedGameText text={getCountryTraitDescription(trait)} state={state} />
                         </span>
                       </div>
                     ))}
@@ -1412,7 +1449,14 @@ export const CountryDossierModal: React.FC<CountryDossierModalProps> = ({
             ) : (
               <div>
                 <div className="font-mono text-xs text-[#9aa6b5] mb-5">
-                  Cairo Treasury: ${state.egypt.budget} · Prestige: {state.egypt.prestige}
+                  Cairo Treasury:{' '}
+                  <span className={state.egypt.budget < 0 ? 'text-[#f87171]' : 'text-[#e6e2d8]'}>
+                    {state.egypt.budget < 0
+                      ? `-$${Math.abs(state.egypt.budget)} (DEBT)`
+                      : `$${state.egypt.budget}`}
+                    /${getBudgetCap(state)}
+                  </span>{' '}
+                  · Prestige: {state.egypt.prestige}
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-8">

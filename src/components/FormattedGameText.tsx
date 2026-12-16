@@ -1,8 +1,10 @@
 import React from 'react';
+import { GameState } from '../types/game';
 
 interface FormattedGameTextProps {
   text: string;
   className?: string;
+  state?: GameState;
 }
 
 type Token =
@@ -12,18 +14,134 @@ type Token =
   | { type: 'open'; tag: 'b' | 'i' | 's' }
   | { type: 'close'; tag: 'b' | 'i' | 's' };
 
-function normalizeForDisplay(raw: string): string {
-  const hasBr = /<br(?:\s*\/?>|[.?<]|(?=\r?\n|$))/i.test(raw);
+/**
+ * Resolves declarative runtime placeholders inside JSON-serializable event text:
+ * - [LEADER_NAME]
+ * - [IF_FLAG:flag]...[/IF_FLAG]
+ * - [IF_NOT_FLAG:flag]...[/IF_NOT_FLAG]
+ * - [IF_PROTECTORATE:countryId]...[/IF_PROTECTORATE]
+ * - [IF_NOT_PROTECTORATE:countryId]...[/IF_NOT_PROTECTORATE]
+ * - [IF_TRAIT:trait]...[/IF_TRAIT]
+ * - [IF_FOREIGN:policyId]...[/IF_FOREIGN]
+ * - [IF_MIN_MIL:n]...[/IF_MIN_MIL]
+ */
+export function resolveDynamicText(raw: string, state?: GameState): string {
+  if (!state) return raw;
 
-  // Convert all <br> variants (including source typos like <br., <br?, <br<, or <br at EOL)
+  let out = raw.replace(/\[LEADER_NAME\]/g, state.egypt.leaderName || 'Nasser');
+
+  out = out.replace(/\[IF_FLAG:([^\]]+)\]([\s\S]*?)\[\/IF_FLAG\]/g, (_m, cond: string, body: string) => {
+    const reqs = cond.split('&').map((s) => s.trim()).filter(Boolean);
+    const ok = reqs.every((r) => state.flags.includes(r));
+    return ok ? body : '';
+  });
+
+  out = out.replace(/\[IF_NOT_FLAG:([^\]]+)\]([\s\S]*?)\[\/IF_NOT_FLAG\]/g, (_m, cond: string, body: string) => {
+    const reqs = cond.split('|').map((s) => s.trim()).filter(Boolean);
+    const blocked = reqs.some((r) => state.flags.includes(r));
+    return !blocked ? body : '';
+  });
+
+  out = out.replace(
+    /\[IF_PROTECTORATE:([^\]]+)\]([\s\S]*?)\[\/IF_PROTECTORATE\]/g,
+    (_m, cid: string, body: string) => {
+      return state.countries[cid.trim()]?.isProtectorate ? body : '';
+    }
+  );
+
+  out = out.replace(
+    /\[IF_NOT_PROTECTORATE:([^\]]+)\]([\s\S]*?)\[\/IF_NOT_PROTECTORATE\]/g,
+    (_m, cid: string, body: string) => {
+      return !state.countries[cid.trim()]?.isProtectorate ? body : '';
+    }
+  );
+
+  out = out.replace(/\[IF_TRAIT:([^\]]+)\]([\s\S]*?)\[\/IF_TRAIT\]/g, (_m, tr: string, body: string) => {
+    return state.egypt.traits.includes(tr.trim()) ? body : '';
+  });
+
+  out = out.replace(/\[IF_FOREIGN:([^\]]+)\]([\s\S]*?)\[\/IF_FOREIGN\]/g, (_m, pol: string, body: string) => {
+    return state.foreignPolicy === pol.trim() ? body : '';
+  });
+
+  out = out.replace(/\[IF_MIN_MIL:(\d+)\]([\s\S]*?)\[\/IF_MIN_MIL\]/g, (_m, num: string, body: string) => {
+    return state.egypt.militaryCompetence >= Number(num) ? body : '';
+  });
+
+  const hasGulfProtectorate = ['uae', 'qatar', 'oman', 'kuwait', 'saudi', 'iraq'].some(
+    (cid) => state.countries[cid]?.isProtectorate
+  );
+  out = out.replace(
+    /\[IF_ANY_GULF_PROTECTORATE\]([\s\S]*?)\[\/IF_ANY_GULF_PROTECTORATE\]/g,
+    (_m, body: string) => (hasGulfProtectorate ? body : '')
+  );
+  out = out.replace(
+    /\[IF_NO_GULF_PROTECTORATE\]([\s\S]*?)\[\/IF_NO_GULF_PROTECTORATE\]/g,
+    (_m, body: string) => (!hasGulfProtectorate ? body : '')
+  );
+
+  const hasLevantBorder = ['iraq', 'jordan', 'lebanon'].some(
+    (cid) => state.countries[cid]?.isProtectorate
+  );
+  out = out.replace(
+    /\[IF_UAR_LEVANT_BORDER\]([\s\S]*?)\[\/IF_UAR_LEVANT_BORDER\]/g,
+    (_m, body: string) => (hasLevantBorder ? body : '')
+  );
+  out = out.replace(
+    /\[IF_NO_UAR_LEVANT_BORDER\]([\s\S]*?)\[\/IF_NO_UAR_LEVANT_BORDER\]/g,
+    (_m, body: string) => (!hasLevantBorder ? body : '')
+  );
+
+  out = out.replace(
+    /\[IF_UK_IN_SOUTH_YEMEN\]([\s\S]*?)\[\/IF_UK_IN_SOUTH_YEMEN\]/g,
+    (_m, body: string) => (state.countries.south_yemen?.government === 'Colony' ? body : '')
+  );
+
+  out = out.replace(
+    /\[IF_SAUDI_OPPOSED\]([\s\S]*?)\[\/IF_SAUDI_OPPOSED\]/g,
+    (_m, body: string) => {
+      const saudi = state.countries.saudi;
+      return saudi && !saudi.isProtectorate && saudi.relationWithEgypt < 0 ? body : '';
+    }
+  );
+
+  out = out.replace(
+    /\[IF_SAUDI_REL_OK\]([\s\S]*?)\[\/IF_SAUDI_REL_OK\]/g,
+    (_m, body: string) => ((state.countries.saudi?.relationWithEgypt ?? 0) >= -20 ? body : '')
+  );
+
+  out = out.replace(
+    /\[IF_COUNTRY_EXISTS:([^\]]+)\]([\s\S]*?)\[\/IF_COUNTRY_EXISTS\]/g,
+    (_m, cid: string, body: string) => (state.countries[cid.trim()] ? body : '')
+  );
+
+  out = out.replace(
+    /\[IF_GOV:([^:\]]+):([^\]]+)\]([\s\S]*?)\[\/IF_GOV\]/g,
+    (_m, cid: string, gov: string, body: string) =>
+      state.countries[cid.trim()]?.government === gov.trim() ? body : ''
+  );
+
+  out = out.replace(
+    /\[IF_NOT_GOV:([^:\]]+):([^\]]+)\]([\s\S]*?)\[\/IF_NOT_GOV\]/g,
+    (_m, cid: string, gov: string, body: string) =>
+      state.countries[cid.trim()]?.government !== gov.trim() ? body : ''
+  );
+
+  return out;
+}
+
+function normalizeForDisplay(raw: string): string {
+  const hasBr = /(?:<br(?:\s*\/?>|[.?<]|(?=\r?\n|$))|>br>)/i.test(raw);
+
+  // Convert all <br> variants (including source typos like <br., <br?, <br<, >br>, or <br at EOL)
   // plus one optional trailing newline so <br>\n creates a single break rather than a double break.
-  let out = raw.replace(/<br(?:\s*\/?>|[.?<]|(?=\r?\n|$))[ \t]*\r?\n?/gi, '\u0000BR\u0000');
+  let out = raw.replace(/(?:<br(?:\s*\/?>|[.?<]|(?=\r?\n|$))|>br>)[ \t]*\r?\n?/gi, '\u0000BR\u0000');
 
   // Convert <hr> variants with optional adjacent line break padding
   out = out.replace(/[ \t]*<hr\s*\/?>[ \t]*\r?\n?/gi, '\u0000HR\u0000');
 
-  // Preserve line breaks before arrow effect lines ("---> ...")
-  out = out.replace(/\r?\n(?=[ \t]*--->)/g, '\u0000BR\u0000');
+  // Preserve line breaks before arrow effect lines ("--> ..." or "---> ...")
+  out = out.replace(/\r?\n(?=[ \t]*--?>)/g, '\u0000BR\u0000');
 
   // Collapse remaining line-wrap newlines inside multiline strings cleanly
   if (hasBr) {
@@ -75,8 +193,10 @@ function tokenize(raw: string): Token[] {
 export const FormattedGameText: React.FC<FormattedGameTextProps> = ({
   text,
   className = '',
+  state,
 }) => {
-  const tokens = tokenize(text);
+  const resolved = resolveDynamicText(text, state);
+  const tokens = tokenize(resolved);
   let bold = false;
   let italic = false;
   let strike = false;

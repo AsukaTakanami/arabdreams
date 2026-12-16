@@ -11,8 +11,21 @@ import {
   computeMonthlyNetBudget,
   getCountryGuerrillas,
 } from '../engine/gameEngine';
-import { GameState } from '../types/game';
+import { GameState, PolicyDefinition } from '../types/game';
 import { FormattedGameText } from './FormattedGameText';
+
+function getEffectivePolicyMeta(pol: PolicyDefinition, flags: string[]): PolicyDefinition {
+  if (pol.id !== 'islamist_concessions') return pol;
+  for (const stage of [5, 4, 3, 2]) {
+    if (flags.includes(`islamist_stage_${stage}`)) {
+      const entry = TRAIT_LABELS[`islamist_appeasement_${stage}`];
+      if (entry) {
+        return { ...pol, title: entry.label, description: entry.description };
+      }
+    }
+  }
+  return pol;
+}
 
 export type DrawerTab = 'policies' | 'dossier' | 'rnd' | 'uar';
 
@@ -180,7 +193,8 @@ export const MedallionDrawer: React.FC<MedallionDrawerProps> = ({
             </div>
 
             <div className="space-y-2.5">
-              {policyList.map((pol) => {
+              {policyList.map((rawPol) => {
+                const pol = getEffectivePolicyMeta(rawPol, state.flags);
                 const isActive = pol.id === activePolicyId;
                 const check = canSwitchPolicy(state, policyTrack, pol.id);
                 const isFailState =
@@ -217,15 +231,15 @@ export const MedallionDrawer: React.FC<MedallionDrawerProps> = ({
                       )}
                     </div>
 
-                    <div className="text-xs text-[#b5bec9] leading-relaxed max-h-40 overflow-y-auto pr-1">
-                      <FormattedGameText text={pol.description} />
+                    <div className="text-xs text-[#b5bec9] leading-relaxed max-h-40 overflow-y-auto pr-2">
+                      <FormattedGameText text={pol.description} state={state} />
                     </div>
 
                     {pol.effectsSummary.length > 0 && (
                       <div className="space-y-0.5 text-[11px] font-mono text-[#9aa6b5]">
                         {pol.effectsSummary.map((line, i) => (
                           <div key={i}>
-                            <FormattedGameText text={line} />
+                            <FormattedGameText text={line} state={state} />
                           </div>
                         ))}
                       </div>
@@ -273,7 +287,7 @@ export const MedallionDrawer: React.FC<MedallionDrawerProps> = ({
                           {info?.label ?? t}:{' '}
                         </span>
                         <span className="text-[#b5bec9]">
-                          <FormattedGameText text={info?.description ?? ''} />
+                          <FormattedGameText text={info?.description ?? ''} state={state} />
                         </span>
                       </div>
                     );
@@ -396,8 +410,8 @@ export const MedallionDrawer: React.FC<MedallionDrawerProps> = ({
                   </span>
                 </div>
 
-                <div className="text-xs text-[#b5bec9] leading-relaxed max-h-32 overflow-y-auto pr-1">
-                  <FormattedGameText text={proj.description} />
+                <div className="text-xs text-[#b5bec9] leading-relaxed max-h-32 overflow-y-auto pr-2">
+                  <FormattedGameText text={proj.description} state={state} />
                 </div>
 
                 <div className="h-2 bg-[#0e1218] overflow-hidden">

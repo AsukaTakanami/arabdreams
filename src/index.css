@@ -20,21 +20,33 @@
   }
 }
 
-/* Custom subtle scrollbars for archival lists */
+/* Custom archival scrollbars for long event narratives, policies, and lists */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #607086 #0c1118;
+}
+
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 8px;
+  height: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #10161e;
+  background: #0c1118;
+  border-left: 1px solid #1b232e;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #2b3746;
-  border-radius: 3px;
+  background: #566579;
+  border-radius: 4px;
+  border: 1px solid #0c1118;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #3d4d61;
+  background: #7d91ad;
 }
+
+::-webkit-scrollbar-thumb:active {
+  background: #a38b66;
+}
+

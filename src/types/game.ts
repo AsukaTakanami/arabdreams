@@ -191,6 +191,26 @@ export interface EventChoice {
   label: string;
   cost?: number;
   prestigeReq?: number;
+  /** Optional dynamic visibility conditions evaluated against GameState */
+  requiresFlags?: string[];
+  forbidsFlags?: string[];
+  minPopularity?: number;
+  maxPopularity?: number;
+  minThirdWorld?: number;
+  maxThirdWorld?: number;
+  minMilitary?: number;
+  requiresForeignPolicy?: ForeignPolicyId;
+  forbidsForeignPolicy?: ForeignPolicyId;
+  requiresSocietyPolicy?: SocietyPolicyId;
+  forbidsSocietyPolicy?: SocietyPolicyId;
+  requiresEconomicPolicy?: EconomicPolicyId;
+  forbidsEconomicPolicy?: EconomicPolicyId;
+  requiresTraits?: string[];
+  forbidsTraits?: string[];
+  requiresProtectorates?: string[];
+  forbidsProtectorates?: string[];
+  requiresDefenseTreaties?: string[];
+  requiresCountryIds?: string[];
   effectsText: string[];
   ongoingEffectsText?: string[];
   aftermathTitle?: string;
@@ -206,13 +226,20 @@ export interface EventChoice {
     thirdWorldDelta?: number;
     setThirdWorld?: number;
     ikhwanDelta?: number;
+    setIkhwan?: number;
     militaryDelta?: number;
     developmentDelta?: number;
     baseIncomeDelta?: number;
     corruptionDelta?: number;
+    stabilityDelta?: number;
     suezIncomeDelta?: number;
+    suezIncomeSet?: number;
     oilIncomeDelta?: number;
     arabAidDelta?: number;
+    agriSpendingsDelta?: number;
+    industrySpendingsDelta?: number;
+    armsSpendingsDelta?: number;
+    socialSpendingsDelta?: number;
     defconDelta?: number;
     usaPrestigeDelta?: number;
     ussrPrestigeDelta?: number;
@@ -228,16 +255,26 @@ export interface EventChoice {
     unlockRnD?: string[];
     unlockAllRnD?: boolean;
     expandSphere?: 'UAR' | 'PAN_AFRICAN' | 'VICTORY';
+    conditionalOutcomeKey?: string;
     triggerNextEventId?: string;
     endGameStatus?: 'VICTORY' | 'DEFEAT';
     endGameTitle?: string;
     endGameReason?: string;
     countryUpdates?: Array<{
       countryId: string;
+      name?: string;
+      flag?: string;
       bloc?: BlocStatus;
       government?: GovernmentType;
+      wealth?: WealthLevel;
+      isOilProducer?: boolean;
       relationDelta?: number;
+      relationWithUSADelta?: number;
+      relationWithUSSRDelta?: number;
       stabilityDelta?: number;
+      armedForcesDelta?: number;
+      maxArmedForcesDelta?: number;
+      prestigeValueDelta?: number;
       isProtectorate?: boolean;
       hasDefenseTreaty?: boolean;
       hasEconomicTreaty?: boolean;
@@ -246,8 +283,12 @@ export interface EventChoice {
       contestation?: WorldCountry['contestation'];
       guerrilla?: GuerrillaGroup | null;
       guerrillas?: GuerrillaGroup[];
+      addTraits?: string[];
+      removeTraits?: string[];
       neglectDelta?: number;
+      setNeglect?: number;
       hasAlert?: boolean;
+      alertNote?: string;
     }>;
   };
 }
@@ -261,18 +302,37 @@ export interface HistoricalEvent {
   scenarioIds?: string[];
   triggerYear?: number;
   triggerMonth?: number;
+  /** Optional latest year/month window */
+  maxYear?: number;
+  maxMonth?: number;
   /** Optional relative month offset from scenario start (0 = opening) */
   triggerTurnOffset?: number;
   /** Condition evaluator key or simple flag checks */
   requiresFlags?: string[];
   forbidsFlags?: string[];
+  requiresTraits?: string[];
+  forbidsTraits?: string[];
   minPopularity?: number;
   maxPopularity?: number;
   minThirdWorld?: number;
   maxThirdWorld?: number;
+  minMilitary?: number;
   requiresForeignPolicy?: ForeignPolicyId;
+  forbidsForeignPolicy?: ForeignPolicyId;
   requiresSocietyPolicy?: SocietyPolicyId;
+  forbidsSocietyPolicy?: SocietyPolicyId;
   requiresEconomicPolicy?: EconomicPolicyId;
+  forbidsEconomicPolicy?: EconomicPolicyId;
+  requiresProtectorates?: string[];
+  forbidsProtectorates?: string[];
+  requiresAnyProtectorate?: boolean | string[];
+  requiresNoProtectorate?: boolean;
+  forbidsAnyProtectorate?: boolean;
+  requiresDefenseTreaties?: string[];
+  forbidsDefenseTreaties?: string[];
+  requiresCountryIds?: string[];
+  prestigeReq?: number;
+  minBudget?: number;
   minPolicyMonths?: number;
   /** Chance 0..1 when eligible (default 1) */
   probability?: number;
@@ -339,6 +399,8 @@ export interface GameState {
   countries: Record<string, WorldCountry>;
   triggeredEventIds: string[];
   activeEvent: HistoricalEvent | null;
+  eventQueue?: HistoricalEvent[];
+  timers?: Record<string, number>;
   speakUsedThisTurn: boolean;
   suezWarActive: boolean;
   enemyForces: number;

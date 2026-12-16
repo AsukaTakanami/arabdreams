@@ -25,6 +25,7 @@ import {
   computeMonthlyNetBudget,
   CountryActionType,
   createInitialGameState,
+  getBudgetCap,
   GuerrillaActionType,
   MONTH_NAMES,
   performCountryAction,
@@ -290,6 +291,7 @@ export default function App() {
 
   const currentDate = `${MONTH_NAMES[gameState.month - 1] ?? 'Jan'} ${gameState.year}`;
   const budgetInfo = computeMonthlyNetBudget(gameState);
+  const budgetCap = getBudgetCap(gameState);
 
   const medallions: Array<{
     id: MedallionId;
@@ -443,11 +445,31 @@ export default function App() {
 
         {/* Right: Budget + Utility Controls */}
         <div className="flex items-center gap-4 pointer-events-auto">
-          <div className="font-mono text-sm sm:text-base tabular-nums whitespace-nowrap">
-            <span className="text-[#f59e0b] font-bold">$</span>{' '}
-            <span className={gameState.egypt.budget < 0 ? 'text-[#f87171] font-semibold' : 'text-[#f5f1e8] font-semibold'}>
-              {gameState.egypt.budget}
+          <div
+            className="font-mono text-sm sm:text-base tabular-nums whitespace-nowrap"
+            title={`Treasury Reserves: ${
+              gameState.egypt.budget < 0
+                ? `-$${Math.abs(gameState.egypt.budget)} (In Debt)`
+                : `$${gameState.egypt.budget}`
+            } · Inflation Cap: $${budgetCap}`}
+          >
+            <span
+              className={
+                gameState.egypt.budget < 0 ? 'text-[#f87171] font-bold' : 'text-[#f59e0b] font-bold'
+              }
+            >
+              {gameState.egypt.budget < 0 ? '-$' : '$'}
             </span>
+            <span
+              className={
+                gameState.egypt.budget < 0
+                  ? 'text-[#f87171] font-semibold'
+                  : 'text-[#f5f1e8] font-semibold'
+              }
+            >
+              {Math.abs(gameState.egypt.budget)}
+            </span>
+            <span className="text-[#8f9cab] text-xs ml-0.5">/${budgetCap}</span>
             <span
               className={`hidden sm:inline text-xs ml-1.5 ${
                 budgetInfo.net >= 0 ? 'text-[#34d399]' : 'text-[#f87171]'

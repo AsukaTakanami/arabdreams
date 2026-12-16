@@ -24,6 +24,7 @@ import {
   MonthlyActivity,
   ScenarioConfig,
   SocietyPolicyId,
+  WealthLevel,
   WorldCountry,
 } from '../types/game';
 
@@ -39,7 +40,7 @@ export const GUERRILLA_TRAIT_DESCRIPTIONS: Record<string, string> = {
   Nasserist:
     'inspired by Voice of the Arabs and Cairo’s July Revolution, this movement fights for Pan-Arab unity, republicanism, and anti-imperialist liberation.',
   'Pan-Africanist':
-    'this movement wages anti-colonial and continental liberation struggle linked with African solidarity fronts in Cairo, Accra, and Algiers.',
+    'this guerrilla follows the pan-African ideologies espoused by Egypt: it fights for no less than the unification of all African nations: it will be very difficult to get this group to cooperate with other guerrillas or the government. If a Pan-African guerrilla takes over a country, defense treaties are automatically signed with Egypt.',
   Islamist:
     'this armed group wages religious insurgency opposing both secular nationalism and foreign hegemony.',
   'Anti-Colonial':
@@ -100,6 +101,12 @@ const DIFFICULTY_BUDGET_MOD: Record<DifficultyLevel, number> = {
   GULAG: -4,
 };
 
+export function getBudgetCap(state: { egypt: { traits: string[] }; flags: string[] }): number {
+  const arabUnited =
+    state.egypt.traits.includes('arab_united') || state.flags.includes('arab_unity_achieved');
+  return arabUnited ? 100 : 50;
+}
+
 const CORE_ARAB_SPHERE_IDS = [
   'libya',
   'sudan',
@@ -110,6 +117,62 @@ const CORE_ARAB_SPHERE_IDS = [
   'kuwait',
   'saudi',
   'north_yemen',
+];
+
+const ARAB_MONARCHY_IDS = ['saudi', 'jordan', 'libya', 'morocco', 'kuwait', 'qatar', 'uae', 'oman'];
+
+const WEST_AFRICAN_IDS = [
+  'mauritania',
+  'senegal',
+  'gambia',
+  'guinea_bissau',
+  'guinea',
+  'sierra_leone',
+  'liberia',
+  'ivory_coast',
+  'mali',
+  'burkina_faso',
+  'ghana',
+  'togo',
+  'benin',
+  'niger',
+  'nigeria',
+];
+
+const EAST_AFRICAN_IDS = ['kenya', 'uganda', 'tanzania'];
+
+const CASABLANCA_IDS = ['ghana', 'guinea', 'mali', 'morocco', 'algeria'];
+
+const MONROVIA_IDS = [
+  'nigeria',
+  'liberia',
+  'ethiopia',
+  'senegal',
+  'ivory_coast',
+  'cameroon',
+  'madagascar',
+  'togo',
+  'benin',
+  'niger',
+  'burkina_faso',
+  'gabon',
+  'sierra_leone',
+  'tunisia',
+  'libya',
+  'somalia',
+];
+
+const OIL_DEPENDENT_IDS = [
+  'west_germany',
+  'japan',
+  'italy',
+  'france',
+  'uk',
+  'netherlands',
+  'spain',
+  'south_korea',
+  'philippines',
+  'thailand',
 ];
 
 const EGYPT_NEIGHBOR_IDS = new Set(['libya', 'sudan', 'israel', 'jordan', 'saudi']);
@@ -134,7 +197,17 @@ const COUNTRY_NEIGHBORS: Record<string, string[]> = {
   morocco: ['algeria', 'western_sahara'],
   chad: ['libya', 'sudan', 'niger', 'nigeria', 'cameroon', 'central_african_rep'],
   ethiopia: ['sudan', 'somalia', 'djibouti', 'kenya'],
-  congo: ['sudan', 'central_african_rep', 'congo_brazzaville', 'uganda', 'rwanda', 'burundi', 'tanzania', 'zambia', 'angola'],
+  congo: [
+    'sudan',
+    'central_african_rep',
+    'congo_brazzaville',
+    'uganda',
+    'rwanda',
+    'burundi',
+    'tanzania',
+    'zambia',
+    'angola',
+  ],
 };
 
 function clamp(val: number, min: number, max: number): number {
@@ -149,6 +222,42 @@ function getMonthsBetween(startY: number, startM: number, endY: number, endM: nu
   return (endY - startY) * 12 + (endM - startM) + 1;
 }
 
+function upgradeWealth(w: WealthLevel, steps = 1): WealthLevel {
+  const order: WealthLevel[] = ['Third World', 'Developing', 'Average', 'Wealthy'];
+  const idx = order.indexOf(w);
+  return order[clamp(idx + steps, 0, order.length - 1)];
+}
+
+function addCountryTrait(c: WorldCountry, trait: string): WorldCountry {
+  const existing = c.traits ?? [];
+  if (existing.includes(trait)) return c;
+  return { ...c, traits: [...existing, trait] };
+}
+
+function pickRandomIds(ids: string[], count: number): string[] {
+  const pool = [...ids];
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  return pool.slice(0, count);
+}
+
+function adjustCountryRel(
+  countries: Record<string, WorldCountry>,
+  id: string,
+  delta: number,
+  extra?: Partial<WorldCountry>
+) {
+  const c = countries[id];
+  if (!c) return;
+  countries[id] = {
+    ...c,
+    ...extra,
+    relationWithEgypt: clamp(c.relationWithEgypt + delta, -100, 100),
+  };
+}
+
 export function getPolicyCost(
   state: GameState,
   track: 'foreign' | 'society' | 'economic',
@@ -161,11 +270,30 @@ export function getPolicyCost(
         ? state.societyPolicy
         : state.economicPolicy;
 
+  // Specific leaving penalties take precedence where applicable
+  if (track === 'society' && currentId === 'islamist_concessions') {
+    if (state.flags.includes('islamist_stage_5')) return 1500;
+    if (state.flags.includes('islamist_stage_4')) return 750;
+    if (state.flags.includes('islamist_stage_3')) return 500;
+    if (state.flags.includes('islamist_stage_2')) return 400;
+    return 300;
+  }
+  if (track === 'foreign' && currentId === 'pro_soviet' && state.flags.includes('instrumentality_ussr')) {
+    return 1500;
+  }
+
   const isLeavingFailState =
     currentId === 'military_deep_state' ||
     currentId === 'dying_dream' ||
     currentId === 'economic_stagnation';
   if (isLeavingFailState) return 500;
+
+  if (track === 'foreign' && state.flags.includes('free_foreign_policy_switch')) {
+    return 0;
+  }
+  if (track === 'society' && targetId === 'garden_of_socialism' && state.flags.includes('free_garden_of_socialism')) {
+    return 0;
+  }
 
   if (
     track === 'foreign' &&
@@ -177,7 +305,9 @@ export function getPolicyCost(
   if (
     track === 'foreign' &&
     targetId === 'pan_africanism' &&
-    state.flags.includes('pan_african_pivot')
+    (state.flags.includes('pan_african_pivot') ||
+      state.flags.includes('oau_founded') ||
+      state.flags.includes('african_econ_union_formed'))
   ) {
     return 100;
   }
@@ -199,7 +329,31 @@ export function getPolicyCost(
         ? SOCIETY_POLICIES
         : ECONOMIC_POLICIES;
   const def = list.find((p) => p.id === targetId);
-  return def?.baseSwitchCost ?? 150;
+  let cost = def?.baseSwitchCost ?? 150;
+
+  if (track === 'foreign') {
+    if (targetId === 'pro_american' && state.flags.includes('pro_american_100_surcharge')) {
+      cost += 100;
+    }
+    if (targetId === 'pro_soviet' && state.flags.includes('pro_soviet_100_surcharge')) {
+      cost += 100;
+    }
+  }
+  if (track === 'economic') {
+    if (targetId === 'land_redistribution' && state.flags.includes('cheap_land_redistribution')) {
+      cost = 100;
+    }
+    if (targetId === 'infitah' && state.flags.includes('infitah_500_surcharge')) {
+      cost += 500;
+    }
+    if (state.flags.includes('five_year_plan_penalty')) {
+      cost += 150;
+    } else if (state.flags.includes('five_year_plan_discount')) {
+      cost = Math.max(0, cost - 100);
+    }
+  }
+
+  return cost;
 }
 
 export function canSwitchPolicy(
@@ -257,7 +411,6 @@ export function canSwitchPolicy(
     };
   }
 
-  // Specific locks from egypt_26947fe9.txt
   if (track === 'foreign') {
     if (targetId === 'aggressive_anti_imperialism' && state.egypt.thirdWorldScore < -5) {
       return { allowed: false, reason: 'Locked while Third World score is below -5.', cost };
@@ -268,16 +421,39 @@ export function canSwitchPolicy(
     if (targetId === 'pro_american' && state.foreignPolicy === 'pro_soviet') {
       return { allowed: false, reason: 'Locked: move away from Pro-Soviet Alignment first.', cost };
     }
+    if (targetId === 'pro_american' && (state.timers?.pro_american_locked_until ?? 0) > 0) {
+      return {
+        allowed: false,
+        reason: `Pro-American Alignment locked for ${state.timers?.pro_american_locked_until} more month(s).`,
+        cost,
+      };
+    }
+    if (targetId === 'pro_soviet' && (state.timers?.pro_soviet_locked_until ?? 0) > 0) {
+      return {
+        allowed: false,
+        reason: `Pro-Soviet Alignment locked for ${state.timers?.pro_soviet_locked_until} more month(s).`,
+        cost,
+      };
+    }
   }
   if (track === 'society') {
     if (targetId === 'pharaonic_projects' && !state.flags.includes('pharaonic_unlocked')) {
       return { allowed: false, reason: 'Unlocked once Aswan High Dam construction begins.', cost };
     }
-    if (targetId === 'islamist_concessions' && state.countries.saudi?.isProtectorate) {
-      return { allowed: false, reason: 'Locked: political Islam collapsed after Arabia joined UAR.', cost };
+    if (
+      targetId === 'islamist_concessions' &&
+      (state.countries.saudi?.isProtectorate || state.flags.includes('islamist_concessions_locked'))
+    ) {
+      return { allowed: false, reason: 'Locked: Concessions to Islamists is no longer available.', cost };
+    }
+    if (targetId === 'garden_of_socialism' && state.flags.includes('garden_of_socialism_locked')) {
+      return { allowed: false, reason: 'Locked: Garden of Socialism was abandoned.', cost };
     }
   }
   if (track === 'economic') {
+    if (targetId === 'infitah' && state.flags.includes('infitah_locked_ussr')) {
+      return { allowed: false, reason: 'Locked while bound to Soviet economic integration.', cost };
+    }
     if (targetId === 'extractive_economy') {
       const oilProvinces = Object.values(state.countries).filter(
         (c) => (c.isProtectorate || c.id === 'egypt') && c.isOilProducer
@@ -309,6 +485,7 @@ export function switchPolicy(
     return { state, error: check.reason };
   }
 
+  let nextFlags = [...state.flags];
   const next: GameState = {
     ...state,
     egypt: {
@@ -321,20 +498,33 @@ export function switchPolicy(
   if (track === 'foreign') {
     next.foreignPolicy = targetId as ForeignPolicyId;
     next.foreignPolicyMonths = 0;
+    nextFlags = nextFlags.filter((f) => f !== 'free_foreign_policy_switch');
   } else if (track === 'society') {
     next.societyPolicy = targetId as SocietyPolicyId;
     next.societyPolicyMonths = 0;
+    if (targetId === 'garden_of_socialism') {
+      nextFlags = nextFlags.filter((f) => f !== 'free_garden_of_socialism');
+    }
     if (targetId === 'islamist_concessions') {
       next.egypt.ikhwanStrength = clamp(next.egypt.ikhwanStrength + 10, 0, 20);
+      next.egypt.corruption = Math.max(0, next.egypt.corruption - 5);
     }
     if (state.societyPolicy === 'military_deep_state') {
       next.egypt.militaryCompetence = clamp(next.egypt.militaryCompetence + 1, 1, 10);
+      next.egypt.corruption = Math.max(0, next.egypt.corruption - 5);
     }
   } else {
     next.economicPolicy = targetId as EconomicPolicyId;
     next.economicPolicyMonths = 0;
+    if (targetId === 'infitah') {
+      next.egypt.corruption = Math.max(0, next.egypt.corruption + 5);
+    }
+    if (targetId === 'extractive_economy') {
+      next.egypt.corruption = Math.max(0, next.egypt.corruption + 5);
+    }
   }
 
+  next.flags = nextFlags;
   return { state: next };
 }
 
@@ -353,6 +543,7 @@ export function computeMonthlyNetBudget(state: GameState): {
     };
   }
 
+  const scenario = getScenarioById(state.scenarioId);
   const fDef = FOREIGN_POLICIES.find((p) => p.id === state.foreignPolicy);
   const sDef = SOCIETY_POLICIES.find((p) => p.id === state.societyPolicy);
   const eDef = ECONOMIC_POLICIES.find((p) => p.id === state.economicPolicy);
@@ -378,12 +569,56 @@ export function computeMonthlyNetBudget(state: GameState): {
     (sDef?.monthlyCostDelta ?? 0) +
     (eDef?.monthlyCostDelta ?? 0);
 
+  const initTotalSpend =
+    scenario.initialEgypt.agriSpendings +
+    scenario.initialEgypt.industrySpendings +
+    scenario.initialEgypt.armsSpendings +
+    scenario.initialEgypt.socialSpendings;
+  const currTotalSpend =
+    state.egypt.agriSpendings +
+    state.egypt.industrySpendings +
+    state.egypt.armsSpendings +
+    state.egypt.socialSpendings;
+  const extraSpendings = currTotalSpend - initTotalSpend;
+
+  const overgrownCost =
+    state.flags.includes('overgrown_garden_cost') && state.societyPolicy === 'garden_of_socialism'
+      ? 10
+      : 0;
+
+  let megaprojectOngoingCost = 0;
+  if (state.flags.includes('qattara_nuke_excavation_active')) megaprojectOngoingCost += 10;
+  if (state.flags.includes('qattara_nuke_delay_active')) megaprojectOngoingCost += 5;
+  if (state.flags.includes('gmmrp_active') || state.flags.includes('gmmrp_libya_aid_ongoing'))
+    megaprojectOngoingCost += 5;
+  if (state.flags.includes('libya_desalination_active')) megaprojectOngoingCost += 5;
+  if (state.flags.includes('mecca_renovation_active') && !state.flags.includes('mecca_renovation_done'))
+    megaprojectOngoingCost += 5;
+  if (state.flags.includes('thawra_city_active') && !state.flags.includes('thawra_city_done'))
+    megaprojectOngoingCost += 5;
+  if (state.flags.includes('nasr_city_active') && !state.flags.includes('nasr_city_done'))
+    megaprojectOngoingCost += 5;
+  if (state.flags.includes('thawra_dam_active') && !state.flags.includes('thawra_dam_done'))
+    megaprojectOngoingCost += 5;
+  if (state.flags.includes('haditha_dam_active') && !state.flags.includes('haditha_dam_done'))
+    megaprojectOngoingCost += 5;
+  if (state.flags.includes('algeria_ind_active') && !state.flags.includes('algeria_ind_done'))
+    megaprojectOngoingCost += 5;
+  if (state.flags.includes('green_dam_active') && !state.flags.includes('green_dam_done'))
+    megaprojectOngoingCost += 5;
+  if (state.flags.includes('arabian_canal_active') && !state.flags.includes('arabian_canal_done'))
+    megaprojectOngoingCost += 5;
+
   const rndExpense = state.rndProjects
     .filter((p) => p.active && !p.completed)
     .reduce((acc, p) => acc + p.monthlyCost, 0);
 
   const expenses =
     policyNetExpense +
+    extraSpendings +
+    state.egypt.imports +
+    overgrownCost +
+    megaprojectOngoingCost +
     rndExpense +
     state.egypt.corruption +
     (diffMod < 0 ? Math.abs(diffMod) : 0);
@@ -402,7 +637,12 @@ export function computeMonthlyNetBudget(state: GameState): {
     ...(thirdWorldBonus > 0
       ? [{ label: 'Third World / Bloc Dividend', amount: thirdWorldBonus }]
       : []),
-    { label: 'Policy Spendings (Agri/Ind/Arms/Soc)', amount: -policyNetExpense },
+    { label: 'Policy Spendings (Agri/Ind/Arms/Soc)', amount: -(policyNetExpense + extraSpendings) },
+    ...(state.egypt.imports > 0 ? [{ label: 'Foreign Imports', amount: -state.egypt.imports }] : []),
+    ...(overgrownCost > 0 ? [{ label: 'Subsidized Public Employment', amount: -overgrownCost }] : []),
+    ...(megaprojectOngoingCost > 0
+      ? [{ label: 'Joint UAR Mega-Projects', amount: -megaprojectOngoingCost }]
+      : []),
     ...(rndExpense > 0 ? [{ label: 'R&D & Mega-Projects', amount: -rndExpense }] : []),
     ...(state.egypt.corruption > 0
       ? [{ label: 'Deep State / Corruption', amount: -state.egypt.corruption }]
@@ -446,7 +686,6 @@ export function createInitialGameState(
     countries[base.id] = merged;
   }
 
-  // If UAR already formed at scenario start, expand sphere
   if (scenario.initialFlags.includes('uar_formed')) {
     for (const id of [
       'saudi',
@@ -468,7 +707,13 @@ export function createInitialGameState(
   const rndProjects = INITIAL_RND_PROJECTS.map((p) => {
     if (p.id === 'aswan_dam' && scenario.initialFlags.includes('aswan_started')) {
       const startProgress =
-        scenario.startYear >= 1964 ? 48 : scenario.startYear >= 1963 ? 35 : scenario.startYear >= 1959 ? 16 : 0;
+        scenario.startYear >= 1964
+          ? 48
+          : scenario.startYear >= 1963
+            ? 35
+            : scenario.startYear >= 1959
+              ? 16
+              : 0;
       return { ...p, unlocked: true, active: true, progress: startProgress };
     }
     return { ...p };
@@ -477,6 +722,18 @@ export function createInitialGameState(
   const initialFlags = [...scenario.initialFlags];
   if (scenario.initialFlags.includes('aswan_started')) {
     initialFlags.push('pharaonic_unlocked');
+  }
+  if (scenario.startMonth === 7) {
+    initialFlags.push('is_month_july');
+  }
+  if (scenario.startYear >= 1968 && scenario.startMonth >= 8) {
+    initialFlags.push('prague_spring_occurred');
+  }
+  if (countries.saudi?.government === 'Monarchy') {
+    initialFlags.push('saudi_is_monarchy');
+  }
+  if (countries.libya?.government === 'Monarchy') {
+    initialFlags.push('libya_is_monarchy');
   }
 
   const totalMonths = getMonthsBetween(
@@ -509,11 +766,13 @@ export function createInitialGameState(
     societyPolicyMonths: 12,
     economicPolicyMonths: 12,
     policyCooldown: 0,
-    flags: initialFlags,
+    flags: Array.from(new Set(initialFlags)),
     rndProjects,
     countries,
     triggeredEventIds: [],
     activeEvent: null,
+    eventQueue: [],
+    timers: {},
     speakUsedThisTurn: false,
     suezWarActive: false,
     enemyForces: 0,
@@ -535,11 +794,8 @@ export function createInitialGameState(
     outcome: null,
   };
 
-  // Opening event if present
   const opening = EGYPT_EVENTS.find(
-    (e) =>
-      e.triggerTurnOffset === 0 &&
-      (!e.scenarioIds || e.scenarioIds.includes(scenario.id))
+    (e) => e.triggerTurnOffset === 0 && (!e.scenarioIds || e.scenarioIds.includes(scenario.id))
   );
   if (opening) {
     initialState.activeEvent = opening;
@@ -596,7 +852,6 @@ export function performCountryAction(
   const nextFlags = [...state.flags];
   let defcon = state.defcon;
 
-  // Helpers for policy bonuses
   const isArab = Boolean(target.isArab);
   const isAfrican = Boolean(target.isAfrican);
   const isNonAligned = target.bloc === 'NON_ALIGNED';
@@ -613,7 +868,9 @@ export function performCountryAction(
     (state.societyPolicy === 'garden_of_socialism' && target.government === 'PeoplesRepublic' ? 1 : 0) +
     (state.societyPolicy === 'popular_mobilization' && target.inEgyptSphere ? -2 : 0) +
     (state.egypt.popularity >= 75 && target.inEgyptSphere ? -1 : 0) +
-    (state.egypt.traits.includes('non_aligned_leader') && isNonAligned ? 2 : 0);
+    (state.egypt.traits.includes('non_aligned_leader') && isNonAligned ? 2 : 0) +
+    (state.egypt.traits.includes('soviet_client') && target.bloc.startsWith('USSR') ? 1 : 0) +
+    (state.egypt.traits.includes('usa_client') && target.bloc.startsWith('USA') ? 1 : 0);
 
   const subvertBonus =
     (state.foreignPolicy === 'non_interference' ? -3 : 0) +
@@ -630,7 +887,12 @@ export function performCountryAction(
     (state.egypt.traits.includes('anti_imperialist_beacon') && target.government === 'Colony'
       ? 4
       : 0) +
-    (state.egypt.popularity >= 70 && target.inEgyptSphere ? 2 : 0);
+    (state.egypt.popularity >= 70 && target.inEgyptSphere ? 2 : 0) +
+    (target.traits?.includes('islamic_socialism') &&
+    (state.foreignPolicy === 'pro_soviet' || state.societyPolicy === 'garden_of_socialism')
+      ? 2
+      : 0) +
+    (state.societyPolicy !== 'islamist_concessions' && target.contestation === 'Radical Islam' ? -2 : 0);
 
   if (actionType === 'improve_relations') {
     if (
@@ -641,25 +903,30 @@ export function performCountryAction(
         'Nasser is already in enough trouble as it is: it would be political suicide to attempt mending relations with a country that has seized Egyptian territory!';
       return { state, message: err, success: false, error: err };
     }
-    if (nextEgypt.budget < 5) {
-      return { state, message: 'Insufficient budget ($5 required).', success: false, error: 'Need $5.' };
-    }
     nextEgypt.budget -= 5;
     const gain = clamp(12 + diploBonus * 3 + Math.round(nextEgypt.thirdWorldScore / 2), 4, 28);
     updated.relationWithEgypt = clamp(updated.relationWithEgypt + gain, -100, 100);
     nextEgypt.prestige += 5;
     nextCountries[countryId] = updated;
+
+    // Hamas / Stage 4-5 taboo on negotiating with Israel
+    if (
+      target.id === 'israel' &&
+      (nextFlags.includes('islamist_stage_4') || nextFlags.includes('islamist_stage_5')) &&
+      nextFlags.includes('hamas_founded') &&
+      !nextFlags.includes('ikhwan_revenge_israel_triggered')
+    ) {
+      nextFlags.push('ikhwan_revenge_israel_triggered');
+    }
+
     return {
-      state: { ...state, egypt: nextEgypt, countries: nextCountries },
+      state: { ...state, egypt: nextEgypt, countries: nextCountries, flags: nextFlags },
       success: true,
       message: `Cairo envoys improve ties with ${target.name} (+${gain} Relations, +5 Prestige).`,
     };
   }
 
   if (actionType === 'economic_aid') {
-    if (nextEgypt.budget < 5) {
-      return { state, message: 'Insufficient budget ($5 required).', success: false, error: 'Need $5.' };
-    }
     nextEgypt.budget -= 5;
     updated.relationWithEgypt = clamp(updated.relationWithEgypt + 15 + diploBonus * 2, -100, 100);
     updated.stability = clamp(updated.stability + 1, 1, 10);
@@ -704,6 +971,7 @@ export function performCountryAction(
     if (
       target.government === 'PeoplesRepublic' &&
       state.foreignPolicy !== 'pro_soviet' &&
+      !nextEgypt.traits.includes('soviet_base') &&
       !arabUnited
     ) {
       const err =
@@ -715,9 +983,6 @@ export function performCountryAction(
       const err = `${target.name} relations (${target.relationWithEgypt}) must reach at least ${threshold} to sign a Defense Pact.`;
       return { state, message: err, success: false, error: err };
     }
-    if (nextEgypt.budget < 5) {
-      return { state, message: 'Insufficient budget ($5 required).', success: false, error: 'Need $5.' };
-    }
 
     nextEgypt.budget -= 5;
     updated.hasDefenseTreaty = true;
@@ -725,13 +990,13 @@ export function performCountryAction(
     updated.bloc = 'PLAYER';
     nextEgypt.prestige += target.prestigeValue;
 
-    // If UAR exists & target is Arab republic/dictatorship, can integrate as protectorate!
     let msg = `Defense Pact signed with ${target.name} (+${target.prestigeValue} Prestige)!`;
     if (state.flags.includes('uar_formed') && target.isArab && target.id !== 'israel') {
       updated.isProtectorate = true;
       updated.neglect = 10;
       msg = `${target.name} joins the United Arab Republic (+${target.prestigeValue} Prestige)!`;
       if (target.id === 'iraq') nextFlags.push('iraq_in_uar');
+      if (target.id === 'saudi') nextFlags.push('arabia_uar_pending');
     }
 
     nextCountries[countryId] = updated;
@@ -753,9 +1018,6 @@ export function performCountryAction(
       const err = `${target.name} relations (${target.relationWithEgypt}) must reach at least ${threshold} for an Economic Treaty.`;
       return { state, message: err, success: false, error: err };
     }
-    if (nextEgypt.budget < 5) {
-      return { state, message: 'Insufficient budget ($5 required).', success: false, error: 'Need $5.' };
-    }
     nextEgypt.budget -= 5;
     updated.hasEconomicTreaty = true;
     nextEgypt.prestige += 20;
@@ -770,9 +1032,6 @@ export function performCountryAction(
   if (actionType === 'create_opposition') {
     if (updated.opposition === 'EGYPT') {
       return { state, message: 'Pro-Egyptian opposition already active there.', success: false, error: 'Already exists.' };
-    }
-    if (nextEgypt.budget < 5) {
-      return { state, message: 'Insufficient budget ($5 required).', success: false, error: 'Need $5.' };
     }
     nextEgypt.budget -= 5;
     const chance = clamp(0.45 + subvertBonus * 0.08 + (10 - target.stability) * 0.04, 0.2, 0.95);
@@ -800,15 +1059,15 @@ export function performCountryAction(
       return { state, message: err, success: false, error: err };
     }
     const isSubSaharan = isAfrican && !isArab;
-    const canPanAfrican = state.foreignPolicy === 'pan_africanism' && isSubSaharan;
+    const isWestAfrican = WEST_AFRICAN_IDS.includes(countryId);
+    const canPanAfrican =
+      (state.foreignPolicy === 'pan_africanism' && isSubSaharan) ||
+      (state.flags.includes('west_africa_guerrillas_unlocked') && isWestAfrican);
     const canAntiColonial =
       target.government === 'Colony' && nextEgypt.traits.includes('anti_imperialist_beacon');
     if (!target.inEgyptSphere && !isArab && !canPanAfrican && !canAntiColonial) {
       const err = `Cairo lacks guerrilla reach in ${target.name} (outside Arab sphere / Pan-African mandate).`;
       return { state, message: err, success: false, error: err };
-    }
-    if (nextEgypt.budget < 10) {
-      return { state, message: 'Insufficient budget ($10 required).', success: false, error: 'Need $10.' };
     }
     nextEgypt.budget -= 10;
 
@@ -825,7 +1084,6 @@ export function performCountryAction(
       synced.stability = clamp(updated.stability - 1, 1, 10);
       nextEgypt.prestige += 20;
 
-      // Guerrilla victory check!
       if (nextStr >= targetG.maxStrength || synced.stability <= 2) {
         synced.guerrilla = null;
         synced.guerrillas = [];
@@ -840,7 +1098,8 @@ export function performCountryAction(
           synced.hasEconomicTreaty = true;
           synced.neglect = 10;
           if (synced.id === 'iraq') nextFlags.push('iraq_in_uar');
-        } else if (canPanAfrican) {
+          if (synced.id === 'saudi') nextFlags.push('arabia_uar_pending');
+        } else if (canPanAfrican || targetG.alignment === 'Pan-Africanist') {
           synced.hasDefenseTreaty = true;
         }
         nextEgypt.prestige += target.prestigeValue * 2;
@@ -854,7 +1113,7 @@ export function performCountryAction(
             flags: Array.from(new Set(nextFlags)),
           }),
           success: true,
-          message: `Revolutionary victory in ${target.name}! New Nasserist government aligns with Cairo (+${
+          message: `Revolutionary victory in ${target.name}! New government aligns with Cairo (+${
             target.prestigeValue * 2
           } Prestige)!`,
         };
@@ -880,10 +1139,7 @@ export function performCountryAction(
       relationWithEgypt: 70,
       relationWithUSA: -40,
       relationWithUSSR: 25,
-      traits: [
-        'Rural Guerrilla',
-        canPanAfrican ? 'Pan-Africanist' : 'Nasserist',
-      ],
+      traits: ['Rural Guerrilla', canPanAfrican ? 'Pan-Africanist' : 'Nasserist'],
     };
     const syncedNew = syncCountryGuerrillas(updated, [newG]);
     syncedNew.hasAlert = true;
@@ -900,9 +1156,6 @@ export function performCountryAction(
   if (actionType === 'uar_create_militia') {
     if (!target.isProtectorate) {
       return { state, message: 'Only available in UAR protectorates.', success: false, error: 'Not a protectorate.' };
-    }
-    if (nextEgypt.budget < 5) {
-      return { state, message: 'Insufficient budget ($5 required).', success: false, error: 'Need $5.' };
     }
     nextEgypt.budget -= 5;
     const chance = clamp(0.5 + (nextEgypt.popularity - 50) * 0.005 - updated.neglect * 0.003, 0.2, 0.95);
@@ -948,7 +1201,12 @@ export function performCountryAction(
       };
     }
     if (state.flags.includes('nasser_passed')) {
-      return { state, message: 'Speak to the People requires Gamal Abdel Nasser.', success: false, error: 'Nasser has passed.' };
+      return {
+        state,
+        message: 'Speak to the People requires Gamal Abdel Nasser.',
+        success: false,
+        error: 'Nasser has passed.',
+      };
     }
     const bonus = state.societyPolicy === 'popular_mobilization' ? 0.15 : 0;
     const chance = clamp(0.55 + (nextEgypt.popularity - 40) * 0.006 + bonus, 0.25, 0.95);
@@ -988,9 +1246,6 @@ export function performCountryAction(
         'You and what army? Egypt lacks power-projection beyond its borders and UAR protectorates until Arab unity is achieved.';
       return { state, message: err, success: false, error: err };
     }
-    if (nextEgypt.budget < 10) {
-      return { state, message: 'Insufficient budget ($10 required).', success: false, error: 'Need $10.' };
-    }
     nextEgypt.budget -= 10;
     defcon = clamp(defcon - 1, 1, 5);
     const power = nextEgypt.militaryCompetence + (nextEgypt.traits.includes('egyptian_nukes') ? 4 : 0);
@@ -1016,11 +1271,7 @@ export function performCountryAction(
   return { state, message: 'Unknown action.', success: false };
 }
 
-export type GuerrillaActionType =
-  | 'contact_or_suppress'
-  | 'aid_small'
-  | 'aid_medium'
-  | 'aid_heavy';
+export type GuerrillaActionType = 'contact_or_suppress' | 'aid_small' | 'aid_medium' | 'aid_heavy';
 
 export function performGuerrillaAction(
   state: GameState,
@@ -1045,30 +1296,24 @@ export function performGuerrillaAction(
     return { state, message: 'Selected guerrilla no longer active.', success: false, error: 'Not found.' };
   }
 
-  const cost =
-    actionType === 'aid_heavy' ? 25 : actionType === 'aid_medium' ? 10 : 5;
-  if (state.egypt.budget < cost) {
-    return {
-      state,
-      message: `Insufficient budget ($${cost} required).`,
-      success: false,
-      error: `Need $${cost}.`,
-    };
-  }
+  const cost = actionType === 'aid_heavy' ? 25 : actionType === 'aid_medium' ? 10 : 5;
 
   const nextCountries = { ...state.countries };
   const nextEgypt = { ...state.egypt, budget: state.egypt.budget - cost };
+  const formattedBudgetLeft =
+    nextEgypt.budget < 0 ? `-$${Math.abs(nextEgypt.budget)} (DEBT)` : `$${nextEgypt.budget}`;
   const nextFlags = [...state.flags];
   const beforeRel = getRelDescriptorText(target.relationWithEgypt);
   const beforePrestige = state.egypt.prestige;
   const beforeStrength = g.strength;
 
   const isHostileToCairo =
-    g.alignment === 'Royalist' || (g.alignment === 'Separatist' && target.isProtectorate);
+    g.alignment === 'Royalist' ||
+    (g.alignment === 'Separatist' && target.isProtectorate) ||
+    (g.alignment === 'Islamist' && state.societyPolicy !== 'islamist_concessions');
 
   if (actionType === 'contact_or_suppress') {
     if (isHostileToCairo) {
-      // Counter-insurgency sweep ($5)
       const nextStr = Math.max(0, g.strength - 1);
       if (nextStr <= 0) {
         list.splice(guerrillaIndex, 1);
@@ -1086,7 +1331,7 @@ export function performGuerrillaAction(
           nextStr <= 0
             ? `${g.name} has been disbanded by security operations!`
             : `Counter-insurgency pressure weakened ${g.name} (-1 Strength).`,
-          `Budget left: ${nextEgypt.budget}`,
+          `Budget left: ${formattedBudgetLeft}`,
         ],
         budgetLeft: nextEgypt.budget,
         before: {
@@ -1110,7 +1355,6 @@ export function performGuerrillaAction(
       };
     }
 
-    // Establish / deepen Cairo liaison with guerrilla ($5)
     const relGain = 20;
     const nextGRel = clamp((g.relationWithEgypt ?? 20) + relGain, -100, 100);
     list[guerrillaIndex] = { ...g, relationWithEgypt: nextGRel };
@@ -1125,7 +1369,7 @@ export function performGuerrillaAction(
       lines: [
         `Cairo intelligence established direct liaison channels with ${g.name}.`,
         `Your relations with ${g.name} improved (+${relGain}).`,
-        `Budget left: ${nextEgypt.budget}`,
+        `Budget left: ${formattedBudgetLeft}`,
       ],
       budgetLeft: nextEgypt.budget,
       before: {
@@ -1149,7 +1393,6 @@ export function performGuerrillaAction(
     };
   }
 
-  // Military Aid ($5 / $10 / $25)
   const hasExtraterritorial = g.traits?.includes('Extraterritorial Base');
   const baseGain =
     actionType === 'aid_heavy' ? 5 : actionType === 'aid_medium' ? 3 : hasExtraterritorial ? 2 : 1;
@@ -1165,14 +1408,9 @@ export function performGuerrillaAction(
 
   let updated = syncCountryGuerrillas(target, list);
   updated.relationWithEgypt = clamp(target.relationWithEgypt - relPenalty, -100, 100);
-  updated.stability = clamp(
-    target.stability - (actionType === 'aid_heavy' ? 2 : 1),
-    1,
-    10
-  );
+  updated.stability = clamp(target.stability - (actionType === 'aid_heavy' ? 2 : 1), 1, 10);
   nextEgypt.prestige += prestigeDelta;
 
-  // Regional neighbors react to arms trafficking
   const neighborIds = COUNTRY_NEIGHBORS[countryId] ?? [];
   const warningCountries: string[] = [];
   for (const nId of neighborIds.slice(0, 3)) {
@@ -1190,8 +1428,7 @@ export function performGuerrillaAction(
   if (nextStr >= g.maxStrength || updated.stability <= 1) {
     list.splice(guerrillaIndex, 1);
     updated = syncCountryGuerrillas(updated, list);
-    updated.government =
-      g.alignment === 'Marxist' ? 'PeoplesRepublic' : 'Republic';
+    updated.government = g.alignment === 'Marxist' ? 'PeoplesRepublic' : 'Republic';
     updated.bloc =
       g.alignment === 'Marxist'
         ? 'USSR_SPHERE'
@@ -1207,6 +1444,10 @@ export function performGuerrillaAction(
       updated.hasEconomicTreaty = true;
       updated.neglect = 10;
       if (updated.id === 'iraq') nextFlags.push('iraq_in_uar');
+      if (updated.id === 'saudi') nextFlags.push('arabia_uar_pending');
+    } else if (g.alignment === 'Pan-Africanist') {
+      updated.hasDefenseTreaty = true;
+      updated.hasEconomicTreaty = true;
     }
     nextEgypt.prestige += target.prestigeValue * 2;
     nextEgypt.popularity = clamp(nextEgypt.popularity + 4, 0, 100);
@@ -1272,80 +1513,1480 @@ function checkSphereMilestones(state: GameState): GameState {
     nextFlags.push('arab_unity_achieved');
   }
 
+  const oilCount = Object.values(state.countries).filter(
+    (c) => (c.isProtectorate || c.id === 'egypt') && c.isOilProducer
+  ).length;
+  if (oilCount >= 2 && !nextFlags.includes('extractive_economy_unlocked')) {
+    nextFlags.push('extractive_economy_unlocked');
+  }
+
   return { ...state, flags: nextFlags };
+}
+
+interface ConditionalCtx {
+  egypt: GameState['egypt'];
+  countries: Record<string, WorldCountry>;
+  flags: string[];
+  timers: Record<string, number>;
+  foreignPolicy: ForeignPolicyId;
+  societyPolicy: SocietyPolicyId;
+  economicPolicy: EconomicPolicyId;
+  foreignPolicyMonths: number;
+  societyPolicyMonths: number;
+  economicPolicyMonths: number;
+  policyCooldown: number;
+  defcon: number;
+  usaPrestige: number;
+  ussrPrestige: number;
+  suezWarActive: boolean;
+  enemyForces: number;
+  rndProjects: GameState['rndProjects'];
+  outcome: GameState['outcome'];
+  choiceId: string;
+}
+
+function applyConditionalOutcome(key: string, ctx: ConditionalCtx): void {
+  const { egypt, countries, flags, timers } = ctx;
+  const setFlag = (f: string) => {
+    if (!flags.includes(f)) flags.push(f);
+  };
+  const clearFlag = (f: string) => {
+    const idx = flags.indexOf(f);
+    if (idx !== -1) flags.splice(idx, 1);
+  };
+
+  switch (key) {
+    // ================= CORE EVENTS =================
+    case 'black_arrow_attack': {
+      const win = Math.random() <= clamp(0.45 + (egypt.militaryCompetence - 3) * 0.08, 0.2, 0.85);
+      if (win) {
+        egypt.prestige += 75;
+        egypt.popularity = clamp(egypt.popularity + 5, 0, 100);
+        setFlag('gaza_victory_pending');
+      } else {
+        egypt.prestige = Math.max(0, egypt.prestige - 50);
+        egypt.popularity = clamp(egypt.popularity - 5, 0, 100);
+        setFlag('gaza_defeat_pending');
+      }
+      break;
+    }
+    case 'czech_arms_shift_from_usa': {
+      adjustCountryRel(countries, 'usa', -25);
+      adjustCountryRel(countries, 'ussr', 25);
+      adjustCountryRel(countries, 'czechoslovakia', 30);
+      adjustCountryRel(countries, 'israel', -20);
+      break;
+    }
+    case 'suez_world_reaction': {
+      const peaceProb = clamp(0.35 + (egypt.popularity / 100) * 0.35 + (egypt.prestige / 500) * 0.2, 0.2, 0.85);
+      if (Math.random() <= peaceProb) {
+        setFlag('suez_peaceful_pending');
+        ctx.suezWarActive = false;
+        ctx.enemyForces = 0;
+      } else {
+        setFlag('suez_war_started');
+        ctx.suezWarActive = true;
+        ctx.enemyForces = Math.max(ctx.enemyForces, 25);
+      }
+      break;
+    }
+    case 'ussr_suez_volunteers': {
+      egypt.thirdWorldScore = clamp(egypt.thirdWorldScore - 4, -10, 10);
+      ctx.defcon = clamp(ctx.defcon - 1, 1, 5);
+      if (Math.random() <= 0.45) {
+        setFlag('ussr_volunteers_win_pending');
+        ctx.suezWarActive = false;
+        ctx.enemyForces = 0;
+      } else {
+        setFlag('ussr_volunteers_fight_pending');
+        setFlag('prc_volunteers_active');
+        egypt.militaryCompetence = clamp(egypt.militaryCompetence + 1, 1, 10);
+      }
+      break;
+    }
+    case 'sov_concessions_cave': {
+      adjustCountryRel(countries, 'china', -35);
+      if (ctx.foreignPolicy === 'aggressive_anti_imperialism') {
+        ctx.foreignPolicy = 'pro_soviet';
+        ctx.foreignPolicyMonths = 0;
+      }
+      break;
+    }
+    case 'sov_concessions_china': {
+      adjustCountryRel(countries, 'china', 35);
+      if (countries.china) countries.china = { ...countries.china, hasEconomicTreaty: true };
+      if (ctx.foreignPolicy === 'pro_soviet') {
+        ctx.foreignPolicy = 'aggressive_anti_imperialism';
+        ctx.foreignPolicyMonths = 0;
+      }
+      break;
+    }
+    case 'amer_standoff_resolve': {
+      const win = egypt.popularity >= 65 || Math.random() <= clamp(0.35 + (egypt.popularity - 40) * 0.015, 0.15, 0.9);
+      if (win) {
+        setFlag('amer_win_pending');
+      } else {
+        setFlag('amer_lose_pending');
+      }
+      break;
+    }
+    case 'liquidate_feudalism_amer_check': {
+      if (!flags.includes('amer_eliminated')) {
+        egypt.militaryCompetence = clamp(egypt.militaryCompetence - 1, 1, 10);
+      }
+      break;
+    }
+    case 'adrift_nile_effects': {
+      const mult = ctx.societyPolicy === 'dying_dream' ? 2 : 1;
+      egypt.prestige = Math.max(0, egypt.prestige - 75 * mult);
+      egypt.popularity = clamp(egypt.popularity - 4 * mult, 0, 100);
+      for (const id of Object.keys(countries)) {
+        if (countries[id].isProtectorate) {
+          countries[id] = { ...countries[id], neglect: clamp(countries[id].neglect + 2 * mult, 0, 100) };
+        }
+      }
+      break;
+    }
+    case 'operation_fajr_strike': {
+      const winProb = clamp(
+        0.3 + (egypt.militaryCompetence - 3) * 0.1 + (flags.includes('amer_eliminated') ? 0.15 : 0),
+        0.15,
+        0.9
+      );
+      setFlag(Math.random() <= winProb ? 'air_focus_won_pending' : 'air_focus_lost_pending');
+      break;
+    }
+    case 'wait_1967_crisis': {
+      setFlag('fajr_war_pending');
+      break;
+    }
+    case 'six_day_land_war': {
+      const bonus = flags.includes('air_focus_won_pending') || !flags.includes('air_focus_lost_pending') ? 0.25 : 0;
+      const winProb = clamp(
+        0.2 + (egypt.militaryCompetence - 3) * 0.1 + bonus + (flags.includes('amer_eliminated') ? 0.15 : 0),
+        0.1,
+        0.9
+      );
+      clearFlag('air_focus_won_pending');
+      clearFlag('air_focus_lost_pending');
+      setFlag(Math.random() <= winProb ? 'fajr_victory_pending' : 'fajr_defeat_pending');
+      break;
+    }
+    case 'arabia_uar_society_shift': {
+      if (countries.saudi) {
+        const filteredG = getCountryGuerrillas(countries.saudi).filter((g) => g.alignment !== 'Nasserist');
+        countries.saudi = syncCountryGuerrillas(
+          {
+            ...countries.saudi,
+            isProtectorate: true,
+            hasDefenseTreaty: true,
+            hasEconomicTreaty: true,
+            bloc: 'PLAYER',
+            contestation: null,
+          },
+          filteredG
+        );
+      }
+      for (const id of Object.keys(countries)) {
+        if (countries[id].contestation === 'Radical Islam') {
+          countries[id] = { ...countries[id], contestation: null };
+        }
+      }
+      setFlag('islamist_concessions_locked');
+      break;
+    }
+    case 'nationalize_aramco_shift': {
+      setFlag('usa_prioritizes_egypt');
+      adjustCountryRel(countries, 'usa', -40);
+      ctx.usaPrestige = Math.max(0, ctx.usaPrestige - 30);
+      break;
+    }
+    case 'uar_crisis_confidence_1967': {
+      for (const id of Object.keys(countries)) {
+        if (countries[id].isProtectorate) {
+          countries[id] = {
+            ...countries[id],
+            neglect: clamp(countries[id].neglect + 10, 0, 100),
+            stability: clamp(countries[id].stability - 1, 1, 10),
+          };
+        }
+      }
+      break;
+    }
+    case 'uar_2_syria_annex': {
+      if (countries.syria) {
+        countries.syria = {
+          ...countries.syria,
+          isProtectorate: true,
+          hasDefenseTreaty: true,
+          hasEconomicTreaty: true,
+          bloc: 'PLAYER',
+          neglect: 15,
+        };
+      }
+      for (const c of Object.values(countries)) {
+        if (c.isArab && c.id !== 'egypt' && c.id !== 'israel' && !c.isProtectorate) {
+          countries[c.id] = { ...c, opposition: 'EGYPT' };
+        }
+      }
+      break;
+    }
+    case 'karameh_fatah_boost': {
+      egypt.prestige = Math.max(0, egypt.prestige - 10);
+      if (countries.jordan) {
+        const fatah: GuerrillaGroup = {
+          id: 'fatah_jordan',
+          name: 'Fatah / PLO',
+          flag: '🇵🇸',
+          strength: 4,
+          maxStrength: 8,
+          alignment: 'Nasserist',
+          relationWithEgypt: 60,
+          traits: ['Rural Guerrilla', 'Extraterritorial Base'],
+        };
+        const existing = getCountryGuerrillas(countries.jordan).filter((g) => g.id !== 'fatah_jordan');
+        countries.jordan = syncCountryGuerrillas(
+          { ...countries.jordan, stability: clamp(countries.jordan.stability - 2, 1, 10) },
+          [...existing, fatah]
+        );
+      }
+      break;
+    }
+    case 'peoples_pharaoh_wave': {
+      egypt.prestige += 1000;
+      setFlag('popular_mobilization_available');
+      for (const c of Object.values(countries)) {
+        if (c.inEgyptSphere && c.id !== 'egypt') {
+          if (c.opposition === 'EGYPT') {
+            countries[c.id] = { ...c, stability: clamp(c.stability - 2, 1, 10) };
+          } else {
+            countries[c.id] = { ...c, opposition: 'EGYPT' };
+          }
+        }
+      }
+      break;
+    }
+    case 'nassermania_wave': {
+      egypt.prestige += 500;
+      setFlag('popular_mobilization_available');
+      const arabIds = pickRandomIds(
+        Object.values(countries)
+          .filter((c) => c.isArab && c.id !== 'egypt' && c.id !== 'israel')
+          .map((c) => c.id),
+        5
+      );
+      for (const id of arabIds) {
+        countries[id] = { ...countries[id], opposition: 'EGYPT' };
+      }
+      break;
+    }
+    case 'nasser_succession_transition': {
+      ctx.policyCooldown = 0;
+      if (flags.includes('vp_boghdadi')) {
+        egypt.leaderName = 'Abdel Latif Boghdadi';
+        ctx.foreignPolicy = 'positive_neutralism';
+        ctx.economicPolicy = 'light_industry';
+      } else if (flags.includes('vp_sabri')) {
+        egypt.leaderName = 'Ali Sabri';
+        ctx.foreignPolicy = 'pro_soviet';
+        ctx.societyPolicy = 'garden_of_socialism';
+      } else if (flags.includes('vp_mohieddin')) {
+        egypt.leaderName = 'Zakaria Mohieddin';
+        ctx.foreignPolicy = 'pro_american';
+        ctx.economicPolicy = 'light_industry';
+      } else if (flags.includes('vp_assad')) {
+        egypt.leaderName = 'Hafez al-Assad';
+        ctx.societyPolicy = 'militarized_society';
+        ctx.foreignPolicy = 'positive_neutralism';
+      } else {
+        egypt.leaderName = 'Anwar el-Sadat';
+      }
+      break;
+    }
+    case 'caeu_arab_integration': {
+      if (ctx.economicPolicy === 'economic_stagnation') {
+        ctx.economicPolicy = 'infitah';
+        ctx.economicPolicyMonths = 0;
+      }
+      for (const c of Object.values(countries)) {
+        if (c.isArab && c.hasEconomicTreaty && c.id !== 'egypt') {
+          countries[c.id] = { ...c, stability: clamp(c.stability + 1, 1, 10), relationWithEgypt: clamp(c.relationWithEgypt + 15, -100, 100) };
+        }
+      }
+      break;
+    }
+
+    // ================= PAN-ARAB EVENTS =================
+    case 'uas_total_integration_gamble': {
+      const success = egypt.popularity >= 65 || (countries.north_yemen?.relationWithEgypt ?? 0) >= 60 || Math.random() <= 0.55;
+      if (success && countries.north_yemen) {
+        egypt.prestige += 150;
+        countries.north_yemen = {
+          ...countries.north_yemen,
+          isProtectorate: true,
+          hasDefenseTreaty: true,
+          hasEconomicTreaty: true,
+          bloc: 'PLAYER',
+          neglect: 20,
+        };
+        setFlag('united_arab_state_done');
+      } else {
+        egypt.prestige = Math.max(0, egypt.prestige - 75);
+        adjustCountryRel(countries, 'north_yemen', -20);
+      }
+      break;
+    }
+    case 'west_bank_showdown_check': {
+      const hasNukes = egypt.traits.includes('egyptian_nukes');
+      if (hasNukes && Math.random() <= 0.65) {
+        egypt.prestige += 250;
+        egypt.popularity = clamp(egypt.popularity + 10, 0, 100);
+        clearFlag('israel_occupies_west_bank');
+        egypt.traits = egypt.traits.filter((t) => t !== 'sinai_occupied');
+        adjustCountryRel(countries, 'jordan', 30);
+      } else {
+        setFlag('west_bank_war_fail_pending');
+      }
+      break;
+    }
+    case 'west_bank_war_check':
+    case 'west_bank_all_fronts_check': {
+      const power = clamp(0.25 + (egypt.militaryCompetence - 4) * 0.1 + (egypt.traits.includes('egyptian_nukes') ? 0.35 : 0), 0.15, 0.9);
+      if (Math.random() <= power) {
+        egypt.prestige += 300;
+        egypt.popularity = clamp(egypt.popularity + 12, 0, 100);
+        clearFlag('israel_occupies_west_bank');
+        egypt.traits = egypt.traits.filter((t) => t !== 'sinai_occupied');
+      } else {
+        setFlag('west_bank_war_fail_pending');
+      }
+      break;
+    }
+    case 'unification_of_the_arabs_effects': {
+      for (const c of Object.values(countries)) {
+        if (c.isArab && c.id !== 'egypt' && c.id !== 'israel') {
+          countries[c.id] = {
+            ...c,
+            inEgyptSphere: true,
+            isProtectorate: c.hasDefenseTreaty || c.isProtectorate,
+            bloc: c.hasDefenseTreaty || c.isProtectorate ? 'PLAYER' : c.bloc,
+          };
+        }
+      }
+      break;
+    }
+    case 'kurdish_question_crackdown': {
+      if (countries.iraq) {
+        const kurdFail = Math.random() <= 0.45;
+        if (kurdFail) {
+          const kGroup: GuerrillaGroup = {
+            id: 'kurdish_peshmerga',
+            name: 'Kurdistan Democratic Party',
+            flag: '☀️',
+            strength: 4,
+            maxStrength: 8,
+            alignment: 'Separatist',
+            relationWithEgypt: -70,
+            traits: ['Rural Guerrilla', 'Separatist'],
+          };
+          const list = getCountryGuerrillas(countries.iraq).filter((g) => g.id !== 'kurdish_peshmerga');
+          countries.iraq = syncCountryGuerrillas(
+            { ...countries.iraq, stability: clamp(countries.iraq.stability - 2, 1, 10) },
+            [...list, kGroup]
+          );
+          egypt.prestige = Math.max(0, egypt.prestige - 30);
+        } else {
+          countries.iraq = { ...countries.iraq, stability: clamp(countries.iraq.stability + 1, 1, 10), neglect: Math.max(0, countries.iraq.neglect - 10) };
+          egypt.prestige += 50;
+        }
+      }
+      break;
+    }
+    case 'race_to_bahrain_outcome': {
+      const wonBahrain = Boolean(countries.qatar?.isProtectorate || countries.saudi?.isProtectorate);
+      if (wonBahrain) {
+        egypt.prestige += 150;
+        egypt.popularity = clamp(egypt.popularity + 5, 0, 100);
+        if (countries.qatar) {
+          countries.qatar = { ...countries.qatar, prestigeValue: countries.qatar.prestigeValue + 5 };
+        }
+        adjustCountryRel(countries, 'iran', -35);
+      } else {
+        egypt.prestige = Math.max(0, egypt.prestige - 100);
+        adjustCountryRel(countries, 'iran', -30);
+      }
+      break;
+    }
+    case 'nasser_at_the_gates_effects': {
+      for (const c of Object.values(countries)) {
+        if (c.region === 'mideast' && !c.isProtectorate && c.id !== 'egypt' && c.relationWithEgypt < 40) {
+          let updatedC = addCountryTrait(c, 'Paranoia');
+          updatedC.stability = clamp(updatedC.stability + 1, 1, 10);
+          updatedC.relationWithEgypt = clamp(updatedC.relationWithEgypt - 15, -100, 100);
+          if (updatedC.opposition === 'EGYPT') updatedC.opposition = null;
+          countries[c.id] = updatedC;
+        }
+      }
+      if (countries.algeria && countries.algeria.government === 'Colony') {
+        countries.algeria = { ...countries.algeria, stability: clamp(countries.algeria.stability + 1, 1, 10) };
+      }
+      if (flags.includes('khuzestan_claimed')) {
+        adjustCountryRel(countries, 'iran', -25);
+        adjustCountryRel(countries, 'turkey', -20);
+        if (countries.iran) countries.iran = addCountryTrait(countries.iran, 'Paranoia');
+        if (countries.turkey) countries.turkey = addCountryTrait(countries.turkey, 'Paranoia');
+      }
+      break;
+    }
+    case 'conakry_african_relations_down': {
+      adjustCountryRel(countries, 'india', 15);
+      adjustCountryRel(countries, 'china', -20);
+      const afrIds = pickRandomIds(
+        Object.values(countries).filter((c) => c.isAfrican && c.id !== 'egypt').map((c) => c.id),
+        5
+      );
+      for (const id of afrIds) adjustCountryRel(countries, id, -10);
+      break;
+    }
+    case 'conakry_african_relations_up': {
+      adjustCountryRel(countries, 'china', 20);
+      const afrIds = pickRandomIds(
+        Object.values(countries).filter((c) => c.isAfrican && c.id !== 'egypt').map((c) => c.id),
+        5
+      );
+      for (const id of afrIds) adjustCountryRel(countries, id, 15);
+      break;
+    }
+    case 'qasim_kuwait_gamble': {
+      egypt.prestige = Math.max(0, egypt.prestige - 50);
+      egypt.popularity = clamp(egypt.popularity + 3, 0, 100);
+      adjustCountryRel(countries, 'iraq', 20);
+      adjustCountryRel(countries, 'kuwait', -30);
+      if (Math.random() <= 0.4 && countries.kuwait && !countries.kuwait.isProtectorate) {
+        countries.kuwait = {
+          ...countries.kuwait,
+          government: 'Republic',
+          stability: 4,
+          relationWithEgypt: 40,
+        };
+        setFlag('iraq_took_kuwait_pending');
+      }
+      break;
+    }
+    case 'iraq_oil_shock_effects': {
+      for (const id of pickRandomIds(OIL_DEPENDENT_IDS, 8)) {
+        if (countries[id]) countries[id] = { ...countries[id], stability: clamp(countries[id].stability - 1, 1, 10) };
+      }
+      for (const id of ['iraq', 'saudi', 'kuwait']) {
+        if (countries[id]) countries[id] = { ...countries[id], stability: clamp(countries[id].stability - 1, 1, 10) };
+      }
+      if (countries.venezuela) {
+        countries.venezuela = { ...countries.venezuela, stability: clamp(countries.venezuela.stability + 2, 1, 10) };
+      }
+      for (const c of Object.values(countries)) {
+        if (c.isOilProducer && c.id !== 'saudi' && c.id !== 'kuwait' && c.id !== 'venezuela') {
+          countries[c.id] = { ...c, stability: clamp(c.stability + 1, 1, 10), relationWithEgypt: clamp(c.relationWithEgypt + 15, -100, 100) };
+        }
+      }
+      break;
+    }
+    case 'doubts_pan_african_shift': {
+      setFlag('pan_african_discounted');
+      break;
+    }
+    case 'charter_arab_monarchies_angry': {
+      for (const id of ARAB_MONARCHY_IDS) adjustCountryRel(countries, id, -15);
+      break;
+    }
+    case 'yemen_coup_pop_adjust': {
+      if (egypt.popularity >= 50) egypt.popularity = clamp(egypt.popularity + 2, 0, 100);
+      break;
+    }
+    case 'yemen_ramadan_offensive_effects': {
+      if (countries.north_yemen) {
+        const gList = getCountryGuerrillas(countries.north_yemen).map((g) => ({
+          ...g,
+          strength: Math.max(1, g.strength - 1),
+        }));
+        countries.north_yemen = syncCountryGuerrillas(
+          { ...countries.north_yemen, stability: clamp(countries.north_yemen.stability + 1, 1, 10) },
+          gList
+        );
+      }
+      break;
+    }
+    case 'yemen_royalist_boost_2': {
+      if (countries.north_yemen) {
+        const gList = getCountryGuerrillas(countries.north_yemen).map((g) => ({
+          ...g,
+          maxStrength: g.maxStrength + 2,
+          strength: Math.min(g.maxStrength + 2, g.strength + 2),
+        }));
+        countries.north_yemen = syncCountryGuerrillas(countries.north_yemen, gList);
+      }
+      break;
+    }
+    case 'haradh_offensive_roll': {
+      const win = Math.random() <= clamp(0.45 + (egypt.militaryCompetence - 3) * 0.1, 0.2, 0.85);
+      if (countries.north_yemen) {
+        const gList = getCountryGuerrillas(countries.north_yemen).map((g) => ({
+          ...g,
+          strength: win ? Math.max(1, g.strength - 2) : Math.min(g.maxStrength, g.strength + 1),
+        }));
+        countries.north_yemen = syncCountryGuerrillas(
+          { ...countries.north_yemen, stability: clamp(countries.north_yemen.stability + (win ? 2 : -1), 1, 10) },
+          gList
+        );
+      }
+      egypt.prestige += win ? 35 : -25;
+      break;
+    }
+    case 'yemen_haradh_skip_effects': {
+      if (countries.north_yemen) {
+        const gList = getCountryGuerrillas(countries.north_yemen).map((g) => ({
+          ...g,
+          maxStrength: g.maxStrength + 2,
+          strength: Math.min(g.maxStrength + 2, g.strength + 2),
+        }));
+        countries.north_yemen = syncCountryGuerrillas(countries.north_yemen, gList);
+      }
+      break;
+    }
+    case 'yemen_royalist_hit_1': {
+      if (countries.north_yemen) {
+        const gList = getCountryGuerrillas(countries.north_yemen).map((g) => ({
+          ...g,
+          strength: Math.max(1, g.strength - 1),
+        }));
+        countries.north_yemen = syncCountryGuerrillas(countries.north_yemen, gList);
+      }
+      break;
+    }
+    case 'yemen_1965_talks_roll': {
+      egypt.prestige += 10;
+      if (Math.random() <= 0.6) {
+        setFlag('yemen_ceasefire_1965_accepted');
+      } else if (countries.north_yemen) {
+        countries.north_yemen = { ...countries.north_yemen, stability: clamp(countries.north_yemen.stability - 1, 1, 10) };
+      }
+      break;
+    }
+    case 'yemen_referendum_outcome': {
+      const ny = countries.north_yemen;
+      const gStr = ny ? (getCountryGuerrillas(ny)[0]?.strength ?? 0) : 0;
+      const score = egypt.popularity * 0.4 + (ny?.stability ?? 4) * 10 - gStr * 8;
+      if (score >= 40) {
+        egypt.prestige += 150;
+        egypt.popularity = clamp(egypt.popularity + 6, 0, 100);
+        if (ny) {
+          countries.north_yemen = syncCountryGuerrillas(
+            { ...ny, government: 'Republic', stability: 7, hasDefenseTreaty: true, bloc: 'PLAYER' },
+            []
+          );
+        }
+        setFlag('yemen_war_ended');
+      } else {
+        egypt.prestige = Math.max(0, egypt.prestige - 75);
+        egypt.popularity = clamp(egypt.popularity - 5, 0, 100);
+        setFlag('yemen_royalists_fanaticism');
+      }
+      break;
+    }
+    case 'reset_north_yemen_relations_average': {
+      if (countries.north_yemen) {
+        countries.north_yemen = {
+          ...countries.north_yemen,
+          relationWithEgypt: 15,
+          prestigeValue: Math.max(5, countries.north_yemen.prestigeValue - 5),
+        };
+      }
+      break;
+    }
+    case 'sallal_royalists_fanaticism': {
+      if (countries.north_yemen) {
+        const gList = getCountryGuerrillas(countries.north_yemen).map((g) => ({
+          ...g,
+          maxStrength: g.maxStrength + 1,
+          strength: Math.min(g.maxStrength + 1, g.strength + 1),
+          traits: Array.from(new Set([...(g.traits ?? []), 'Fanaticism'])),
+        }));
+        countries.north_yemen = syncCountryGuerrillas(
+          addCountryTrait(
+            {
+              ...countries.north_yemen,
+              stability: clamp(countries.north_yemen.stability + 1, 1, 10),
+              relationWithEgypt: clamp(countries.north_yemen.relationWithEgypt + 30, -100, 100),
+            },
+            'Paranoia'
+          ),
+          gList
+        );
+      }
+      break;
+    }
+    case 'yemen_siege_negotiations': {
+      if (countries.north_yemen) {
+        const gList = getCountryGuerrillas(countries.north_yemen).map((g) => ({
+          ...g,
+          traits: Array.from(new Set([...(g.traits ?? []), 'Negotiations'])),
+        }));
+        countries.north_yemen = syncCountryGuerrillas(countries.north_yemen, gList);
+      }
+      break;
+    }
+    case 'yemen_military_victory_effects': {
+      setFlag('yemen_royalists_defeated');
+      egypt.prestige += 500;
+      if (countries.north_yemen) {
+        countries.north_yemen = syncCountryGuerrillas(
+          {
+            ...countries.north_yemen,
+            stability: 8,
+            government: 'Republic',
+            hasDefenseTreaty: true,
+            bloc: 'PLAYER',
+          },
+          []
+        );
+      }
+      break;
+    }
+    case 'yemen_eviction_lessons': {
+      ctx.societyPolicyMonths = 0;
+      if (countries.north_yemen) {
+        countries.north_yemen = { ...countries.north_yemen, government: 'Monarchy', bloc: 'USA_SPHERE', relationWithEgypt: -40 };
+      }
+      break;
+    }
+    case 'yemen_reunification_effects': {
+      for (const yId of ['north_yemen', 'south_yemen']) {
+        if (countries[yId]) {
+          const gList = getCountryGuerrillas(countries[yId]).map((g) => ({
+            ...g,
+            traits: Array.from(new Set([...(g.traits ?? []), 'Negotiations', 'Wait-and-see'])),
+          }));
+          countries[yId] = syncCountryGuerrillas(
+            { ...countries[yId], neglect: Math.max(0, countries[yId].neglect - 20) },
+            gList
+          );
+        }
+      }
+      break;
+    }
+    case 'syrian_crackdown_plead': {
+      egypt.prestige = Math.max(0, egypt.prestige - 100);
+      if (Math.random() <= 0.55) {
+        setFlag('tripartite_talks_active');
+      } else {
+        egypt.prestige = Math.max(0, egypt.prestige - 50);
+        adjustCountryRel(countries, 'syria', -25);
+      }
+      break;
+    }
+    case 'uas_fed_jordan_reaction': {
+      adjustCountryRel(countries, 'jordan', -40);
+      if (countries.israel) {
+        countries.israel = { ...countries.israel, armedForces: (countries.israel.armedForces ?? 8) + 2 };
+      }
+      break;
+    }
+    case 'algeria_independence_bonus': {
+      const mult = ctx.foreignPolicy === 'pan_africanism' ? 3 : 1;
+      egypt.prestige += 100;
+      egypt.popularity = clamp(egypt.popularity + 3 * mult, 0, 100);
+      if (countries.algeria) {
+        countries.algeria = syncCountryGuerrillas(
+          {
+            ...countries.algeria,
+            government: 'Republic',
+            bloc: 'NON_ALIGNED',
+            colonialMaster: undefined,
+            relationWithEgypt: clamp(countries.algeria.relationWithEgypt + 50, -100, 100),
+          },
+          []
+        );
+      }
+      break;
+    }
+    case 'algeria_ben_bella_spillover': {
+      if (countries.algeria) {
+        countries.algeria = { ...countries.algeria, opposition: 'USSR' };
+      }
+      setFlag('algeria_diplo_helper');
+      break;
+    }
+    case 'algeria_kabyle_boost': {
+      if (countries.algeria) {
+        countries.algeria = { ...countries.algeria, neglect: Math.max(0, countries.algeria.neglect - 5) };
+      }
+      break;
+    }
+    case 'algeria_revolutionary_mecca_boost': {
+      setFlag('algeria_revolutions_pa_done');
+      for (const c of Object.values(countries)) {
+        const gList = getCountryGuerrillas(c);
+        if (gList.length > 0) {
+          const updated = gList.map((g) =>
+            g.alignment === 'Pan-Africanist' || g.alignment === 'Anti-Colonial'
+              ? { ...g, strength: Math.min(g.maxStrength, g.strength + 1) }
+              : g
+          );
+          countries[c.id] = syncCountryGuerrillas(c, updated);
+        }
+      }
+      if (countries.algeria) adjustCountryRel(countries, 'algeria', 30);
+      break;
+    }
+
+    // ================= PAN-AFRICAN EVENTS =================
+    case 'uas_west_africa_revolution': {
+      ctx.foreignPolicyMonths = 0;
+      for (const id of WEST_AFRICAN_IDS) {
+        if (countries[id]) {
+          countries[id] = { ...countries[id], inEgyptSphere: true, contestation: 'Pan-Africanism' };
+        }
+      }
+      break;
+    }
+    case 'ecowas_region_bonus': {
+      for (const id of WEST_AFRICAN_IDS) {
+        if (countries[id]) {
+          countries[id] = {
+            ...countries[id],
+            hasEconomicTreaty: true,
+            inEgyptSphere: true,
+            relationWithEgypt: clamp(countries[id].relationWithEgypt + 25, -100, 100),
+          };
+        }
+      }
+      break;
+    }
+    case 'aeu_continent_bonus': {
+      for (const c of Object.values(countries)) {
+        if (c.isAfrican) {
+          countries[c.id] = {
+            ...c,
+            hasEconomicTreaty: true,
+            relationWithEgypt: clamp(c.relationWithEgypt + 20, -100, 100),
+          };
+        }
+      }
+      break;
+    }
+    case 'wau_region_bonus': {
+      for (const id of WEST_AFRICAN_IDS) {
+        if (countries[id]) {
+          countries[id] = {
+            ...countries[id],
+            hasDefenseTreaty: true,
+            hasEconomicTreaty: true,
+            bloc: 'PLAYER',
+            relationWithEgypt: clamp(countries[id].relationWithEgypt + 30, -100, 100),
+          };
+        }
+      }
+      break;
+    }
+    case 'casablanca_monrovia_relations': {
+      for (const id of CASABLANCA_IDS) adjustCountryRel(countries, id, 25);
+      for (const id of MONROVIA_IDS) adjustCountryRel(countries, id, -20);
+      break;
+    }
+    case 'congo_gizenga_support': {
+      if (countries.congo) {
+        const g: GuerrillaGroup = {
+          id: 'gizenga_lumumbist',
+          name: 'Lumumbist National Liberation Front',
+          flag: '🇨🇩',
+          strength: 4,
+          maxStrength: 8,
+          alignment: 'Pan-Africanist',
+          relationWithEgypt: 80,
+          traits: ['Rural Guerrilla', 'Pan-Africanist'],
+        };
+        countries.congo = syncCountryGuerrillas(countries.congo, [g]);
+      }
+      break;
+    }
+    case 'oau_joined_africa': {
+      for (const c of Object.values(countries)) {
+        if (c.isAfrican) adjustCountryRel(countries, c.id, 15);
+      }
+      break;
+    }
+    case 'oau_boycotted_africa': {
+      for (const c of Object.values(countries)) {
+        if (c.isAfrican) adjustCountryRel(countries, c.id, -15);
+      }
+      break;
+    }
+    case 'sand_war_little_help': {
+      egypt.budget -= 5;
+      adjustCountryRel(countries, 'algeria', 10);
+      adjustCountryRel(countries, 'morocco', -10);
+      break;
+    }
+    case 'sand_war_lots_help': {
+      egypt.budget -= 15;
+      adjustCountryRel(countries, 'morocco', -35);
+      break;
+    }
+    case 'operacion_dignidad_fallout': {
+      egypt.thirdWorldScore = clamp(egypt.thirdWorldScore - 2, -10, 10);
+      break;
+    }
+    case 'protecting_the_nile_effects': {
+      if (countries.somalia) adjustCountryRel(countries, 'somalia', 35, { hasDefenseTreaty: true });
+      if (countries.ethiopia) {
+        const eritreaG: GuerrillaGroup = {
+          id: 'elf_eritrea',
+          name: 'Eritrean Liberation Front',
+          flag: '🇪🇷',
+          strength: 4,
+          maxStrength: 8,
+          alignment: 'Nasserist',
+          relationWithEgypt: 70,
+          traits: ['Rural Guerrilla', 'Extraterritorial Base'],
+        };
+        countries.ethiopia = syncCountryGuerrillas(countries.ethiopia, [eritreaG]);
+      }
+      break;
+    }
+    case 'ethiopia_war_criticism': {
+      if (countries.somalia) {
+        countries.somalia = {
+          ...countries.somalia,
+          armedForces: (countries.somalia.armedForces ?? 3) + 4,
+          relationWithEgypt: clamp(countries.somalia.relationWithEgypt + 30, -100, 100),
+        };
+      }
+      egypt.prestige = Math.max(0, egypt.prestige - 25);
+      break;
+    }
+    case 'ethiopia_total_collapse': {
+      if (countries.ethiopia) {
+        countries.ethiopia = syncCountryGuerrillas(
+          { ...countries.ethiopia, government: 'Republic', stability: 2, relationWithEgypt: -60 },
+          []
+        );
+      }
+      break;
+    }
+    case 'far_formed_effects': {
+      egypt.nationName = 'Federation of Arab Republics';
+      for (const id of ['libya', 'syria']) {
+        if (countries[id]) {
+          countries[id] = {
+            ...countries[id],
+            isProtectorate: true,
+            hasDefenseTreaty: true,
+            hasEconomicTreaty: true,
+            bloc: 'PLAYER',
+            neglect: 10,
+          };
+        }
+      }
+      break;
+    }
+    case 'nkrumah_support_roll': {
+      const success = Math.random() <= clamp(0.4 + egypt.thirdWorldScore * 0.04, 0.2, 0.8);
+      if (success && countries.ghana) {
+        egypt.prestige += 120;
+        countries.ghana = {
+          ...countries.ghana,
+          government: 'Republic',
+          stability: 6,
+          relationWithEgypt: 80,
+          bloc: 'NON_ALIGNED',
+        };
+      } else {
+        egypt.prestige = Math.max(0, egypt.prestige - 60);
+      }
+      break;
+    }
+    case 'may_revolution_effects': {
+      if (countries.sudan) {
+        countries.sudan = {
+          ...countries.sudan,
+          government: 'Republic',
+          bloc: 'PLAYER',
+          hasDefenseTreaty: true,
+          relationWithEgypt: 75,
+        };
+      }
+      break;
+    }
+    case 'sudan_spiral_join_effects': {
+      egypt.budget -= 5;
+      egypt.prestige += 50;
+      break;
+    }
+    case 'sudan_spiral_skip_effects': {
+      egypt.prestige = Math.max(0, egypt.prestige - 50);
+      adjustCountryRel(countries, 'sudan', -25);
+      break;
+    }
+    case 'libyan_oil_upgrade': {
+      egypt.oilIncome += 10;
+      if (countries.libya) {
+        countries.libya = {
+          ...countries.libya,
+          isOilProducer: true,
+          wealth: upgradeWealth(countries.libya.wealth, 1),
+        };
+      }
+      break;
+    }
+    case 'halaib_seized': {
+      egypt.prestige += 50;
+      egypt.popularity = clamp(egypt.popularity + 3, 0, 100);
+      adjustCountryRel(countries, 'sudan', -50);
+      break;
+    }
+    case 'peace_villages_roll': {
+      egypt.budget -= 10;
+      if (Math.random() <= 0.3 && countries.sudan) {
+        const gList = getCountryGuerrillas(countries.sudan).map((g) => ({
+          ...g,
+          maxStrength: Math.max(3, g.maxStrength - 1),
+          strength: Math.min(g.strength, Math.max(3, g.maxStrength - 1)),
+        }));
+        countries.sudan = syncCountryGuerrillas(countries.sudan, gList);
+        egypt.prestige += 30;
+      } else {
+        egypt.prestige = Math.max(0, egypt.prestige - 25);
+      }
+      break;
+    }
+    case 'mahdi_war_effects': {
+      if (countries.sudan) {
+        countries.sudan = { ...countries.sudan, stability: clamp(countries.sudan.stability - 2, 1, 10) };
+      }
+      break;
+    }
+    case 'southern_cooperation_effects': {
+      if (countries.sudan) {
+        const gList = getCountryGuerrillas(countries.sudan).map((g) => ({
+          ...g,
+          maxStrength: g.maxStrength + 2,
+          strength: Math.min(g.maxStrength + 2, g.strength + 1),
+          traits: (g.traits ?? []).filter((t) => t !== 'Internal Dissent'),
+        }));
+        countries.sudan = syncCountryGuerrillas(countries.sudan, gList);
+      }
+      break;
+    }
+    case 'israel_sudan_boost': {
+      if (countries.sudan) {
+        const gList = getCountryGuerrillas(countries.sudan).map((g) => ({
+          ...g,
+          maxStrength: g.maxStrength + 1,
+          strength: Math.min(g.maxStrength + 1, g.strength + 1),
+        }));
+        countries.sudan = syncCountryGuerrillas(countries.sudan, gList);
+      }
+      break;
+    }
+    case 'sudan_communist_coup_roll': {
+      const coupWin = (countries.sudan?.stability ?? 5) <= 4 && !flags.includes('sudan_war_intervened');
+      if (coupWin) {
+        setFlag('sudan_communist_coup_won');
+        if (countries.sudan) {
+          countries.sudan = { ...countries.sudan, government: 'PeoplesRepublic', bloc: 'USSR_SPHERE' };
+        }
+      } else {
+        setFlag('sudan_communist_coup_failed');
+        if (countries.sudan) {
+          countries.sudan = { ...countries.sudan, stability: clamp(countries.sudan.stability + 1, 1, 10) };
+        }
+      }
+      break;
+    }
+    case 'sudan_escape_fight_roll': {
+      const win = egypt.militaryCompetence >= 5 && Math.random() <= 0.6;
+      if (win) {
+        setFlag('sudan_military_victory_ready');
+      } else if (Math.random() <= 0.5) {
+        setFlag('sudan_lost_from_north_ready');
+      } else {
+        setFlag('sudan_lost_from_south_ready');
+      }
+      break;
+    }
+    case 'south_is_red_effects': {
+      for (const id of CORE_ARAB_SPHERE_IDS) adjustCountryRel(countries, id, 10);
+      break;
+    }
+    case 'unite_sudan_roll': {
+      const success = (countries.sudan?.relationWithEgypt ?? 0) >= 50 || egypt.popularity >= 65;
+      if (success && countries.sudan) {
+        countries.sudan = {
+          ...countries.sudan,
+          isProtectorate: true,
+          hasDefenseTreaty: true,
+          hasEconomicTreaty: true,
+          bloc: 'PLAYER',
+          neglect: 15,
+        };
+        egypt.prestige += 200;
+      } else {
+        egypt.prestige = Math.max(0, egypt.prestige - 100);
+        adjustCountryRel(countries, 'sudan', -30);
+      }
+      break;
+    }
+    case 'arab_breadbasket_imports_cut': {
+      egypt.imports = Math.max(0, egypt.imports - 5);
+      break;
+    }
+    case 'biafra_bombing_roll': {
+      const win = Math.random() <= clamp(0.45 + egypt.militaryCompetence * 0.06, 0.2, 0.9);
+      if (win) {
+        egypt.prestige += 75;
+        adjustCountryRel(countries, 'nigeria', 30);
+      } else {
+        egypt.prestige = Math.max(0, egypt.prestige - 40);
+        egypt.thirdWorldScore = clamp(egypt.thirdWorldScore - 2, -10, 10);
+      }
+      break;
+    }
+    case 'aouzou_protests': {
+      for (const c of Object.values(countries)) {
+        if (c.isAfrican) adjustCountryRel(countries, c.id, -10);
+      }
+      break;
+    }
+    case 'july17_baath_spread': {
+      ctx.foreignPolicyMonths = 0;
+      if (countries.iraq) {
+        countries.iraq = { ...countries.iraq, government: 'Dictatorship', stability: 6 };
+      }
+      break;
+    }
+    case 'mogadishu_declaration_boost': {
+      for (const c of Object.values(countries)) {
+        if (c.isAfrican) adjustCountryRel(countries, c.id, 15);
+      }
+      break;
+    }
+    case 'north_africa_united_effects': {
+      egypt.prestige += 250;
+      egypt.popularity = clamp(egypt.popularity + 8, 0, 100);
+      for (const id of ['libya', 'tunisia', 'algeria', 'morocco']) {
+        if (countries[id]) {
+          countries[id] = {
+            ...countries[id],
+            isProtectorate: true,
+            hasDefenseTreaty: true,
+            hasEconomicTreaty: true,
+            bloc: 'PLAYER',
+          };
+        }
+      }
+      break;
+    }
+    case 'nasser_panafrican_succession': {
+      egypt.leaderName = 'Gamal Abdel Nasser (Legacy) / Collective Command';
+      setFlag('nasser_passed');
+      break;
+    }
+
+    // ================= MEGAPROJECTS =================
+    case 'qattara_nuke_diplomacy': {
+      ctx.defcon = clamp(ctx.defcon - 1, 1, 5);
+      adjustCountryRel(countries, 'usa', -20);
+      adjustCountryRel(countries, 'libya', -15);
+      timers.qattara_nuke = 24;
+      break;
+    }
+    case 'libya_gmmrp_wealth_up': {
+      timers.gmmrp = 60;
+      if (countries.libya) {
+        countries.libya = {
+          ...countries.libya,
+          wealth: upgradeWealth(countries.libya.wealth, 1),
+          neglect: Math.max(0, countries.libya.neglect - 15),
+        };
+      }
+      break;
+    }
+    case 'libya_gmmrp_disaster_wealth': {
+      if (countries.libya) {
+        countries.libya = {
+          ...countries.libya,
+          wealth: 'Third World',
+          stability: clamp(countries.libya.stability - 2, 1, 10),
+          neglect: clamp(countries.libya.neglect + 25, 0, 100),
+        };
+      }
+      break;
+    }
+    case 'dubai_ugr_start': {
+      setFlag('dubai_project_active');
+      if (countries.uae) {
+        countries.uae = addCountryTrait(
+          { ...countries.uae, name: 'United Gulf Republics', government: 'Republic' },
+          'ugr'
+        );
+      }
+      break;
+    }
+    case 'dubai_completion_effects': {
+      egypt.baseIncome += 5;
+      if (countries.uae) {
+        countries.uae = {
+          ...countries.uae,
+          wealth: upgradeWealth(countries.uae.wealth, 1),
+          neglect: 0,
+        };
+      }
+      break;
+    }
+    case 'abu_dhabi_military_roll': {
+      const success = Math.random() <= clamp(0.45 + egypt.militaryCompetence * 0.06, 0.2, 0.85);
+      if (success) {
+        setFlag('abu_dhabi_crackdown_pending');
+      } else {
+        setFlag('abu_dhabi_secedes_pending');
+      }
+      break;
+    }
+    case 'lock_dubai_rnd': {
+      setFlag('dubai_rejected_or_collapsed');
+      clearFlag('dubai_project_active');
+      ctx.rndProjects = ctx.rndProjects.map((p) =>
+        p.id === 'dubai_socialist_city' ? { ...p, unlocked: false, active: false } : p
+      );
+      break;
+    }
+    case 'nasr_city_baath_backlash': {
+      timers.nasr_city = 120;
+      if (countries.iraq) {
+        countries.iraq = { ...countries.iraq, neglect: clamp(countries.iraq.neglect + 15, 0, 100) };
+      }
+      if (countries.syria) {
+        countries.syria = { ...countries.syria, neglect: clamp(countries.syria.neglect + 10, 0, 100) };
+      }
+      break;
+    }
+    case 'tiran_attack_ikhwan': {
+      ctx.policyCooldown = 0;
+      break;
+    }
+    case 'tiran_attack_israel': {
+      adjustCountryRel(countries, 'israel', -50);
+      ctx.defcon = clamp(ctx.defcon - 1, 1, 5);
+      break;
+    }
+    case 'tiran_attack_usa': {
+      adjustCountryRel(countries, 'usa', -40);
+      break;
+    }
+    case 'tiran_attack_ussr': {
+      adjustCountryRel(countries, 'ussr', -40);
+      break;
+    }
+    case 'tiran_attack_rebuild': {
+      ctx.rndProjects = ctx.rndProjects.map((p) =>
+        p.id === 'al_wahda_bridge' ? { ...p, progress: 50, active: true, completed: false } : p
+      );
+      break;
+    }
+    case 'helwan_neglect_all_others': {
+      for (const id of Object.keys(countries)) {
+        if (countries[id].isProtectorate) {
+          countries[id] = { ...countries[id], neglect: clamp(countries[id].neglect + 10, 0, 100) };
+        }
+      }
+      break;
+    }
+    case 'jubail_yanbu_wealth_up': {
+      egypt.baseIncome += 10;
+      if (countries.saudi) {
+        countries.saudi = {
+          ...countries.saudi,
+          wealth: upgradeWealth(countries.saudi.wealth, 1),
+          neglect: Math.max(0, countries.saudi.neglect - 30),
+        };
+      }
+      break;
+    }
+    case 'arabian_canal_gulf_relations': {
+      timers.arabian_canal = 60;
+      for (const id of ['saudi', 'qatar', 'uae', 'oman', 'kuwait']) {
+        adjustCountryRel(countries, id, -20);
+      }
+      break;
+    }
+
+    // ================= POLICY EVENTS =================
+    case 'five_year_aswan_boost': {
+      ctx.rndProjects = ctx.rndProjects.map((p) =>
+        p.id === 'aswan_dam' && !p.completed ? { ...p, progress: Math.min(99, p.progress + 10) } : p
+      );
+      break;
+    }
+    case 'imports_plus_5': {
+      egypt.imports = Math.max(0, egypt.imports + 5);
+      break;
+    }
+    case 'imports_minus_5': {
+      egypt.imports = Math.max(0, egypt.imports - 5);
+      break;
+    }
+    case 'fire_sale_effects': {
+      egypt.prestige = Math.max(0, egypt.prestige - 100);
+      for (const id of ['usa', 'uk', 'france', 'west_germany']) adjustCountryRel(countries, id, 15);
+      break;
+    }
+    case 'miracle_protectorate_boost': {
+      for (const id of Object.keys(countries)) {
+        if (countries[id].isProtectorate) {
+          countries[id] = {
+            ...countries[id],
+            stability: clamp(countries[id].stability + 1, 1, 10),
+            neglect: Math.max(0, countries[id].neglect - 10),
+          };
+        }
+      }
+      break;
+    }
+    case 'infitah_western_relations': {
+      for (const id of ['usa', 'uk', 'france', 'west_germany']) adjustCountryRel(countries, id, 25);
+      break;
+    }
+    case 'spawn_hamas': {
+      if (countries.israel) {
+        const hamas: GuerrillaGroup = {
+          id: 'hamas',
+          name: 'Hamas',
+          flag: '🇵🇸',
+          strength: 3,
+          maxStrength: 10,
+          alignment: 'Islamist',
+          relationWithEgypt: 40,
+          traits: ['Urban Guerrilla', 'Islamist'],
+        };
+        const existing = getCountryGuerrillas(countries.israel).filter((g) => g.id !== 'hamas');
+        countries.israel = syncCountryGuerrillas(countries.israel, [...existing, hamas]);
+      }
+      break;
+    }
+    case 'soviet_brothers_boost': {
+      for (const id of ['ussr', 'poland', 'east_germany', 'czechoslovakia', 'hungary', 'romania', 'bulgaria']) {
+        adjustCountryRel(countries, id, 20);
+      }
+      break;
+    }
+    case 'comecon_full_treaties': {
+      for (const c of Object.values(countries)) {
+        if (c.bloc === 'USSR_BLOC' || c.bloc === 'USSR_SPHERE') {
+          countries[c.id] = { ...c, hasEconomicTreaty: true, relationWithEgypt: clamp(c.relationWithEgypt + 20, -100, 100) };
+        }
+      }
+      break;
+    }
+    case 'comecon_observer_rel': {
+      adjustCountryRel(countries, 'ussr', 15);
+      break;
+    }
+    case 'comecon_expelled': {
+      for (const c of Object.values(countries)) {
+        if (c.bloc === 'USSR_BLOC' || c.bloc === 'USSR_SPHERE') {
+          countries[c.id] = { ...c, hasEconomicTreaty: false, relationWithEgypt: clamp(c.relationWithEgypt - 20, -100, 100) };
+        }
+      }
+      break;
+    }
+    case 'spawn_islamic_socialism': {
+      for (const c of Object.values(countries)) {
+        if (c.isArab || c.id === 'indonesia' || c.id === 'pakistan' || c.id === 'iran') {
+          countries[c.id] = addCountryTrait({ ...c, contestation: 'Islamic Socialism' }, 'islamic_socialism');
+        }
+      }
+      break;
+    }
+    case 'own_military_yes_bonus': {
+      egypt.armsSpendings = Math.max(0, egypt.armsSpendings - 5);
+      egypt.imports = Math.max(0, egypt.imports - 5);
+      break;
+    }
+    case 'align_relations_to_ussr': {
+      adjustCountryRel(countries, 'ussr', 25);
+      adjustCountryRel(countries, 'usa', -20);
+      break;
+    }
+    case 'america_visit_both_roll': {
+      const win = Math.random() <= clamp(0.45 + egypt.popularity * 0.004, 0.25, 0.85);
+      setFlag(win ? 'america_visit_both_win' : 'america_visit_both_lose');
+      break;
+    }
+    case 'reckoning_crackdown_effects': {
+      egypt.popularity = clamp(egypt.popularity - 15, 0, 100);
+      egypt.ikhwanStrength = Math.max(0, egypt.ikhwanStrength - 5);
+      break;
+    }
+    case 'operation_fajr_usa_roll': {
+      setFlag('fajr_coup_pending');
+      break;
+    }
+    case 'fajr_usa_strike_roll': {
+      const win = Math.random() <= clamp(0.4 + (egypt.militaryCompetence - 3) * 0.1, 0.2, 0.85);
+      setFlag(win ? 'barakah_usa_pending' : 'nakba_usa_pending');
+      break;
+    }
+    case 'samson_option_fallout': {
+      ctx.defcon = 1;
+      egypt.prestige = Math.max(0, egypt.prestige - 300);
+      egypt.popularity = clamp(egypt.popularity - 20, 0, 100);
+      egypt.development = Math.max(0, egypt.development - 40);
+      for (const id of ['israel', 'jordan', 'syria', 'lebanon']) {
+        if (countries[id]) {
+          countries[id] = { ...countries[id], stability: clamp(countries[id].stability - 3, 1, 10) };
+        }
+      }
+      break;
+    }
+    case 'oil_investments_welfare': {
+      egypt.popularity = clamp(egypt.popularity + 5, 0, 100);
+      for (const id of Object.keys(countries)) {
+        if (countries[id].isProtectorate) {
+          countries[id] = { ...countries[id], neglect: Math.max(0, countries[id].neglect - 5) };
+        }
+      }
+      break;
+    }
+    case 'oil_investments_economy': {
+      egypt.development = clamp(egypt.development + 30, 0, 300);
+      for (const id of Object.keys(countries)) {
+        if (countries[id].isProtectorate) {
+          const boost = countries[id].isOilProducer ? 25 : 10;
+          countries[id] = {
+            ...countries[id],
+            neglect: Math.max(0, countries[id].neglect - 5),
+            stability: clamp(countries[id].stability + (boost >= 25 ? 1 : 0), 1, 10),
+          };
+        }
+      }
+      break;
+    }
+    case 'oil_investments_military': {
+      egypt.militaryCompetence = clamp(egypt.militaryCompetence + 1, 1, 10);
+      egypt.thirdWorldScore = clamp(egypt.thirdWorldScore - 1, -10, 10);
+      for (const id of Object.keys(countries)) {
+        if (countries[id].isProtectorate) {
+          countries[id] = { ...countries[id], armedForces: (countries[id].armedForces ?? 3) + 1 };
+        }
+      }
+      break;
+    }
+    case 'trim_garden_protectorates': {
+      for (const id of Object.keys(countries)) {
+        if (countries[id].isProtectorate) {
+          countries[id] = { ...countries[id], neglect: clamp(countries[id].neglect + 10, 0, 100) };
+        }
+      }
+      break;
+    }
+
+    default:
+      break;
+  }
 }
 
 export function resolveEventChoice(state: GameState, choice: EventChoice): GameState {
   const eff = choice.effects;
-  const nextEgypt = { ...state.egypt };
-  const nextCountries = { ...state.countries };
-  let nextFlags = [...state.flags];
-  let nextForeign = state.foreignPolicy;
-  let nextSociety = state.societyPolicy;
-  let nextEconomic = state.economicPolicy;
-  let nextForeignMonths = state.foreignPolicyMonths;
-  let nextSocietyMonths = state.societyPolicyMonths;
-  let nextEconomicMonths = state.economicPolicyMonths;
-  let nextDefcon = state.defcon;
-  let nextUsaPrestige = state.usaPrestige;
-  let nextUssrPrestige = state.ussrPrestige;
-  let suezWarActive = state.suezWarActive;
-  let enemyForces = state.enemyForces;
-  let rndProjects = [...state.rndProjects];
-  let outcome = state.outcome;
+  const ctx: ConditionalCtx = {
+    egypt: { ...state.egypt },
+    countries: { ...state.countries },
+    flags: [...state.flags],
+    timers: { ...(state.timers ?? {}) },
+    foreignPolicy: state.foreignPolicy,
+    societyPolicy: state.societyPolicy,
+    economicPolicy: state.economicPolicy,
+    foreignPolicyMonths: state.foreignPolicyMonths,
+    societyPolicyMonths: state.societyPolicyMonths,
+    economicPolicyMonths: state.economicPolicyMonths,
+    policyCooldown: state.policyCooldown,
+    defcon: state.defcon,
+    usaPrestige: state.usaPrestige,
+    ussrPrestige: state.ussrPrestige,
+    suezWarActive: state.suezWarActive,
+    enemyForces: state.enemyForces,
+    rndProjects: [...state.rndProjects],
+    outcome: state.outcome,
+    choiceId: choice.id,
+  };
 
-  if (eff.budgetDelta) nextEgypt.budget += eff.budgetDelta;
-  if (eff.prestigeDelta) nextEgypt.prestige = Math.max(0, nextEgypt.prestige + eff.prestigeDelta);
-  if (eff.popularityDelta) nextEgypt.popularity = clamp(nextEgypt.popularity + eff.popularityDelta, 0, 100);
-  if (eff.popularityDivide) nextEgypt.popularity = clamp(Math.floor(nextEgypt.popularity / eff.popularityDivide), 0, 100);
-  if (eff.setPopularity !== undefined) nextEgypt.popularity = clamp(eff.setPopularity, 0, 100);
-  if (eff.thirdWorldDelta) nextEgypt.thirdWorldScore = clamp(nextEgypt.thirdWorldScore + eff.thirdWorldDelta, -10, 10);
-  if (eff.setThirdWorld !== undefined) nextEgypt.thirdWorldScore = clamp(eff.setThirdWorld, -10, 10);
-  if (eff.ikhwanDelta) nextEgypt.ikhwanStrength = clamp(nextEgypt.ikhwanStrength + eff.ikhwanDelta, 0, 20);
-  if (eff.militaryDelta) nextEgypt.militaryCompetence = clamp(nextEgypt.militaryCompetence + eff.militaryDelta, 1, 10);
-  if (eff.developmentDelta) nextEgypt.development = clamp(nextEgypt.development + eff.developmentDelta, 0, 300);
-  if (eff.suezIncomeDelta) nextEgypt.suezIncome = Math.max(0, nextEgypt.suezIncome + eff.suezIncomeDelta);
-  if (eff.oilIncomeDelta) nextEgypt.oilIncome = Math.max(0, nextEgypt.oilIncome + eff.oilIncomeDelta);
-  if (eff.arabAidDelta) nextEgypt.arabAidIncome = Math.max(0, nextEgypt.arabAidIncome + eff.arabAidDelta);
-  if (eff.defconDelta) nextDefcon = clamp(nextDefcon + eff.defconDelta, 1, 5);
-  if (eff.usaPrestigeDelta) nextUsaPrestige = Math.max(0, nextUsaPrestige + eff.usaPrestigeDelta);
-  if (eff.ussrPrestigeDelta) nextUssrPrestige = Math.max(0, nextUssrPrestige + eff.ussrPrestigeDelta);
+  if (eff.budgetDelta) ctx.egypt.budget += eff.budgetDelta;
+  if (eff.prestigeDelta) ctx.egypt.prestige = Math.max(0, ctx.egypt.prestige + eff.prestigeDelta);
+  if (eff.popularityDelta) ctx.egypt.popularity = clamp(ctx.egypt.popularity + eff.popularityDelta, 0, 100);
+  if (eff.popularityDivide)
+    ctx.egypt.popularity = clamp(Math.floor(ctx.egypt.popularity / eff.popularityDivide), 0, 100);
+  if (eff.setPopularity !== undefined) ctx.egypt.popularity = clamp(eff.setPopularity, 0, 100);
+  if (eff.thirdWorldDelta)
+    ctx.egypt.thirdWorldScore = clamp(ctx.egypt.thirdWorldScore + eff.thirdWorldDelta, -10, 10);
+  if (eff.setThirdWorld !== undefined) ctx.egypt.thirdWorldScore = clamp(eff.setThirdWorld, -10, 10);
+  if (eff.ikhwanDelta) ctx.egypt.ikhwanStrength = clamp(ctx.egypt.ikhwanStrength + eff.ikhwanDelta, 0, 20);
+  if (eff.setIkhwan !== undefined) ctx.egypt.ikhwanStrength = clamp(eff.setIkhwan, 0, 20);
+  if (eff.militaryDelta)
+    ctx.egypt.militaryCompetence = clamp(ctx.egypt.militaryCompetence + eff.militaryDelta, 1, 10);
+  if (eff.developmentDelta)
+    ctx.egypt.development = clamp(ctx.egypt.development + eff.developmentDelta, 0, 300);
+  if (eff.baseIncomeDelta) ctx.egypt.baseIncome = Math.max(0, ctx.egypt.baseIncome + eff.baseIncomeDelta);
+  if (eff.corruptionDelta) ctx.egypt.corruption = Math.max(0, ctx.egypt.corruption + eff.corruptionDelta);
+  if (eff.stabilityDelta) ctx.egypt.stability = clamp(ctx.egypt.stability + eff.stabilityDelta, 1, 10);
+  if (eff.suezIncomeDelta) ctx.egypt.suezIncome = Math.max(0, ctx.egypt.suezIncome + eff.suezIncomeDelta);
+  if (eff.suezIncomeSet !== undefined) ctx.egypt.suezIncome = Math.max(0, eff.suezIncomeSet);
+  if (eff.oilIncomeDelta) ctx.egypt.oilIncome = Math.max(0, ctx.egypt.oilIncome + eff.oilIncomeDelta);
+  if (eff.arabAidDelta) ctx.egypt.arabAidIncome = Math.max(0, ctx.egypt.arabAidIncome + eff.arabAidDelta);
+  if (eff.agriSpendingsDelta)
+    ctx.egypt.agriSpendings = Math.max(0, ctx.egypt.agriSpendings + eff.agriSpendingsDelta);
+  if (eff.industrySpendingsDelta)
+    ctx.egypt.industrySpendings = Math.max(0, ctx.egypt.industrySpendings + eff.industrySpendingsDelta);
+  if (eff.armsSpendingsDelta)
+    ctx.egypt.armsSpendings = Math.max(0, ctx.egypt.armsSpendings + eff.armsSpendingsDelta);
+  if (eff.socialSpendingsDelta)
+    ctx.egypt.socialSpendings = Math.max(0, ctx.egypt.socialSpendings + eff.socialSpendingsDelta);
+  if (eff.defconDelta) ctx.defcon = clamp(ctx.defcon + eff.defconDelta, 1, 5);
+  if (eff.usaPrestigeDelta) ctx.usaPrestige = Math.max(0, ctx.usaPrestige + eff.usaPrestigeDelta);
+  if (eff.ussrPrestigeDelta) ctx.ussrPrestige = Math.max(0, ctx.ussrPrestige + eff.ussrPrestigeDelta);
 
-  if (eff.newLeader) nextEgypt.leaderName = eff.newLeader;
-  if (eff.newNationName) nextEgypt.nationName = eff.newNationName;
+  if (eff.newLeader) ctx.egypt.leaderName = eff.newLeader;
+  if (eff.newNationName) ctx.egypt.nationName = eff.newNationName;
   if (eff.foreignPolicy) {
-    nextForeign = eff.foreignPolicy;
-    nextForeignMonths = 0;
+    ctx.foreignPolicy = eff.foreignPolicy;
+    ctx.foreignPolicyMonths = 0;
   }
   if (eff.societyPolicy) {
-    nextSociety = eff.societyPolicy;
-    nextSocietyMonths = 0;
+    ctx.societyPolicy = eff.societyPolicy;
+    ctx.societyPolicyMonths = 0;
   }
   if (eff.economicPolicy) {
-    nextEconomic = eff.economicPolicy;
-    nextEconomicMonths = 0;
+    ctx.economicPolicy = eff.economicPolicy;
+    ctx.economicPolicyMonths = 0;
   }
 
   if (eff.addTraits) {
-    nextEgypt.traits = Array.from(new Set([...nextEgypt.traits, ...eff.addTraits]));
+    ctx.egypt.traits = Array.from(new Set([...ctx.egypt.traits, ...eff.addTraits]));
   }
   if (eff.removeTraits) {
-    nextEgypt.traits = nextEgypt.traits.filter((t) => !eff.removeTraits?.includes(t));
+    ctx.egypt.traits = ctx.egypt.traits.filter((t) => !eff.removeTraits?.includes(t));
   }
   if (eff.setFlags) {
-    nextFlags = Array.from(new Set([...nextFlags, ...eff.setFlags]));
+    ctx.flags = Array.from(new Set([...ctx.flags, ...eff.setFlags]));
   }
   if (eff.clearFlags) {
-    nextFlags = nextFlags.filter((f) => !eff.clearFlags?.includes(f));
+    ctx.flags = ctx.flags.filter((f) => !eff.clearFlags?.includes(f));
   }
 
   if (eff.unlockRnD) {
-    rndProjects = rndProjects.map((p) =>
+    ctx.rndProjects = ctx.rndProjects.map((p) =>
       eff.unlockRnD?.includes(p.id) ? { ...p, unlocked: true } : p
     );
   }
   if (eff.unlockAllRnD) {
-    rndProjects = rndProjects.map((p) => ({ ...p, unlocked: true }));
+    ctx.rndProjects = ctx.rndProjects.map((p) => ({ ...p, unlocked: true }));
   }
 
   if (eff.expandSphere === 'UAR') {
@@ -1360,18 +3001,18 @@ export function resolveEventChoice(state: GameState, choice: EventChoice): GameS
       'algeria',
       'tunisia',
     ]) {
-      if (nextCountries[id]) {
-        nextCountries[id] = {
-          ...nextCountries[id],
+      if (ctx.countries[id]) {
+        ctx.countries[id] = {
+          ...ctx.countries[id],
           inEgyptSphere: true,
           contestation: 'Nasserism',
         };
       }
     }
   } else if (eff.expandSphere === 'PAN_AFRICAN') {
-    for (const c of Object.values(nextCountries)) {
+    for (const c of Object.values(ctx.countries)) {
       if (c.isAfrican) {
-        nextCountries[c.id] = {
+        ctx.countries[c.id] = {
           ...c,
           inEgyptSphere: true,
           contestation: c.isArab ? c.contestation : 'Pan-Africanism',
@@ -1379,9 +3020,9 @@ export function resolveEventChoice(state: GameState, choice: EventChoice): GameS
       }
     }
   } else if (eff.expandSphere === 'VICTORY') {
-    for (const c of Object.values(nextCountries)) {
+    for (const c of Object.values(ctx.countries)) {
       if (c.isArab && c.hasDefenseTreaty) {
-        nextCountries[c.id] = {
+        ctx.countries[c.id] = {
           ...c,
           isProtectorate: true,
           bloc: 'PLAYER',
@@ -1392,7 +3033,7 @@ export function resolveEventChoice(state: GameState, choice: EventChoice): GameS
 
   if (eff.countryUpdates) {
     for (const cu of eff.countryUpdates) {
-      const prev = nextCountries[cu.countryId];
+      const prev = ctx.countries[cu.countryId];
       if (!prev) continue;
       const updatedGuerrillas =
         cu.guerrillas !== undefined
@@ -1402,12 +3043,34 @@ export function resolveEventChoice(state: GameState, choice: EventChoice): GameS
               ? [cu.guerrilla]
               : []
             : prev.guerrillas;
-      nextCountries[cu.countryId] = {
+      let traits = [...(prev.traits ?? [])];
+      if (cu.addTraits) traits = Array.from(new Set([...traits, ...cu.addTraits]));
+      if (cu.removeTraits) traits = traits.filter((t) => !cu.removeTraits?.includes(t));
+
+      ctx.countries[cu.countryId] = {
         ...prev,
+        name: cu.name ?? prev.name,
+        flag: cu.flag ?? prev.flag,
         bloc: cu.bloc ?? prev.bloc,
         government: cu.government ?? prev.government,
+        wealth: cu.wealth ?? prev.wealth,
+        isOilProducer: cu.isOilProducer ?? prev.isOilProducer,
         relationWithEgypt: clamp(prev.relationWithEgypt + (cu.relationDelta ?? 0), -100, 100),
+        relationWithUSA: clamp((prev.relationWithUSA ?? 0) + (cu.relationWithUSADelta ?? 0), -100, 100),
+        relationWithUSSR: clamp((prev.relationWithUSSR ?? 0) + (cu.relationWithUSSRDelta ?? 0), -100, 100),
         stability: clamp(prev.stability + (cu.stabilityDelta ?? 0), 1, 10),
+        armedForces:
+          cu.armedForcesDelta !== undefined
+            ? Math.max(0, (prev.armedForces ?? 3) + cu.armedForcesDelta)
+            : prev.armedForces,
+        maxArmedForces:
+          cu.maxArmedForcesDelta !== undefined
+            ? Math.max(1, (prev.maxArmedForces ?? 6) + cu.maxArmedForcesDelta)
+            : prev.maxArmedForces,
+        prestigeValue:
+          cu.prestigeValueDelta !== undefined
+            ? Math.max(0, prev.prestigeValue + cu.prestigeValueDelta)
+            : prev.prestigeValue,
         isProtectorate: cu.isProtectorate ?? prev.isProtectorate,
         hasDefenseTreaty: cu.hasDefenseTreaty ?? prev.hasDefenseTreaty,
         hasEconomicTreaty: cu.hasEconomicTreaty ?? prev.hasEconomicTreaty,
@@ -1419,144 +3082,227 @@ export function resolveEventChoice(state: GameState, choice: EventChoice): GameS
             ? cu.guerrilla
             : updatedGuerrillas?.[0] ?? prev.guerrilla,
         guerrillas: updatedGuerrillas,
-        neglect: clamp(prev.neglect + (cu.neglectDelta ?? 0), 0, 100),
+        traits,
+        neglect:
+          cu.setNeglect !== undefined
+            ? clamp(cu.setNeglect, 0, 100)
+            : clamp(prev.neglect + (cu.neglectDelta ?? 0), 0, 100),
         hasAlert: cu.hasAlert !== undefined ? cu.hasAlert : prev.hasAlert,
+        alertNote: cu.alertNote !== undefined ? cu.alertNote : prev.alertNote,
       };
     }
   }
 
-  // Special event-specific branching
+  // Flag-driven war/crisis hooks
   if (eff.setFlags?.includes('suez_war_started')) {
-    suezWarActive = true;
-    enemyForces = 25;
+    ctx.suezWarActive = true;
+    ctx.enemyForces = 25;
   }
   if (eff.setFlags?.includes('portsaid_peoples_war')) {
-    enemyForces += 5;
+    ctx.enemyForces += 5;
   }
   if (eff.clearFlags?.includes('suez_war_started')) {
-    suezWarActive = false;
-    enemyForces = 0;
+    ctx.suezWarActive = false;
+    ctx.enemyForces = 0;
   }
   if (eff.setFlags?.includes('amer_confronted_1962')) {
-    if (nextEgypt.popularity >= 70) {
-      nextEgypt.militaryCompetence = clamp(nextEgypt.militaryCompetence + 3, 1, 10);
-      nextEgypt.popularity = clamp(nextEgypt.popularity + 5, 0, 100);
-      nextEgypt.corruption = Math.max(0, nextEgypt.corruption - 5);
-      nextFlags.push('amer_eliminated');
+    if (ctx.egypt.popularity >= 70) {
+      ctx.egypt.militaryCompetence = clamp(ctx.egypt.militaryCompetence + 3, 1, 10);
+      ctx.egypt.popularity = clamp(ctx.egypt.popularity + 5, 0, 100);
+      ctx.egypt.corruption = Math.max(0, ctx.egypt.corruption - 5);
+      ctx.flags.push('amer_eliminated');
     } else {
-      nextEgypt.prestige = Math.max(0, nextEgypt.prestige - 250);
-      nextEgypt.popularity = Math.floor(nextEgypt.popularity / 2);
-      nextEgypt.militaryCompetence = clamp(nextEgypt.militaryCompetence - 2, 1, 10);
-      nextSociety = 'military_deep_state';
-      nextSocietyMonths = 0;
-      nextEgypt.traits = Array.from(new Set([...nextEgypt.traits, 'discredited']));
+      ctx.egypt.prestige = Math.max(0, ctx.egypt.prestige - 250);
+      ctx.egypt.popularity = Math.floor(ctx.egypt.popularity / 2);
+      ctx.egypt.militaryCompetence = clamp(ctx.egypt.militaryCompetence - 2, 1, 10);
+      ctx.societyPolicy = 'military_deep_state';
+      ctx.societyPolicyMonths = 0;
+      ctx.egypt.traits = Array.from(new Set([...ctx.egypt.traits, 'discredited']));
     }
   }
-  if (eff.setFlags?.includes('fajr_launched')) {
+  if (eff.setFlags?.includes('pro_american_locked_24') || eff.setFlags?.includes('pro_american_locked')) {
+    ctx.timers.pro_american_locked_until = 24;
+  }
+  if (eff.setFlags?.includes('pro_soviet_locked_24') || eff.setFlags?.includes('pro_soviet_locked')) {
+    ctx.timers.pro_soviet_locked_until = 24;
+  }
+
+  // Invoke explicit conditional outcome logic
+  if (eff.conditionalOutcomeKey) {
+    applyConditionalOutcome(eff.conditionalOutcomeKey, ctx);
+  }
+
+  // Fallback legacy 1967/Nasser hooks if not handled via conditionalOutcomeKey
+  if (eff.setFlags?.includes('fajr_launched') && !eff.conditionalOutcomeKey) {
     const winProb = clamp(
-      0.3 + (nextEgypt.militaryCompetence - 3) * 0.1 + (nextFlags.includes('amer_eliminated') ? 0.15 : 0),
+      0.3 + (ctx.egypt.militaryCompetence - 3) * 0.1 + (ctx.flags.includes('amer_eliminated') ? 0.15 : 0),
       0.15,
       0.9
     );
-    nextFlags.push(Math.random() <= winProb ? 'barakah_pending' : 'naksa_pending');
+    ctx.flags.push(Math.random() <= winProb ? 'barakah_pending' : 'naksa_pending');
   }
-  if (eff.setFlags?.includes('waited_1967')) {
+  if (eff.setFlags?.includes('waited_1967') && !eff.conditionalOutcomeKey) {
     const defendProb = clamp(
-      0.15 + (nextEgypt.militaryCompetence - 4) * 0.1 + (nextFlags.includes('amer_eliminated') ? 0.2 : 0),
+      0.15 + (ctx.egypt.militaryCompetence - 4) * 0.1 + (ctx.flags.includes('amer_eliminated') ? 0.2 : 0),
       0.1,
       0.8
     );
-    nextFlags.push(Math.random() <= defendProb ? 'barakah_pending' : 'naksa_pending');
+    ctx.flags.push(Math.random() <= defendProb ? 'barakah_pending' : 'naksa_pending');
   }
-  if (eff.setFlags?.includes('nasser_passed')) {
-    if (nextFlags.includes('vp_boghdadi')) {
-      nextEgypt.leaderName = 'Abdel Latif Boghdadi';
-    } else if (nextFlags.includes('vp_sabri')) {
-      nextEgypt.leaderName = 'Ali Sabri';
-      nextForeign = 'pro_soviet';
-      nextSociety = 'garden_of_socialism';
-    } else if (nextFlags.includes('vp_mohieddin')) {
-      nextEgypt.leaderName = 'Zakaria Mohieddin';
-      nextForeign = 'pro_american';
-    } else if (nextFlags.includes('vp_assad')) {
-      nextEgypt.leaderName = 'Hafez al-Assad';
-      nextSociety = 'militarized_society';
-      nextForeign = 'positive_neutralism';
-    } else {
-      nextEgypt.leaderName = 'Anwar el-Sadat';
-    }
+  if (eff.setFlags?.includes('nasser_passed') && !eff.conditionalOutcomeKey) {
+    if (ctx.flags.includes('vp_boghdadi')) ctx.egypt.leaderName = 'Abdel Latif Boghdadi';
+    else if (ctx.flags.includes('vp_sabri')) ctx.egypt.leaderName = 'Ali Sabri';
+    else if (ctx.flags.includes('vp_mohieddin')) ctx.egypt.leaderName = 'Zakaria Mohieddin';
+    else if (ctx.flags.includes('vp_assad')) ctx.egypt.leaderName = 'Hafez al-Assad';
+    else ctx.egypt.leaderName = 'Anwar el-Sadat';
   }
 
   if (eff.endGameStatus) {
-    outcome = {
+    ctx.outcome = {
       status: eff.endGameStatus,
       title: eff.endGameTitle ?? 'CAMPAIGN ENDED',
       reason: eff.endGameReason ?? 'The era of Gamal Abdel Nasser has concluded.',
     };
   }
 
+  let nextState: GameState = checkSphereMilestones({
+    ...state,
+    egypt: ctx.egypt,
+    countries: ctx.countries,
+    flags: Array.from(new Set(ctx.flags)),
+    timers: ctx.timers,
+    foreignPolicy: ctx.foreignPolicy,
+    societyPolicy: ctx.societyPolicy,
+    economicPolicy: ctx.economicPolicy,
+    foreignPolicyMonths: ctx.foreignPolicyMonths,
+    societyPolicyMonths: ctx.societyPolicyMonths,
+    economicPolicyMonths: ctx.economicPolicyMonths,
+    policyCooldown: ctx.policyCooldown,
+    defcon: ctx.defcon,
+    usaPrestige: ctx.usaPrestige,
+    ussrPrestige: ctx.ussrPrestige,
+    suezWarActive: ctx.suezWarActive,
+    enemyForces: ctx.enemyForces,
+    rndProjects: ctx.rndProjects,
+    outcome: ctx.outcome,
+  });
+
+  const eventBudgetCap = getBudgetCap(nextState);
+  if (nextState.egypt.budget > eventBudgetCap) {
+    nextState = {
+      ...nextState,
+      egypt: { ...nextState.egypt, budget: eventBudgetCap },
+    };
+  }
+
+  // Resolve next active event: explicit chain -> immediate flag follow-ups -> queued events from same turn
   let nextActiveEvent: HistoricalEvent | null = null;
-  const triggered = [...state.triggeredEventIds];
-  if (eff.triggerNextEventId) {
+  const triggered = [...nextState.triggeredEventIds];
+  const remainingQueue = [...(nextState.eventQueue ?? [])];
+
+  if (!nextState.outcome && eff.triggerNextEventId) {
     const chained = EGYPT_EVENTS.find((e) => e.id === eff.triggerNextEventId);
     if (chained && !triggered.includes(chained.id)) {
       nextActiveEvent = chained;
       triggered.push(chained.id);
     }
   }
-  // Immediate follow-up if 1967 battle flag just set
-  if (!nextActiveEvent && (nextFlags.includes('barakah_pending') || nextFlags.includes('naksa_pending'))) {
-    const targetId = nextFlags.includes('barakah_pending') ? 'evt_six_day_barakah' : 'evt_six_day_naksa';
-    const ev = EGYPT_EVENTS.find((e) => e.id === targetId);
-    if (ev && !triggered.includes(ev.id)) {
-      nextActiveEvent = ev;
-      triggered.push(ev.id);
+
+  if (!nextState.outcome && !nextActiveEvent) {
+    const immediateFollowUpIds: Array<[string, string]> = [
+      ['air_focus_won_pending', 'evt_air_focus_won'],
+      ['air_focus_lost_pending', 'evt_air_focus_lost'],
+      ['fajr_war_pending', 'evt_1967_war_begins'],
+      ['fajr_victory_pending', 'evt_six_day_barakah'],
+      ['fajr_defeat_pending', 'evt_six_day_naksa'],
+      ['barakah_pending', 'evt_six_day_barakah'],
+      ['naksa_pending', 'evt_six_day_naksa'],
+      ['amer_win_pending', 'evt_amer_standoff_win'],
+      ['amer_lose_pending', 'evt_amer_standoff_lose'],
+      ['gaza_victory_pending', 'evt_gaza_victory'],
+      ['gaza_defeat_pending', 'evt_gaza_defeat'],
+      ['suez_peaceful_pending', 'evt_suez_peaceful'],
+      ['ussr_volunteers_win_pending', 'evt_ussr_volunteers_win'],
+      ['ussr_volunteers_fight_pending', 'evt_ussr_volunteers_fight'],
+      ['america_visit_both_win', 'evt_coming_to_america_both_yes'],
+      ['america_visit_both_lose', 'evt_coming_to_america_both_no'],
+      ['fajr_coup_pending', 'evt_operation_fajr_usa'],
+      ['barakah_usa_pending', 'evt_barakah_usa'],
+      ['nakba_usa_pending', 'evt_nakba_usa'],
+      ['samson_usa_pending', 'evt_samson_usa'],
+      ['abu_dhabi_crackdown_pending', 'evt_abu_dhabi_crackdown'],
+      ['abu_dhabi_secedes_pending', 'evt_abu_dhabi_secedes'],
+    ];
+
+    for (const [flagKey, evtId] of immediateFollowUpIds) {
+      if (nextState.flags.includes(flagKey)) {
+        const ev = EGYPT_EVENTS.find((e) => e.id === evtId);
+        if (ev && !triggered.includes(ev.id) && isEventEligible(ev, nextState)) {
+          nextActiveEvent = ev;
+          triggered.push(ev.id);
+          break;
+        }
+      }
     }
   }
 
-  return checkSphereMilestones({
-    ...state,
-    egypt: nextEgypt,
-    countries: nextCountries,
-    flags: nextFlags,
-    foreignPolicy: nextForeign,
-    societyPolicy: nextSociety,
-    economicPolicy: nextEconomic,
-    foreignPolicyMonths: nextForeignMonths,
-    societyPolicyMonths: nextSocietyMonths,
-    economicPolicyMonths: nextEconomicMonths,
-    defcon: nextDefcon,
-    usaPrestige: nextUsaPrestige,
-    ussrPrestige: nextUssrPrestige,
-    suezWarActive,
-    enemyForces,
-    rndProjects,
+  while (!nextState.outcome && !nextActiveEvent && remainingQueue.length > 0) {
+    const candidate = remainingQueue.shift()!;
+    if (isEventEligible(candidate, nextState)) {
+      nextActiveEvent = candidate;
+      if (candidate.id !== 'evt_oil_investments') {
+        triggered.push(candidate.id);
+      }
+      break;
+    }
+  }
+
+  return {
+    ...nextState,
     triggeredEventIds: triggered,
     activeEvent: nextActiveEvent,
-    outcome,
-  });
+    eventQueue: remainingQueue,
+  };
 }
 
 function isEventEligible(ev: HistoricalEvent, state: GameState): boolean {
-  if (state.triggeredEventIds.includes(ev.id)) return false;
+  const isRepeatable = ev.id === 'evt_oil_investments';
+  if (!isRepeatable && state.triggeredEventIds.includes(ev.id)) return false;
   if (ev.scenarioIds && !ev.scenarioIds.includes(state.scenarioId)) return false;
   if (ev.triggerTurnOffset !== undefined && state.turn < ev.triggerTurnOffset) return false;
+
+  const currYM = state.year * 12 + state.month;
   if (ev.triggerYear !== undefined && ev.triggerMonth !== undefined) {
-    const currYM = state.year * 12 + state.month;
     const reqYM = ev.triggerYear * 12 + ev.triggerMonth;
     if (currYM < reqYM) return false;
-    // Don't fire dated historical triggers years late unless special
-    if (currYM > reqYM + 2 && !ev.requiresFlags?.length) return false;
+    if (ev.maxYear === undefined && currYM > reqYM + 2 && !ev.requiresFlags?.length) return false;
   }
+  if (ev.maxYear !== undefined) {
+    const maxYM = ev.maxYear * 12 + (ev.maxMonth ?? 12);
+    if (currYM > maxYM) return false;
+  }
+
   if (ev.requiresFlags && !ev.requiresFlags.every((f) => state.flags.includes(f))) return false;
   if (ev.forbidsFlags && ev.forbidsFlags.some((f) => state.flags.includes(f))) return false;
+
+  if (ev.requiresTraits && !ev.requiresTraits.every((t) => state.egypt.traits.includes(t))) return false;
+  if (ev.forbidsTraits && ev.forbidsTraits.some((t) => state.egypt.traits.includes(t))) return false;
+
   if (ev.minPopularity !== undefined && state.egypt.popularity < ev.minPopularity) return false;
   if (ev.maxPopularity !== undefined && state.egypt.popularity > ev.maxPopularity) return false;
   if (ev.minThirdWorld !== undefined && state.egypt.thirdWorldScore < ev.minThirdWorld) return false;
   if (ev.maxThirdWorld !== undefined && state.egypt.thirdWorldScore > ev.maxThirdWorld) return false;
+  if (ev.minMilitary !== undefined && state.egypt.militaryCompetence < ev.minMilitary) return false;
+  if (ev.prestigeReq !== undefined && state.egypt.prestige < ev.prestigeReq) return false;
+  if (ev.minBudget !== undefined && state.egypt.budget < ev.minBudget) return false;
+
   if (ev.requiresForeignPolicy && state.foreignPolicy !== ev.requiresForeignPolicy) return false;
+  if (ev.forbidsForeignPolicy && state.foreignPolicy === ev.forbidsForeignPolicy) return false;
   if (ev.requiresSocietyPolicy && state.societyPolicy !== ev.requiresSocietyPolicy) return false;
+  if (ev.forbidsSocietyPolicy && state.societyPolicy === ev.forbidsSocietyPolicy) return false;
   if (ev.requiresEconomicPolicy && state.economicPolicy !== ev.requiresEconomicPolicy) return false;
+  if (ev.forbidsEconomicPolicy && state.economicPolicy === ev.forbidsEconomicPolicy) return false;
+
   if (ev.minPolicyMonths !== undefined) {
     const m = ev.requiresEconomicPolicy
       ? state.economicPolicyMonths
@@ -1565,6 +3311,36 @@ function isEventEligible(ev: HistoricalEvent, state: GameState): boolean {
         : state.foreignPolicyMonths;
     if (m < ev.minPolicyMonths) return false;
   }
+
+  if (ev.requiresProtectorates && !ev.requiresProtectorates.every((id) => state.countries[id]?.isProtectorate)) {
+    return false;
+  }
+  if (ev.forbidsProtectorates && ev.forbidsProtectorates.some((id) => state.countries[id]?.isProtectorate)) {
+    return false;
+  }
+  const hasAnyProt = Object.values(state.countries).some((c) => c.isProtectorate);
+  if (ev.requiresAnyProtectorate === true && !hasAnyProt) return false;
+  if (Array.isArray(ev.requiresAnyProtectorate) && !ev.requiresAnyProtectorate.some((id) => state.countries[id]?.isProtectorate)) {
+    return false;
+  }
+  if ((ev.requiresNoProtectorate || ev.forbidsAnyProtectorate) && hasAnyProt) return false;
+
+  if (
+    ev.requiresDefenseTreaties &&
+    !ev.requiresDefenseTreaties.every((id) => state.countries[id]?.hasDefenseTreaty)
+  ) {
+    return false;
+  }
+  if (
+    ev.forbidsDefenseTreaties &&
+    ev.forbidsDefenseTreaties.some((id) => state.countries[id]?.hasDefenseTreaty)
+  ) {
+    return false;
+  }
+  if (ev.requiresCountryIds && !ev.requiresCountryIds.every((id) => Boolean(state.countries[id]))) {
+    return false;
+  }
+
   if (ev.probability !== undefined && Math.random() > ev.probability) return false;
   return true;
 }
@@ -1583,7 +3359,8 @@ export function advanceMonth(state: GameState): GameState {
 
   const nextEgypt = { ...state.egypt };
   const nextCountries = { ...state.countries };
-  const nextFlags = [...state.flags];
+  let nextFlags = [...state.flags];
+  const nextTimers: Record<string, number> = { ...(state.timers ?? {}) };
   let defcon = state.defcon;
   let usaPrestige = state.usaPrestige;
   let ussrPrestige = state.ussrPrestige;
@@ -1592,6 +3369,12 @@ export function advanceMonth(state: GameState): GameState {
   const startUssrPrestige = ussrPrestige;
   const enemyCol: MonthlyActivity[] = [];
   const worldCol: MonthlyActivity[] = [];
+
+  const ensureFlag = (f: string, cond: boolean) => {
+    const idx = nextFlags.indexOf(f);
+    if (cond && idx === -1) nextFlags.push(f);
+    if (!cond && idx !== -1) nextFlags.splice(idx, 1);
+  };
 
   // 1. Monthly Budget
   const { net } = computeMonthlyNetBudget(state);
@@ -1608,7 +3391,7 @@ export function advanceMonth(state: GameState): GameState {
     });
   }
 
-  // 2. R&D Mega-Projects Progress
+  // 2. R&D Mega-Projects Progress (with historical speed modifiers)
   const pharaonicMult = state.societyPolicy === 'pharaonic_projects' ? 1.5 : 1;
   const heavyMult = state.economicPolicy === 'heavy_industry' ? 1.25 : 1;
   const rndProjects = state.rndProjects.map((proj) => {
@@ -1623,27 +3406,71 @@ export function advanceMonth(state: GameState): GameState {
       });
       return proj;
     }
+    if (proj.id === 'dubai_socialist_city' && !nextCountries.uae?.isProtectorate) {
+      return { ...proj, active: false, unlocked: false };
+    }
+    if ((proj.id === 'gulf_causeway' || proj.id === 'gulf_causeway_abridged') &&
+      (!nextCountries.saudi?.isProtectorate || !nextCountries.qatar?.isProtectorate)) {
+      return { ...proj, active: false };
+    }
+    if ((proj.id === 'al_wahda_bridge' || proj.id === 'jubail_yanbu') && !nextCountries.saudi?.isProtectorate) {
+      return { ...proj, active: false };
+    }
+    if (proj.id === 'sudan_nile_canal' && !nextCountries.sudan?.isProtectorate) {
+      return { ...proj, active: false };
+    }
     if (!proj.active) return proj;
 
-    let step = 1.35 * pharaonicMult;
+    let step = 1.45 * pharaonicMult;
     if (proj.id === 'aswan_dam') step *= 1.1;
-    if (proj.id === 'arab_nukes' && state.foreignPolicy === 'aggressive_anti_imperialism') step *= 1.35;
-    if (proj.id !== 'arab_nukes') step *= heavyMult;
+    if (proj.id === 'arab_nukes') {
+      if (nextYear < 1966) step *= 0.6;
+      if (nextYear > 1970) step *= 1.3;
+      if (state.foreignPolicy === 'aggressive_anti_imperialism') step *= 1.35;
+    } else {
+      step *= heavyMult;
+    }
+    if (proj.id === 'gulf_causeway' && nextYear < 1967) step *= 0.65;
+    if (proj.id === 'gulf_causeway_abridged' && nextYear < 1982) step *= 0.6;
 
     const newProg = Math.min(100, Number((proj.progress + step).toFixed(1)));
     const justCompleted = newProg >= 100 && !proj.completed;
     if (justCompleted) {
       nextEgypt.prestige += proj.prestigeReward;
       if (proj.id === 'aswan_dam') {
-        nextFlags.push('aswan_completed_ready');
+        ensureFlag('aswan_completed_ready', true);
       } else if (proj.id === 'arab_nukes') {
         nextEgypt.traits = Array.from(new Set([...nextEgypt.traits, 'egyptian_nukes']));
+        ensureFlag('egyptian_nukes_ready', true);
         worldCol.push({
           id: `nukes-done-${nextTurn}`,
           column: 'world',
           actorFlag: '🇪🇬',
           text: 'UAR: Inshas Atomic Deterrent completed! (+350 Prestige)',
         });
+      } else if (proj.id === 'qattara_canal') {
+        ensureFlag('qattara_completed_ready', true);
+      } else if (proj.id === 'dubai_socialist_city') {
+        ensureFlag('dubai_completed_ready', true);
+      } else if (proj.id === 'gulf_causeway') {
+        ensureFlag('gulf_causeway_completed_ready', true);
+      } else if (proj.id === 'gulf_causeway_abridged') {
+        ensureFlag('gulf_abridged_completed_ready', true);
+      } else if (proj.id === 'al_wahda_bridge') {
+        // 95% chance bombed in the Straits of Tiran vs completed!
+        if (!nextFlags.includes('tiran_bridge_attacked_done') && Math.random() <= 0.95) {
+          ensureFlag('tiran_bridge_attacked_pending', true);
+        } else {
+          ensureFlag('tiran_bridge_completed_ready', true);
+        }
+      } else if (proj.id === 'jubail_yanbu') {
+        ensureFlag('jubail_yanbu_completed_ready', true);
+      } else if (proj.id === 'sudan_nile_canal') {
+        if (Math.random() <= 0.15) {
+          ensureFlag('nile_canal_doom_ready', true);
+        } else {
+          ensureFlag('nile_canal_done_ready', true);
+        }
       } else {
         nextEgypt.development = clamp(nextEgypt.development + 20, 0, 300);
         nextEgypt.baseIncome += 5;
@@ -1655,10 +3482,186 @@ export function advanceMonth(state: GameState): GameState {
         });
       }
     }
-    return { ...proj, progress: newProg, active: justCompleted ? false : proj.active, completed: justCompleted || proj.completed };
+    return {
+      ...proj,
+      progress: newProg,
+      active: justCompleted ? false : proj.active,
+      completed: justCompleted || proj.completed,
+    };
   });
 
-  // 3. Economic Development Tick
+  // 3. Timers & Ongoing Mega-Projects / Narrative Milestones
+  if (nextTimers.pro_american_locked_until && nextTimers.pro_american_locked_until > 0) {
+    nextTimers.pro_american_locked_until -= 1;
+  }
+  if (nextTimers.pro_soviet_locked_until && nextTimers.pro_soviet_locked_until > 0) {
+    nextTimers.pro_soviet_locked_until -= 1;
+  }
+
+  // Instrumentality USSR prestige drain (+10 prestige/turn to USSR)
+  if (nextFlags.includes('instrumentality_ussr')) {
+    ussrPrestige += 10;
+  }
+
+  // Qattara nuke excavation timer
+  if (nextFlags.includes('qattara_nuke_excavation_active') && !nextFlags.includes('qattara_completed_done')) {
+    nextTimers.qattara_nuke = (nextTimers.qattara_nuke ?? 24) - 1;
+    if (nextTimers.qattara_nuke <= 0) {
+      ensureFlag('qattara_nuke_excavation_active', false);
+      if (Math.random() <= 0.8 && !nextFlags.includes('qattara_fallout_delayed')) {
+        ensureFlag('qattara_fallout_delayed', true);
+        ensureFlag('qattara_nuke_delay_active', true);
+        nextTimers.qattara_delay = 12;
+        enemyCol.push({
+          id: `qat-fallout-${nextTurn}`,
+          column: 'enemy',
+          actorFlag: '☢️',
+          actionTag: 'FALLOUT',
+          text: 'Qattara Project: Radioactive fallout forces 12-month decontamination delay!',
+        });
+      } else {
+        ensureFlag('qattara_completed_ready', true);
+      }
+    }
+  }
+  if (nextFlags.includes('qattara_nuke_delay_active')) {
+    nextTimers.qattara_delay = (nextTimers.qattara_delay ?? 12) - 1;
+    if (nextTimers.qattara_delay <= 0) {
+      ensureFlag('qattara_nuke_delay_active', false);
+      ensureFlag('qattara_completed_ready', true);
+    }
+  }
+
+  // GMMRP, Libya Desalination, Nasr City, Thawra City/Dam, Haditha Dam, Algeria Ind, Green Dam, Arabian Canal
+  if (nextFlags.includes('gmmrp_active') && !nextFlags.includes('gmmrp_disaster')) {
+    nextTimers.gmmrp_elapsed = (nextTimers.gmmrp_elapsed ?? 0) + 1;
+    if (nextTimers.gmmrp_elapsed === 60 && nextCountries.libya) {
+      nextCountries.libya = {
+        ...nextCountries.libya,
+        wealth: upgradeWealth(nextCountries.libya.wealth, 1),
+        neglect: Math.max(0, nextCountries.libya.neglect - 15),
+      };
+      worldCol.push({
+        id: `gmmrp-5y-${nextTurn}`,
+        column: 'world',
+        actorFlag: '🇱🇾',
+        text: 'Libya: Great Man-Made River Phase I pumping water into Tripoli (+Wealth)',
+      });
+    }
+  }
+  if (nextFlags.includes('libya_desalination_active')) {
+    nextTimers.desal_elapsed = (nextTimers.desal_elapsed ?? 0) + 1;
+    if (nextTimers.desal_elapsed % 12 === 0 && nextTimers.desal_elapsed <= 60 && nextCountries.libya) {
+      nextCountries.libya = {
+        ...nextCountries.libya,
+        stability: clamp(nextCountries.libya.stability + 1, 1, 10),
+        neglect: Math.max(0, nextCountries.libya.neglect - 5),
+      };
+      nextEgypt.development = clamp(nextEgypt.development + 15, 0, 300);
+    }
+  }
+  if (nextFlags.includes('mecca_renovation_active') && !nextFlags.includes('mecca_renovation_done')) {
+    nextTimers.mecca_elapsed = (nextTimers.mecca_elapsed ?? 0) + 1;
+    if (nextTimers.mecca_elapsed % 24 === 0 && nextCountries.saudi) {
+      nextEgypt.baseIncome += 2;
+      nextEgypt.prestige += 30;
+      nextCountries.saudi = { ...nextCountries.saudi, neglect: Math.max(0, nextCountries.saudi.neglect - 10) };
+      if (nextTimers.mecca_elapsed >= 120) ensureFlag('mecca_renovation_done', true);
+    }
+  }
+  if (nextFlags.includes('thawra_city_active') && !nextFlags.includes('thawra_city_done')) {
+    nextTimers.thawra_city = (nextTimers.thawra_city ?? 0) + 1;
+    if (nextTimers.thawra_city >= 24 && nextCountries.iraq) {
+      ensureFlag('thawra_city_done', true);
+      nextCountries.iraq = { ...nextCountries.iraq, stability: clamp(nextCountries.iraq.stability + 2, 1, 10), neglect: Math.max(0, nextCountries.iraq.neglect - 20) };
+      nextEgypt.prestige += 100;
+    }
+  }
+  if (nextFlags.includes('nasr_city_active') && !nextFlags.includes('nasr_city_done')) {
+    nextTimers.nasr_city_elapsed = (nextTimers.nasr_city_elapsed ?? 0) + 1;
+    if (nextTimers.nasr_city_elapsed >= 120) {
+      ensureFlag('nasr_city_done', true);
+      nextEgypt.development = clamp(nextEgypt.development + 30, 0, 300);
+      nextEgypt.prestige += 200;
+    }
+  }
+  if (nextFlags.includes('thawra_dam_active') && !nextFlags.includes('thawra_dam_done')) {
+    nextTimers.thawra_dam = (nextTimers.thawra_dam ?? 0) + 1;
+    if (nextTimers.thawra_dam >= 60 && nextCountries.syria) {
+      ensureFlag('thawra_dam_done', true);
+      nextCountries.syria = { ...nextCountries.syria, wealth: upgradeWealth(nextCountries.syria.wealth, 1), stability: clamp(nextCountries.syria.stability + 2, 1, 10), neglect: Math.max(0, nextCountries.syria.neglect - 25) };
+      nextEgypt.prestige += 150;
+    }
+  }
+  if (nextFlags.includes('haditha_dam_active') && !nextFlags.includes('haditha_dam_done')) {
+    nextTimers.haditha_dam = (nextTimers.haditha_dam ?? 0) + 1;
+    if (nextTimers.haditha_dam >= 60 && nextCountries.iraq) {
+      ensureFlag('haditha_dam_done', true);
+      nextCountries.iraq = { ...nextCountries.iraq, wealth: upgradeWealth(nextCountries.iraq.wealth, 1), stability: clamp(nextCountries.iraq.stability + 2, 1, 10), neglect: Math.max(0, nextCountries.iraq.neglect - 25) };
+      nextEgypt.prestige += 150;
+    }
+  }
+  if (nextFlags.includes('algeria_ind_active') && !nextFlags.includes('algeria_ind_done')) {
+    nextTimers.algeria_ind = (nextTimers.algeria_ind ?? 0) + 1;
+    if (nextTimers.algeria_ind % 12 === 0 && nextCountries.algeria) {
+      nextCountries.algeria = { ...nextCountries.algeria, neglect: Math.max(0, nextCountries.algeria.neglect - 5) };
+      if (nextTimers.algeria_ind >= 72) {
+        ensureFlag('algeria_ind_done', true);
+        nextCountries.algeria = { ...nextCountries.algeria, wealth: upgradeWealth(nextCountries.algeria.wealth, 1), stability: clamp(nextCountries.algeria.stability + 2, 1, 10) };
+        nextEgypt.prestige += 150;
+      }
+    }
+  }
+  if (nextFlags.includes('green_dam_active') && !nextFlags.includes('green_dam_done')) {
+    nextTimers.green_dam = (nextTimers.green_dam ?? 0) + 1;
+    if (nextTimers.green_dam >= 60 && nextCountries.algeria) {
+      ensureFlag('green_dam_done', true);
+      nextCountries.algeria = { ...nextCountries.algeria, stability: clamp(nextCountries.algeria.stability + 2, 1, 10), neglect: Math.max(0, nextCountries.algeria.neglect - 20) };
+      nextEgypt.prestige += 120;
+    }
+  }
+  if (nextFlags.includes('arabian_canal_active') && !nextFlags.includes('arabian_canal_done')) {
+    nextTimers.arabian_canal_elapsed = (nextTimers.arabian_canal_elapsed ?? 0) + 1;
+    if (nextTimers.arabian_canal_elapsed >= 60) {
+      ensureFlag('arabian_canal_done_ready', true);
+    }
+  }
+
+  // Nasser Deterioration / Policy Death v8 timers & USA 1967 wait timer
+  if (nextFlags.includes('infitah_doom_done')) {
+    nextTimers.infitah_nasser_doom_timer = (nextTimers.infitah_nasser_doom_timer ?? 0) + 1;
+    if (nextTimers.infitah_nasser_doom_timer >= 24 && !nextFlags.includes('nasser_passed')) {
+      ensureFlag('nasser_death_v8_ready', true);
+    }
+  }
+  if (nextFlags.includes('blood_on_the_nile_done')) {
+    nextTimers.blood_on_nile_timer = (nextTimers.blood_on_nile_timer ?? 0) + 1;
+    if (nextTimers.blood_on_nile_timer >= 12 && !nextFlags.includes('nasser_passed')) {
+      ensureFlag('nasser_death_v8_ready', true);
+    }
+  }
+  if (nextFlags.includes('nakba_usa_month2_wait')) {
+    nextTimers.nakba_usa_wait = (nextTimers.nakba_usa_wait ?? 0) + 1;
+    if (nextTimers.nakba_usa_wait >= 2) {
+      ensureFlag('nakba_usa_month2_wait', false);
+      const recoverProb = clamp(0.25 + (nextEgypt.militaryCompetence - 3) * 0.08, 0.15, 0.8);
+      ensureFlag(Math.random() <= recoverProb ? 'barakah_usa_2_pending' : 'naksa_usa_pending', true);
+    }
+  }
+
+  // Hamas monthly strength growth (Stages IV & V)
+  if (
+    nextFlags.includes('hamas_founded') &&
+    (nextFlags.includes('islamist_stage_4') || nextFlags.includes('islamist_stage_5')) &&
+    nextCountries.israel
+  ) {
+    const list = getCountryGuerrillas(nextCountries.israel).map((g) =>
+      g.id === 'hamas' ? { ...g, strength: Math.min(g.maxStrength, g.strength + 1) } : g
+    );
+    nextCountries.israel = syncCountryGuerrillas(nextCountries.israel, list);
+  }
+
+  // 4. Economic Development Tick & Policy Flavor Telexes
   if (state.economicPolicy === 'land_redistribution' && nextTurn % 3 === 0) {
     nextEgypt.development = clamp(nextEgypt.development + 1, 0, 300);
   } else if (state.economicPolicy === 'heavy_industry') {
@@ -1667,6 +3670,12 @@ export function advanceMonth(state: GameState): GameState {
       0,
       300
     );
+    if (Math.random() < 0.25) {
+      const h = TELEX_POOLS.policyFlavor.heavyInd[Math.floor(Math.random() * TELEX_POOLS.policyFlavor.heavyInd.length)];
+      nextEgypt.prestige += h.prestige;
+      if (h.key === 'industrializationsuccess') nextEgypt.development = clamp(nextEgypt.development + 20, 0, 300);
+      worldCol.push({ id: `hi-${nextTurn}`, column: 'world', actorFlag: '🇪🇬', text: `Egypt${h.textSuffix}` });
+    }
   } else if (state.economicPolicy === 'light_industry') {
     nextEgypt.development = clamp(
       nextEgypt.development + (state.foreignPolicy === 'pro_american' ? 1 : 0.5),
@@ -1679,16 +3688,43 @@ export function advanceMonth(state: GameState): GameState {
       0,
       300
     );
+  } else if (state.economicPolicy === 'extractive_economy') {
+    nextTimers.extractive_months = (nextTimers.extractive_months ?? 0) + 1;
+    // Oil discovery milestones (Qatar 4yr / Oman 8yr / Egypt 10yr / Syria 12yr / Sudan 14yr)
+    if (nextTimers.extractive_months === 48 && nextCountries.qatar) {
+      nextCountries.qatar = { ...nextCountries.qatar, isOilProducer: true };
+    } else if (nextTimers.extractive_months === 96 && nextCountries.oman) {
+      nextCountries.oman = { ...nextCountries.oman, isOilProducer: true };
+    } else if (nextTimers.extractive_months === 120) {
+      nextEgypt.oilIncome += 5;
+    } else if (nextTimers.extractive_months === 144 && nextCountries.syria) {
+      nextCountries.syria = { ...nextCountries.syria, isOilProducer: true };
+    } else if (nextTimers.extractive_months === 168 && nextCountries.sudan) {
+      nextCountries.sudan = { ...nextCountries.sudan, isOilProducer: true };
+    }
   }
 
-  // 4. Yearly January Ticks (Popularity decay, Third World score, Policy impacts)
+  // Sudan Arab Breadbasket monthly harvest/refinery events
+  if (nextFlags.includes('arab_breadbasket_active') && nextCountries.sudan?.isProtectorate && Math.random() < 0.4) {
+    const sb = TELEX_POOLS.sudanBreadbasket[Math.floor(Math.random() * TELEX_POOLS.sudanBreadbasket.length)];
+    nextEgypt.budget += sb.budget;
+    nextEgypt.prestige += sb.prestige;
+    nextEgypt.development = clamp(nextEgypt.development + sb.dev, 0, 300);
+    worldCol.push({ id: `sb-${nextTurn}`, column: 'world', actorFlag: sb.flag, text: sb.text });
+  }
+
+  // 5. Yearly January Ticks (Popularity decay, Third World score, Policy impacts, Extractive Oil Investments)
   if (nextMonth === 1) {
-    let popDelta = -2; // Base decay
+    let popDelta = -2;
     if (nextEgypt.traits.includes('suez_occupied')) popDelta -= 5;
     if (nextEgypt.traits.includes('sinai_occupied')) popDelta -= 3;
     if (state.societyPolicy === 'militarized_society') popDelta -= 1;
     if (state.societyPolicy === 'garden_of_socialism') popDelta += 3;
-    if (state.societyPolicy === 'islamist_concessions') popDelta -= 2;
+    if (state.societyPolicy === 'islamist_concessions') {
+      if (nextFlags.includes('islamist_stage_5')) popDelta -= 8;
+      else if (nextFlags.includes('islamist_stage_4') || nextFlags.includes('islamist_stage_3')) popDelta -= 4;
+      else popDelta -= 2;
+    }
     if (state.societyPolicy === 'dying_dream') popDelta -= 5;
     if (state.economicPolicy === 'land_redistribution') popDelta += 4;
     if (state.economicPolicy === 'infitah') popDelta -= 3;
@@ -1702,10 +3738,24 @@ export function advanceMonth(state: GameState): GameState {
     nextEgypt.thirdWorldScore = clamp(nextEgypt.thirdWorldScore + twDelta, -10, 10);
 
     // Ikhwan drift
-    if (nextEgypt.popularity >= 75 && nextEgypt.ikhwanStrength > 0) {
+    if (state.societyPolicy === 'islamist_concessions') {
+      if (nextFlags.includes('islamist_stage_5')) nextEgypt.ikhwanStrength = Math.min(20, nextEgypt.ikhwanStrength + 5);
+      else if (nextFlags.includes('islamist_stage_4')) nextEgypt.ikhwanStrength = Math.min(20, nextEgypt.ikhwanStrength + 4);
+      else if (nextFlags.includes('islamist_stage_3')) nextEgypt.ikhwanStrength = Math.min(20, nextEgypt.ikhwanStrength + 2);
+    } else if (nextEgypt.popularity >= 75 && nextEgypt.ikhwanStrength > 0) {
       nextEgypt.ikhwanStrength = Math.max(0, nextEgypt.ikhwanStrength - 1);
     } else if (nextEgypt.popularity < 45) {
       nextEgypt.ikhwanStrength = Math.min(20, nextEgypt.ikhwanStrength + 1);
+    }
+    if (state.societyPolicy === 'dying_dream') {
+      nextEgypt.ikhwanStrength = Math.min(20, nextEgypt.ikhwanStrength + 3);
+    }
+    if (state.economicPolicy === 'economic_stagnation') {
+      nextEgypt.ikhwanStrength = Math.min(20, nextEgypt.ikhwanStrength + 5);
+    }
+
+    if (state.economicPolicy === 'extractive_economy' && nextFlags.includes('extractive_economy_unlocked')) {
+      ensureFlag('extractive_january_due', true);
     }
 
     worldCol.push({
@@ -1718,51 +3768,111 @@ export function advanceMonth(state: GameState): GameState {
     });
   }
 
-  // 5. UAR Provincial Neglect Ticks
+  // 6. UAR Provincial Neglect & Cherished Ticks
   const protectorates = Object.values(nextCountries).filter((c) => c.isProtectorate);
+  ensureFlag('uar_3_protectorates', protectorates.length >= 3);
   if (protectorates.length >= 3) {
-    if (!nextFlags.includes('uar_3_protectorates')) nextFlags.push('uar_3_protectorates');
+    // Track regional protectorate timers
+    if (nextCountries.iraq?.isProtectorate) nextTimers.iraq_prot = (nextTimers.iraq_prot ?? 0) + 1;
+    if (nextCountries.saudi?.isProtectorate) nextTimers.saudi_prot = (nextTimers.saudi_prot ?? 0) + 1;
+    if (nextCountries.libya?.isProtectorate || nextCountries.algeria?.isProtectorate) {
+      nextTimers.maghreb_prot = (nextTimers.maghreb_prot ?? 0) + 1;
+    }
+
     for (const p of protectorates) {
       const stabMod = p.stability <= 3 ? 3 : p.stability <= 5 ? 1 : p.stability >= 8 ? -1 : 0;
       const wealthMod = p.wealth === 'Third World' ? 2 : p.wealth === 'Developing' ? 1 : p.wealth === 'Wealthy' ? -1 : 0;
       const popMod = nextEgypt.popularity >= 75 ? -1 : nextEgypt.popularity <= 25 ? 1 : 0;
-      const newNeglect = clamp(p.neglect + 1 + stabMod + wealthMod + popMod, 0, 100);
-      nextCountries[p.id] = { ...p, neglect: newNeglect };
+      const stagMod = state.economicPolicy === 'economic_stagnation' ? 2 : 0;
+      const newNeglect = clamp(p.neglect + 1 + stabMod + wealthMod + popMod + stagMod, 0, 100);
+      nextCountries[p.id] = { ...nextCountries[p.id], neglect: newNeglect };
 
-      if (newNeglect >= 95 && getCountryGuerrillas(p).length === 0) {
-        const sepGuerrilla: GuerrillaGroup = {
-          id: `${p.id}_sep_${nextTurn}`,
-          name: `Liberation Front of ${p.name}`,
-          flag: p.flag,
-          strength: 3,
-          maxStrength: 6,
-          alignment: 'Separatist',
-          relationWithEgypt: -60,
-          relationWithUSA: 20,
-          relationWithUSSR: 0,
-          traits: ['Rural Guerrilla', 'Separatist'],
-        };
-        nextCountries[p.id] = syncCountryGuerrillas(
-          { ...nextCountries[p.id], neglect: 50 },
-          [sepGuerrilla]
-        );
-        nextEgypt.prestige = Math.max(0, nextEgypt.prestige - 25);
-        enemyCol.push({
-          id: `sep-${p.id}-${nextTurn}`,
-          column: 'enemy',
-          actorFlag: p.flag,
-          actionTag: 'REVOLT',
-          text: `${p.name}: separatists rise amid neglect! (Prestige -25)`,
-        });
+      if (newNeglect >= 75 && Math.random() < 0.35) {
+        if (newNeglect >= 95 && getCountryGuerrillas(p).length === 0) {
+          let revoltName = `Liberation Front of ${p.name}`;
+          let revoltText = TELEX_POOLS.neglect.revoltSeparatist;
+          if (p.id === 'iraq' && Math.random() < 0.5) {
+            revoltName = 'Kurdish Peshmerga';
+            revoltText = TELEX_POOLS.neglect.revoltKurds;
+          } else if (p.id === 'sudan' && Math.random() < 0.5) {
+            revoltName = 'Anyanya Insurgents';
+            revoltText = TELEX_POOLS.neglect.revoltSouthSudan;
+          } else if ((p.id === 'algeria' || p.id === 'morocco') && Math.random() < 0.45) {
+            revoltName = 'Kabyle / Berber Front';
+            revoltText = TELEX_POOLS.neglect.revoltBerbers;
+          } else if (p.id === 'lebanon' && Math.random() < 0.5) {
+            revoltName = 'Maronite Kataeb Militia';
+            revoltText = TELEX_POOLS.neglect.revoltMaronites;
+          } else if ((p.id === 'saudi' || p.id === 'libya' || p.id === 'north_yemen') && Math.random() < 0.4) {
+            revoltName = `Tribal Opposition of ${p.name}`;
+            revoltText = TELEX_POOLS.neglect.revoltTribal;
+          }
+          const sepGuerrilla: GuerrillaGroup = {
+            id: `${p.id}_sep_${nextTurn}`,
+            name: revoltName,
+            flag: p.flag,
+            strength: 3,
+            maxStrength: 6,
+            alignment: 'Separatist',
+            relationWithEgypt: -60,
+            relationWithUSA: 20,
+            relationWithUSSR: 0,
+            traits: ['Rural Guerrilla', 'Separatist'],
+          };
+          nextCountries[p.id] = syncCountryGuerrillas(
+            { ...nextCountries[p.id], neglect: 55 },
+            [sepGuerrilla]
+          );
+          nextEgypt.prestige = Math.max(0, nextEgypt.prestige - 25);
+          enemyCol.push({
+            id: `sep-${p.id}-${nextTurn}`,
+            column: 'enemy',
+            actorFlag: p.flag,
+            actionTag: 'REVOLT',
+            text: `${p.name}${revoltText}`,
+          });
+        } else if (newNeglect >= 90) {
+          const n90 = TELEX_POOLS.neglect.over90[Math.floor(Math.random() * TELEX_POOLS.neglect.over90.length)];
+          if (n90.key === 'neglected5') nextEgypt.prestige = Math.max(0, nextEgypt.prestige - 10);
+          if (n90.key === 'neglected6') nextEgypt.budget -= 5;
+          if (n90.key === 'neglected14') nextEgypt.development = Math.max(0, nextEgypt.development - 10);
+          enemyCol.push({ id: `neg90-${p.id}-${nextTurn}`, column: 'enemy', actorFlag: p.flag, actionTag: 'NEGLECT', text: `${p.name}${n90.textSuffix}` });
+        } else if (newNeglect >= 80) {
+          const n80 = TELEX_POOLS.neglect.over80[Math.floor(Math.random() * TELEX_POOLS.neglect.over80.length)];
+          if (n80.key === 'neglected1') nextCountries[p.id].stability = clamp(nextCountries[p.id].stability - 1, 1, 10);
+          if (n80.key === 'neglected3') nextEgypt.development = Math.max(0, nextEgypt.development - 5);
+          enemyCol.push({ id: `neg80-${p.id}-${nextTurn}`, column: 'enemy', actorFlag: p.flag, actionTag: 'NEGLECT', text: `${p.name}${n80.textSuffix}` });
+        } else {
+          const n75 = TELEX_POOLS.neglect.over75[Math.floor(Math.random() * TELEX_POOLS.neglect.over75.length)];
+          if (n75.key === 'neglected2') nextEgypt.popularity = clamp(nextEgypt.popularity - 1, 0, 100);
+          if (n75.key === 'neglected4') nextEgypt.prestige = Math.max(0, nextEgypt.prestige - 5);
+          enemyCol.push({ id: `neg75-${p.id}-${nextTurn}`, column: 'enemy', actorFlag: p.flag, actionTag: 'NEGLECT', text: `${p.name}${n75.textSuffix}` });
+        }
+      } else if (newNeglect <= 25 && Math.random() < 0.25) {
+        if (newNeglect === 0) {
+          const c0 = TELEX_POOLS.cherished.at0[Math.floor(Math.random() * TELEX_POOLS.cherished.at0.length)];
+          if (c0.key === 'cherished4') nextCountries[p.id].stability = clamp(nextCountries[p.id].stability + 2, 1, 10);
+          worldCol.push({ id: `ch0-${p.id}-${nextTurn}`, column: 'world', actorFlag: p.flag, text: `${p.name}${c0.textSuffix}` });
+        } else if (newNeglect <= 10) {
+          const c10 = TELEX_POOLS.cherished.below10[Math.floor(Math.random() * TELEX_POOLS.cherished.below10.length)];
+          if (c10.key === 'cherished1') nextCountries[p.id].stability = clamp(nextCountries[p.id].stability + 1, 1, 10);
+          worldCol.push({ id: `ch10-${p.id}-${nextTurn}`, column: 'world', actorFlag: p.flag, text: `${p.name}${c10.textSuffix}` });
+        } else {
+          const c25 = TELEX_POOLS.cherished.below25[Math.floor(Math.random() * TELEX_POOLS.cherished.below25.length)];
+          if (c25.key === 'cherished2') nextEgypt.popularity = clamp(nextEgypt.popularity + 1, 0, 100);
+          if (c25.key === 'cherished3') nextEgypt.prestige += 5;
+          worldCol.push({ id: `ch25-${p.id}-${nextTurn}`, column: 'world', actorFlag: p.flag, text: `${p.name}${c25.textSuffix}` });
+        }
       }
     }
   }
 
-  // 6. Suez War Ticks
+  // 7. Suez War Ticks
   let suezWarActive = state.suezWarActive;
   let enemyForces = state.enemyForces;
   if (suezWarActive) {
-    const egyptRoll = Math.random() + (nextFlags.includes('prc_volunteers_active') ? 0.15 : 0) + nextEgypt.militaryCompetence * 0.04;
+    const egyptRoll =
+      Math.random() + (nextFlags.includes('prc_volunteers_active') ? 0.15 : 0) + nextEgypt.militaryCompetence * 0.04;
     if (egyptRoll >= 0.55) {
       const loss = 2 + Math.floor(Math.random() * 3);
       enemyForces = Math.max(0, enemyForces - loss);
@@ -1789,12 +3899,12 @@ export function advanceMonth(state: GameState): GameState {
       });
     }
     if (enemyForces <= 0) {
-      nextFlags.push('suez_military_victory_ready');
+      ensureFlag('suez_military_victory_ready', true);
       suezWarActive = false;
     }
   }
 
-  // 7. Superpower Cold War AI & Regional Telexes
+  // 8. Superpower Cold War AI & Regional Telexes
   const aiTargets = Object.values(nextCountries).filter(
     (c) => c.id !== 'usa' && c.id !== 'ussr' && c.id !== 'egypt'
   );
@@ -1858,9 +3968,29 @@ export function advanceMonth(state: GameState): GameState {
   worldCol.push({ id: `gl-1-${nextTurn}`, column: 'world', actorFlag: g1.flag, text: g1.text });
   worldCol.push({ id: `gl-2-${nextTurn}`, column: 'world', actorFlag: g2.flag, text: g2.text });
 
-  // Sudden Death Popularity 0 check
+  // 9. Update Dynamic Condition Flags
+  ensureFlag('is_month_july', nextMonth === 7);
+  ensureFlag('saudi_is_monarchy', nextCountries.saudi?.government === 'Monarchy');
+  ensureFlag('libya_is_monarchy', nextCountries.libya?.government === 'Monarchy');
+  ensureFlag('uae_chaotic_stability', Boolean(nextCountries.uae?.isProtectorate && nextCountries.uae.stability <= 3));
+  ensureFlag('iran_relations_very_bad', (nextCountries.iran?.relationWithEgypt ?? 0) <= -50);
+  ensureFlag('iraq_6mo_in_uar', (nextTimers.iraq_prot ?? 0) >= 6);
+  ensureFlag('saudi_1yr_in_uar', (nextTimers.saudi_prot ?? 0) >= 12);
+  ensureFlag('maghreb_sahel_1yr_in_uar', (nextTimers.maghreb_prot ?? 0) >= 12);
+  if (nextYear > 1968 || (nextYear === 1968 && nextMonth >= 8)) {
+    ensureFlag('prague_spring_occurred', true);
+  }
+  const hasArabicColony = ['algeria', 'tunisia', 'morocco', 'south_yemen', 'oman', 'qatar', 'uae', 'kuwait', 'mauritania']
+    .some((id) => nextCountries[id]?.government === 'Colony');
+  ensureFlag('arabic_colonies_gone', !hasArabicColony);
+  if (state.societyPolicy === 'garden_of_socialism' && protectorates.length >= 2) {
+    ensureFlag('overgrown_garden_eligible', true);
+  }
+  if (state.foreignPolicy === 'pro_american' && state.turn >= 6 && (nextCountries.usa?.relationWithEgypt ?? 0) >= 0) {
+    ensureFlag('shuttle_diplomacy_eligible', true);
+  }
   if (nextEgypt.popularity <= 0 && !nextFlags.includes('nasser_passed')) {
-    nextFlags.push('zero_popularity_coup');
+    ensureFlag('zero_popularity_coup', true);
   }
 
   let nextState: GameState = {
@@ -1877,6 +4007,7 @@ export function advanceMonth(state: GameState): GameState {
     egypt: nextEgypt,
     countries: nextCountries,
     flags: Array.from(new Set(nextFlags)),
+    timers: nextTimers,
     foreignPolicyMonths: state.foreignPolicyMonths + 1,
     societyPolicyMonths: state.societyPolicyMonths + 1,
     economicPolicyMonths: state.economicPolicyMonths + 1,
@@ -1891,17 +4022,40 @@ export function advanceMonth(state: GameState): GameState {
 
   nextState = checkSphereMilestones(nextState);
 
-  // Check eligible HistoricalEvent
-  const eligible = EGYPT_EVENTS.find((ev) => isEventEligible(ev, nextState));
-  if (eligible) {
+  const monthBudgetCap = getBudgetCap(nextState);
+  if (nextState.egypt.budget > monthBudgetCap) {
+    const absorbed = nextState.egypt.budget - monthBudgetCap;
+    const inflItem: MonthlyActivity = {
+      id: `infl-${nextTurn}`,
+      column: 'world',
+      actorFlag: '🇪🇬',
+      text: `Inflation absorbs $${absorbed} in reserves above Egypt’s $${monthBudgetCap} treasury ceiling`,
+    };
     nextState = {
       ...nextState,
-      activeEvent: eligible,
-      triggeredEventIds: [...nextState.triggeredEventIds, eligible.id],
+      egypt: { ...nextState.egypt, budget: monthBudgetCap },
+      monthlyReport: [inflItem, ...nextState.monthlyReport],
+      tickerItems: [inflItem, ...nextState.tickerItems].slice(0, 3),
     };
   }
 
-  // End of Scenario Date check
+  // 10. Collect All Eligible Historical Events into Event Queue
+  const eligibleEvents = EGYPT_EVENTS.filter((ev) => isEventEligible(ev, nextState));
+  if (eligibleEvents.length > 0) {
+    const [first, ...rest] = eligibleEvents;
+    const triggered =
+      first.id === 'evt_oil_investments'
+        ? nextState.triggeredEventIds
+        : [...nextState.triggeredEventIds, first.id];
+    nextState = {
+      ...nextState,
+      activeEvent: first,
+      eventQueue: [...(nextState.eventQueue ?? []), ...rest],
+      triggeredEventIds: triggered,
+    };
+  }
+
+  // 11. End of Scenario Date check
   const currYM = nextYear * 12 + nextMonth;
   const endYM = scenario.endYear * 12 + scenario.endMonth;
   if (currYM > endYM && !nextState.outcome && !nextState.activeEvent) {

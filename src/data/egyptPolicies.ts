@@ -297,6 +297,18 @@ export const INITIAL_RND_PROJECTS: RnDProject[] = [
     prestigeReward: 500,
   },
   {
+    id: 'gulf_causeway_abridged',
+    title: 'Gamal Abdel Nasser Causeway',
+    description:
+      "Completing this project will not only grant prestige, but also grants 5 popularity, 25 development points to both Arabia and Qatar, increase their stability by 1 and decrease their neglect by 15.<br>\nThis project is only available as long as both Arabia and Qatar are part of the UAR. <br> <br>\n\nPrestige when reached: 200 <br> <br>\n\nThis R&D's progress will be slower before: 1982 <br>\nThis R&D's progress will be faster after: 1986",
+    progress: 0,
+    monthlyCost: 5,
+    active: false,
+    unlocked: false,
+    completed: false,
+    prestigeReward: 200,
+  },
+  {
     id: 'al_wahda_bridge',
     title: 'Al-Wahda Bridge',
     description:
