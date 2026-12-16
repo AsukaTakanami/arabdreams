@@ -111,7 +111,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
         {/* Centered Red Ribbon Title */}
         <div className="absolute inset-0 flex flex-col items-center justify-center px-4 text-center">
           <span className="font-serif italic text-base sm:text-lg text-[#f7ebd2] drop-shadow mb-1">
-            Nasserist Republic · Minor Power Expansion
+            From the rebellious Gulf · To the roaring ocean
           </span>
           <div className="bg-[#c63527] border border-[#f2c48d]/40 px-8 py-2.5 shadow-xl transform -skew-x-6">
             <h1 className="font-display text-3xl sm:text-5xl font-bold tracking-wider text-[#fdf6e7] skew-x-6 uppercase">
