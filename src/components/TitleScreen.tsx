@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
+import { ExternalLink } from 'lucide-react';
 import { EGYPT_SCENARIOS } from '../data/egyptScenarios';
 import { CampaignRecord, DifficultyLevel } from '../types/game';
+import { CountryFlag } from './CountryFlag';
 import { FormattedGameText } from './FormattedGameText';
 
 interface TitleScreenProps {
@@ -130,9 +132,17 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
               Playable Nation (Minor Power)
             </h2>
             <div className="inline-flex items-center gap-3 px-4 py-2.5 bg-[#1b140f] border border-[#8e6e46] rounded-sm">
-              <span className="text-2xl" role="img" aria-label="Egypt flag">
-                🇪🇬
-              </span>
+              <CountryFlag
+                countryId="egypt"
+                flagVariant={
+                  activeScenario.initialFlags.includes('uar_formed') ||
+                  activeScenario.initialEgypt.nationName === 'United Arab Republic'
+                    ? 'uar'
+                    : 'egypt_republic'
+                }
+                alt={`${activeScenario.initialEgypt.nationName} flag`}
+                size="lg"
+              />
               <div>
                 <div className="font-display text-base font-semibold text-[#f5f1e8] tracking-wide">
                   {activeScenario.initialEgypt.nationName.toUpperCase()}
@@ -308,6 +318,74 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
           </div>
         </section>
       </main>
+
+      {/* Credits, Original Game & Inspiration Section */}
+      <section
+        aria-label="Credits and Original Game Attribution"
+        className="border-t border-[#3a2a1e] bg-[#1b140f]/95 px-6 py-6"
+      >
+        <div className="max-w-[1280px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <div className="lg:col-span-7 space-y-2.5">
+            <h2 className="font-display text-base font-bold tracking-wider text-[#fbbf24] uppercase">
+              Credits &amp; Inspiration
+            </h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs leading-relaxed text-[#dfd6c3]">
+              <div className="border border-[#3d2e22] bg-[#140f0b] px-3.5 py-2.5">
+                <div className="font-display uppercase tracking-wider text-[#f2eee4] mb-0.5">
+                  Writing
+                </div>
+                <p className="text-[#c7b99e]">
+                  Asuka — all original narrative, event writing, and historical scenario text, aside
+                  from passages that explicitly state they belong to someone else.
+                </p>
+              </div>
+              <div className="border border-[#3d2e22] bg-[#140f0b] px-3.5 py-2.5">
+                <div className="font-display uppercase tracking-wider text-[#f2eee4] mb-0.5">
+                  Major Inspiration
+                </div>
+                <p className="text-[#c7b99e]">
+                  Maestro Cinetik — creator of{' '}
+                  <span className="text-[#f2eee4] font-medium">Cold War II</span>, the foundational
+                  inspiration for this project, built with the developer’s express blessing.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="lg:col-span-5 flex flex-col sm:flex-row lg:flex-col xl:flex-row gap-3 lg:justify-end">
+            <a
+              href="https://store.steampowered.com/app/3204120"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-[#1b2838] hover:bg-[#2a3f5a] border border-[#66c0f4]/60 text-[#f2eee4] font-display text-xs tracking-wider uppercase transition-colors shadow"
+            >
+              <span>Play Cold War II on Steam</span>
+              <ExternalLink className="w-3.5 h-3.5 text-[#66c0f4] shrink-0" />
+            </a>
+            <a
+              href="https://www.patreon.com/maestrocinetik"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-[#2a1714] hover:bg-[#3d201c] border border-[#ff424d]/65 text-[#f2eee4] font-display text-xs tracking-wider uppercase transition-colors shadow"
+            >
+              <span>Maestro Cinetik Patreon</span>
+              <ExternalLink className="w-3.5 h-3.5 text-[#ff767d] shrink-0" />
+            </a>
+          </div>
+        </div>
+      </section>
+
+      {/* Bottom Studio Attribution & Rights Notice */}
+      <footer className="bg-[#120d0a] border-t border-[#2e2118] px-6 py-4 text-center space-y-1">
+        <div className="font-display text-xs tracking-widest uppercase text-[#e5dcc5]">
+          A project of Asuka-Takanami Games
+        </div>
+        <p className="font-mono text-[11px] text-[#9e917b] max-w-4xl mx-auto leading-relaxed">
+          All rights to third-party materials—including archival photographs, leader portraits,
+          flags, emblems, trademarks, and referenced artwork—belong exclusively to their respective
+          current owners.
+        </p>
+      </footer>
     </div>
   );
 };

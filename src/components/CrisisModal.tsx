@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { getBudgetCap } from '../engine/gameEngine';
 import { EventChoice, GameState, HistoricalEvent } from '../types/game';
+import { CountryFlag } from './CountryFlag';
 import { FormattedGameText } from './FormattedGameText';
 
 interface CrisisModalProps {
@@ -289,13 +290,22 @@ export const CrisisModal: React.FC<CrisisModalProps> = ({
       aria-labelledby="cw-event-title"
     >
       <div className="my-auto w-full flex flex-col items-center">
-        {/* Centered Tall Condensed Uppercase Title */}
-        <h2
-          id="cw-event-title"
-          className="font-display text-3xl sm:text-4xl font-bold tracking-wider text-[#f5f1e8] uppercase text-center mb-6 drop-shadow max-w-4xl"
-        >
-          <FormattedGameText text={activeTitle} state={state} />
-        </h2>
+        {/* Centered Tall Condensed Uppercase Title with Active National Flag */}
+        <div className="flex items-center justify-center gap-4 mb-6 max-w-4xl">
+          <CountryFlag
+            countryId="egypt"
+            flagVariant={state.egypt.flagVariant}
+            state={state}
+            alt={state.egypt.nationName}
+            size="lg"
+          />
+          <h2
+            id="cw-event-title"
+            className="font-display text-3xl sm:text-4xl font-bold tracking-wider text-[#f5f1e8] uppercase text-center drop-shadow"
+          >
+            <FormattedGameText text={activeTitle} state={state} />
+          </h2>
+        </div>
 
         {/* 2-Column Cold War II Event Body */}
         <div className="max-w-5xl w-full grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X } from 'lucide-react';
+import { ExternalLink, X } from 'lucide-react';
 import { GameState } from '../types/game';
 
 interface RulesModalProps {
@@ -61,6 +61,47 @@ export const RulesModal: React.FC<RulesModalProps> = ({ onClose }) => {
             <p className="text-xs text-[#b5bec9]">
               Foreign, Society, and Economic Policies run on 12-month cycles (24 months & 500 Prestige to escape Deep State, Dying Dream, or Economic Stagnation fail-states). Once the Aswan High Dam begins, keep it funded in R&D or Popularity will bleed every month.
             </p>
+          </div>
+
+          <div className="pt-3 border-t border-[#2b3442] space-y-2.5">
+            <h3 className="font-display text-base font-semibold text-[#fbbf24] uppercase">
+              5. Credits, Inspiration &amp; Original Game
+            </h3>
+            <div className="text-xs text-[#cbd2dc] space-y-1">
+              <div>
+                <span className="text-[#f2eee4] font-semibold">Writing:</span> Asuka (aside from
+                where the text explicitly states it belongs to someone else).
+              </div>
+              <div>
+                <span className="text-[#f2eee4] font-semibold">Major Inspiration:</span> Maestro
+                Cinetik, developer of <span className="italic">Cold War II</span> (created with his
+                blessing).
+              </div>
+            </div>
+            <div className="flex flex-wrap gap-2.5 pt-1">
+              <a
+                href="https://store.steampowered.com/app/3204120"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#1b2838] hover:bg-[#2a3f5a] border border-[#66c0f4]/60 text-xs font-display tracking-wider uppercase text-[#f2eee4]"
+              >
+                <span>Cold War II on Steam</span>
+                <ExternalLink className="w-3.5 h-3.5 text-[#66c0f4]" />
+              </a>
+              <a
+                href="https://www.patreon.com/maestrocinetik"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#2a1714] hover:bg-[#3d201c] border border-[#ff424d]/65 text-xs font-display tracking-wider uppercase text-[#f2eee4]"
+              >
+                <span>Maestro Cinetik Patreon</span>
+                <ExternalLink className="w-3.5 h-3.5 text-[#ff767d]" />
+              </a>
+            </div>
+            <div className="pt-2 text-[11px] font-mono text-[#8f9cab]">
+              A project of Asuka-Takanami Games · All rights to third-party images, portraits,
+              flags, trademarks, and referenced assets belong to their current owners.
+            </div>
           </div>
         </div>
       </div>

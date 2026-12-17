@@ -1,6 +1,7 @@
 import React from 'react';
 import { X } from 'lucide-react';
 import { GameState } from '../types/game';
+import { CountryFlag } from './CountryFlag';
 
 interface WorldStatusModalProps {
   state: GameState;
@@ -46,8 +47,20 @@ export const WorldStatusModal: React.FC<WorldStatusModalProps> = ({ state, onClo
               Prestige This Month
             </span>
             <div className="flex items-center gap-2 font-mono text-sm tabular-nums">
-              <span>🇪🇬</span>
-              <span className="font-display text-[#f2eee4]">EGYPT</span>
+              <CountryFlag
+                countryId="egypt"
+                flagVariant={state.egypt.flagVariant}
+                state={state}
+                alt={state.egypt.nationName}
+                size="sm"
+              />
+              <span className="font-display text-[#f2eee4]">
+                {state.egypt.nationName === 'United Arab Republic'
+                  ? 'UAR'
+                  : state.egypt.nationName === 'Federation of Arab Republics'
+                    ? 'FAR'
+                    : 'EGYPT'}
+              </span>
               <span className="text-[#f5f1e8] font-bold">{state.egypt.prestige}</span>
               <span
                 className={
@@ -58,7 +71,7 @@ export const WorldStatusModal: React.FC<WorldStatusModalProps> = ({ state, onClo
               </span>
             </div>
             <div className="flex items-center gap-2 font-mono text-sm tabular-nums">
-              <span>🇺🇸</span>
+              <CountryFlag countryId="usa" state={state} alt="United States" size="sm" />
               <span className="font-display text-[#f2eee4]">UNITED STATES</span>
               <span className="text-[#f5f1e8] font-bold">{state.usaPrestige}</span>
               <span className="text-[#7da7e8]">
@@ -66,7 +79,7 @@ export const WorldStatusModal: React.FC<WorldStatusModalProps> = ({ state, onClo
               </span>
             </div>
             <div className="flex items-center gap-2 font-mono text-sm tabular-nums">
-              <span>🇷🇺</span>
+              <CountryFlag countryId="ussr" state={state} alt="Soviet Union" size="sm" />
               <span className="font-display text-[#f2eee4]">USSR</span>
               <span className="text-[#f5f1e8] font-bold">{state.ussrPrestige}</span>
               <span className="text-[#e07a7a]">
@@ -101,14 +114,28 @@ export const WorldStatusModal: React.FC<WorldStatusModalProps> = ({ state, onClo
               ) : (
                 enemyItems.map((item) => (
                   <div key={item.id} className="flex items-center gap-3 text-sm text-[#e6e2d8]">
-                    <span className="text-lg shrink-0">{item.actorFlag}</span>
+                    <CountryFlag
+                      countryId={item.actorCountryId}
+                      flagVariant={item.actorFlagVariant}
+                      emoji={item.actorFlag}
+                      state={state}
+                      size="sm"
+                    />
                     {item.actionTag && (
                       <span className="font-mono text-[10px] px-1.5 py-0.5 bg-[#262b34] border border-[#4a4337] text-[#e5dcc5] shrink-0">
                         {item.actionTag}
                         {item.costTag ? ` ${item.costTag}` : ''}
                       </span>
                     )}
-                    {item.targetFlag && <span className="text-lg shrink-0">{item.targetFlag}</span>}
+                    {(item.targetCountryId || item.targetFlagVariant || item.targetFlag) && (
+                      <CountryFlag
+                        countryId={item.targetCountryId}
+                        flagVariant={item.targetFlagVariant}
+                        emoji={item.targetFlag}
+                        state={state}
+                        size="sm"
+                      />
+                    )}
                     <span className="leading-snug">{item.text}</span>
                   </div>
                 ))
@@ -129,7 +156,13 @@ export const WorldStatusModal: React.FC<WorldStatusModalProps> = ({ state, onClo
               ) : (
                 worldItems.map((item) => (
                   <div key={item.id} className="flex items-center gap-3 text-sm text-[#e6e2d8]">
-                    <span className="text-lg shrink-0">{item.actorFlag}</span>
+                    <CountryFlag
+                      countryId={item.actorCountryId}
+                      flagVariant={item.actorFlagVariant}
+                      emoji={item.actorFlag}
+                      state={state}
+                      size="sm"
+                    />
                     <span className="leading-snug">{item.text}</span>
                   </div>
                 ))

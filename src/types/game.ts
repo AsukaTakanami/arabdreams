@@ -64,6 +64,7 @@ export interface GuerrillaGroup {
   id?: string;
   name: string;
   flag?: string;
+  flagVariant?: string;
   strength: number;
   maxStrength: number;
   alignment:
@@ -105,6 +106,7 @@ export interface WorldCountry {
   id: string;
   name: string;
   flag: string;
+  flagVariant?: string;
   region: RegionId;
   x: number;
   y: number;
@@ -130,6 +132,8 @@ export interface WorldCountry {
   isAfrican?: boolean;
   isOilProducer?: boolean;
   inEgyptSphere?: boolean;
+  inUSASphere?: boolean;
+  inUSSRSphere?: boolean;
   isProtectorate?: boolean;
   hasDefenseTreaty?: boolean;
   hasEconomicTreaty?: boolean;
@@ -147,6 +151,7 @@ export interface WorldCountry {
 export interface EgyptStats {
   nationName: string;
   leaderName: string;
+  flagVariant?: string;
   budget: number;
   baseIncome: number;
   suezIncome: number;
@@ -248,6 +253,7 @@ export interface EventChoice {
     economicPolicy?: EconomicPolicyId;
     newLeader?: string;
     newNationName?: string;
+    newFlagVariant?: string;
     addTraits?: string[];
     removeTraits?: string[];
     setFlags?: string[];
@@ -264,6 +270,7 @@ export interface EventChoice {
       countryId: string;
       name?: string;
       flag?: string;
+      flagVariant?: string;
       bloc?: BlocStatus;
       government?: GovernmentType;
       wealth?: WealthLevel;
@@ -279,6 +286,8 @@ export interface EventChoice {
       hasDefenseTreaty?: boolean;
       hasEconomicTreaty?: boolean;
       inEgyptSphere?: boolean;
+      inUSASphere?: boolean;
+      inUSSRSphere?: boolean;
       opposition?: 'EGYPT' | 'USA' | 'USSR' | null;
       contestation?: WorldCountry['contestation'];
       guerrilla?: GuerrillaGroup | null;
@@ -365,7 +374,11 @@ export interface MonthlyActivity {
   id: string;
   column: 'enemy' | 'world';
   actorFlag: string;
+  actorCountryId?: string;
+  actorFlagVariant?: string;
   targetFlag?: string;
+  targetCountryId?: string;
+  targetFlagVariant?: string;
   actionTag?: string;
   costTag?: string;
   text: string;
@@ -406,6 +419,7 @@ export interface GameState {
   enemyForces: number;
   monthlyReport: MonthlyActivity[];
   tickerItems: MonthlyActivity[];
+  countryNews?: Record<string, string[]>;
   outcome: {
     status: 'VICTORY' | 'DEFEAT' | 'MAD';
     title: string;

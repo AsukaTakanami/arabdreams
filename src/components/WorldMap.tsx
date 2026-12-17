@@ -1,17 +1,32 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { geoNaturalEarth1, geoPath } from 'd3-geo';
 import type { FeatureCollection, Geometry } from 'geojson';
-import { Crosshair, Minus, Plus } from 'lucide-react';
+import { Crosshair, Layers, Minus, Plus } from 'lucide-react';
 import type { Topology } from 'topojson-specification';
 import { COUNTRY_GEO_MARKERS } from '../data/isoCountryMap';
+import {
+  BLOC_FILL,
+  getColonialMasterAllianceColor,
+  getColonyPatternKey,
+  getCountryMapModeFill,
+  getCountryMapModeReadout,
+  getCountryMapModeStroke,
+  getCountrySpheres,
+  getMapModeDefinition,
+  isInUAR,
+  MAP_MODES,
+  MapModeId,
+  UAR_GOLD_OUTLINE,
+} from '../data/mapModes';
 import { buildColdWarGeoFeatures, ColdWarFeature } from '../data/worldAtlasSplit';
 import {
   CountryActionType,
   getCountryGuerrillas,
   GuerrillaActionType,
 } from '../engine/gameEngine';
-import { ActionReport, BlocStatus, GameState } from '../types/game';
+import { ActionReport, GameState } from '../types/game';
 import { CountryDossierModal } from './CountryDossierModal';
+import { CountryFlag } from './CountryFlag';
 
 interface WorldMapProps {
   state: GameState;
@@ -43,15 +58,6 @@ const MAP_WIDTH = 1200;
 const MAP_HEIGHT = 600;
 const EDGE_PAN_ZONE_PX = 34;
 
-const BLOC_FILL: Record<BlocStatus, string> = {
-  USA_BLOC: '#3d63ad',
-  USA_SPHERE: '#8da8d6',
-  USSR_BLOC: '#b53224',
-  USSR_SPHERE: '#d9877b',
-  NON_ALIGNED: '#c9c5a8',
-  PLAYER: '#2d7a58',
-};
-
 function clampCenter(cx: number, cy: number, z: number): [number, number] {
   const vw = MAP_WIDTH / z;
   const vh = MAP_HEIGHT / z;
@@ -74,6 +80,8 @@ export const WorldMap: React.FC<WorldMapProps> = ({
   const [topology, setTopology] = useState<Topology | null>(null);
   const [zoom, setZoom] = useState<number>(1.35);
   const [panCenter, setPanCenter] = useState<[number, number]>([640, 265]);
+  const [mapMode, setMapMode] = useState<MapModeId>('political');
+  const [showMapModes, setShowMapModes] = useState<boolean>(false);
   const [showLegend, setShowLegend] = useState<boolean>(true);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [activeEdgeHint, setActiveEdgeHint] = useState<{
@@ -188,9 +196,37 @@ export const WorldMap: React.FC<WorldMapProps> = ({
   const countries = state.countries;
   const countryList = Object.values(countries);
   const hovered = hoveredId ? countries[hoveredId] : null;
+  const hoveredSpheres = hovered ? getCountrySpheres(hovered) : [];
   const selected = selectedCountryId ? countries[selectedCountryId] : null;
   const egyptPoint = markerCoords.egypt ?? [660, 260];
   const anyOverlayOpen = Boolean(selected || isModalOpen || state.activeEvent || state.outcome);
+  const activeMapModeDef = getMapModeDefinition(mapMode);
+  const hoveredModeReadout = hovered ? getCountryMapModeReadout(hovered, mapMode, state) : null;
+
+  const colonyPatterns = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const c of Object.values(countries)) {
+      if (c.government === 'Colony') {
+        const primary = getColonialMasterAllianceColor(c.colonialMaster, countries);
+        map.set(getColonyPatternKey(primary), primary);
+      }
+    }
+    return Array.from(map.entries());
+  }, [countries]);
+
+  const { nonUarFeatures, uarFeatures } = useMemo(() => {
+    const nonUar: ProjectedGeoFeature[] = [];
+    const uar: ProjectedGeoFeature[] = [];
+    for (const feat of features) {
+      const c = countries[feat.gameCountryId];
+      if (c && isInUAR(c)) {
+        uar.push(feat);
+      } else {
+        nonUar.push(feat);
+      }
+    }
+    return { nonUarFeatures: nonUar, uarFeatures: uar };
+  }, [features, countries]);
 
   // Keyboard listener: Arrow keys / WASD panning + +/- zoom
   useEffect(() => {
@@ -399,9 +435,9 @@ export const WorldMap: React.FC<WorldMapProps> = ({
     const w = rect.width;
     const h = rect.height;
 
-    // Ignore HUD button zones (top 48px bar left/right buttons, left medallion rail)
+    // Ignore HUD button zones & floating map panels
     const target = e.target as HTMLElement | null;
-    if (target?.closest('button, nav, header, footer')) {
+    if (target?.closest('button, nav, header, footer, [data-map-hud="true"]')) {
       edgeVectorRef.current = { dx: 0, dy: 0 };
       setActiveEdgeHint({ left: false, right: false, top: false, bottom: false });
       return;
@@ -547,15 +583,37 @@ export const WorldMap: React.FC<WorldMapProps> = ({
         role="img"
         aria-label="Arab Dreams Cold War World Map"
       >
+        <defs>
+          {colonyPatterns.map(([key, primaryColor]) => {
+            const stripeSize = 8 / Math.sqrt(zoom);
+            return (
+              <pattern
+                key={key}
+                id={`colony-stripe-${key}`}
+                width={stripeSize}
+                height={stripeSize}
+                patternUnits="userSpaceOnUse"
+                patternTransform="rotate(45)"
+              >
+                <rect width={stripeSize} height={stripeSize} fill={BLOC_FILL.NON_ALIGNED} />
+                <rect width={stripeSize / 2} height={stripeSize} fill={primaryColor} />
+              </pattern>
+            );
+          })}
+        </defs>
+
         <rect x="0" y="0" width={MAP_WIDTH} height={MAP_HEIGHT} fill="#182538" />
 
+        {/* Pass 1: Non-UAR Countries & Colonies */}
         <g>
-          {features.map((feat) => {
+          {nonUarFeatures.map((feat) => {
             const country = countries[feat.gameCountryId];
             const isSelected = Boolean(country && country.id === selectedCountryId);
             const isHovered = Boolean(country && country.id === hoveredId);
-            const isPlayer = country?.bloc === 'PLAYER';
-            const fill = country ? BLOC_FILL[country.bloc] : '#3a424d';
+            const fill = country
+              ? getCountryMapModeFill(country, mapMode, state)
+              : '#3a424d';
+            const strokeStyle = getCountryMapModeStroke(country, mapMode, isSelected);
 
             return (
               <path
@@ -563,23 +621,60 @@ export const WorldMap: React.FC<WorldMapProps> = ({
                 d={feat.d}
                 fill={fill}
                 fillOpacity={isHovered ? 0.84 : 1}
-                stroke={
-                  isSelected
-                    ? '#fde68a'
-                    : isPlayer
-                      ? '#f59e0b'
-                      : country?.inEgyptSphere
-                        ? '#5eead4'
-                        : '#141d2b'
-                }
-                strokeWidth={
-                  (isSelected ? 1.8 : isPlayer ? 1.3 : country?.inEgyptSphere ? 0.9 : 0.55) /
-                  Math.sqrt(zoom)
-                }
+                stroke={strokeStyle.stroke}
+                strokeWidth={strokeStyle.widthFactor / Math.sqrt(zoom)}
                 strokeLinejoin="round"
-                className={country ? 'cursor-pointer transition-opacity' : ''}
+                className={country ? 'cursor-pointer transition-colors duration-200' : ''}
                 onClick={() => country && handleFeatureClick(country.id)}
                 onMouseEnter={() => country && setHoveredId(country.id)}
+                onMouseLeave={() => setHoveredId(null)}
+              />
+            );
+          })}
+        </g>
+
+        {/* Pass 2: UAR Thick Gold Exterior Outline (occluded along internal UAR borders by Pass 3) */}
+        <g className="pointer-events-none">
+          {uarFeatures.map((feat) => (
+            <path
+              key={`uar-outline-${feat.key}`}
+              d={feat.d}
+              fill="none"
+              stroke={UAR_GOLD_OUTLINE}
+              strokeWidth={5.2 / Math.sqrt(zoom)}
+              strokeLinejoin="round"
+              strokeLinecap="round"
+            />
+          ))}
+        </g>
+
+        {/* Pass 3: UAR Opaque Fills (hides gold along shared internal UAR borders) */}
+        <g>
+          {uarFeatures.map((feat) => {
+            const country = countries[feat.gameCountryId]!;
+            const isSelected = country.id === selectedCountryId;
+            const isHovered = country.id === hoveredId;
+            const fill = getCountryMapModeFill(country, mapMode, state);
+            const internalStroke = isSelected
+              ? '#fde68a'
+              : mapMode === 'uar_neglect'
+                ? '#f8fafc'
+                : '#17662a';
+            const internalWidth = isSelected ? 1.5 : mapMode === 'uar_neglect' ? 0.85 : 0.6;
+
+            return (
+              <path
+                key={feat.key}
+                d={feat.d}
+                fill={fill}
+                fillOpacity={1}
+                stroke={internalStroke}
+                strokeWidth={internalWidth / Math.sqrt(zoom)}
+                strokeLinejoin="round"
+                style={isHovered ? { filter: 'brightness(1.14)' } : undefined}
+                className="cursor-pointer transition-colors duration-200"
+                onClick={() => handleFeatureClick(country.id)}
+                onMouseEnter={() => setHoveredId(country.id)}
                 onMouseLeave={() => setHoveredId(null)}
               />
             );
@@ -646,25 +741,39 @@ export const WorldMap: React.FC<WorldMapProps> = ({
       {hovered && !selected && (
         <div className="absolute top-20 right-6 z-20 bg-[#12161c]/95 border border-[#524b3d] px-3.5 py-2 rounded-sm text-xs pointer-events-none shadow-lg max-w-xs">
           <div className="font-display text-sm font-semibold text-[#f2eee4] flex items-center gap-2">
-            <span>{hovered.flag}</span>
+            <CountryFlag
+              countryId={hovered.id}
+              flagVariant={hovered.flagVariant}
+              emoji={hovered.flag}
+              state={state}
+              alt={hovered.name}
+              size="sm"
+            />
             <span>{hovered.name}</span>
           </div>
           <div className="font-mono text-[11px] text-[#c2b8a3] tabular-nums mt-0.5">
             {hovered.government === 'Colony' && hovered.colonialMaster
               ? `Colony (${hovered.colonialMaster})`
               : hovered.government}{' '}
-            · Stability {hovered.stability}/10 · Rel{' '}
+            · Stability {hovered.id === 'egypt' ? state.egypt.stability : hovered.stability}/10 · Rel{' '}
             {hovered.relationWithEgypt > 0
               ? `+${hovered.relationWithEgypt}`
               : hovered.relationWithEgypt}
           </div>
-          {(hovered.inEgyptSphere ||
+          {hoveredModeReadout && (
+            <div className="font-mono text-[11px] text-[#93c5fd] mt-1 tabular-nums">
+              {hoveredModeReadout}
+            </div>
+          )}
+          {(hoveredSpheres.length > 0 ||
             hovered.isProtectorate ||
             getCountryGuerrillas(hovered).length > 0) && (
             <div className="font-mono text-[11px] text-[#fbbf24] mt-1">
               {[
                 hovered.isProtectorate ? `UAR Province (${hovered.neglect}% Neglect)` : null,
-                hovered.inEgyptSphere && !hovered.isProtectorate ? 'In Egypt Sphere' : null,
+                hoveredSpheres.length > 0
+                  ? `Sphere${hoveredSpheres.length > 1 ? 's' : ''}: ${hoveredSpheres.join(' + ')} (Prestige ×2)`
+                  : null,
                 getCountryGuerrillas(hovered).length > 0
                   ? getCountryGuerrillas(hovered)
                       .map((g) => `${g.name} (${g.strength}/${g.maxStrength})`)
@@ -692,57 +801,180 @@ export const WorldMap: React.FC<WorldMapProps> = ({
         />
       )}
 
-      {/* Bottom-Left Collapsible Legend Box */}
-      {showLegend ? (
-        <div className="absolute bottom-14 left-14 z-20 bg-[#14171d]/92 border border-[#3e3a31] p-2.5 text-[11px] text-[#dfd9cc] shadow-lg">
-          <div className="flex items-center justify-between gap-4 mb-1">
-            <span className="font-mono text-[9px] text-[#8f9cab]">
-              Pan: Drag · Arrows/WASD · Screen Edge
-            </span>
+      {/* Cold War II Floating Vertical Mapmodes Selector Menu */}
+      {showMapModes && !anyOverlayOpen && (
+        <div
+          data-map-hud="true"
+          role="radiogroup"
+          aria-label="Map modes"
+          className="absolute left-[68px] top-1/2 -translate-y-1/2 z-20 w-[198px] max-h-[calc(100vh-195px)] overflow-y-auto bg-[#161920]/96 border border-[#3e3a31] shadow-2xl divide-y divide-[#2a2722]"
+        >
+          {MAP_MODES.map((mode) => {
+            const active = mapMode === mode.id;
+            return (
+              <button
+                key={mode.id}
+                type="button"
+                role="radio"
+                aria-checked={active}
+                title={mode.description}
+                onClick={() => setMapMode(mode.id)}
+                className={`w-full px-2.5 py-1.5 flex items-center gap-2.5 text-left transition-colors cursor-pointer ${
+                  active
+                    ? 'bg-[#212630] text-white'
+                    : 'text-[#d4cec1] hover:bg-[#1c212b] hover:text-white'
+                }`}
+              >
+                <span
+                  className={`w-3.5 h-3.5 rounded-full border shrink-0 flex items-center justify-center transition-all ${
+                    active
+                      ? 'bg-[#84cc16] border-[#d9f99d] shadow-[0_0_8px_rgba(163,230,53,0.9)]'
+                      : 'bg-[#1a2217] border-[#313b2c]'
+                  }`}
+                >
+                  {active && <span className="w-1.5 h-1.5 rounded-full bg-[#f7fee7]" />}
+                </span>
+                <span
+                  className={`text-[11px] leading-tight flex-1 text-center pr-2 ${
+                    active ? 'font-semibold' : 'font-normal'
+                  }`}
+                >
+                  {mode.label}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Bottom-Left Controls: Mapmodes Toggle + Political Legend */}
+      {!anyOverlayOpen && (
+        <div
+          data-map-hud="true"
+          className="absolute bottom-14 left-14 z-20 flex items-end gap-2"
+        >
+          <button
+            type="button"
+            onClick={() => setShowMapModes((prev) => !prev)}
+            aria-expanded={showMapModes}
+            title="Toggle World Mapmodes"
+            className={`px-2.5 py-1.5 border text-[11px] font-sans flex items-center gap-1.5 cursor-pointer shadow-lg transition-colors ${
+              showMapModes || mapMode !== 'political'
+                ? 'bg-[#202632]/95 border-[#a3e635]/70 text-[#f2eee4]'
+                : 'bg-[#14171d]/92 border-[#3e3a31] text-[#dfd9cc] hover:border-[#8e856d] hover:text-white'
+            }`}
+          >
+            <Layers className="w-3.5 h-3.5 text-[#a3e635]" />
+            <span>Mapmodes:</span>
+            <span className="font-semibold text-[#fde68a]">{activeMapModeDef.shortLabel}</span>
+          </button>
+
+          {mapMode === 'political' ? (
+            showLegend ? (
+              <div className="bg-[#14171d]/92 border border-[#3e3a31] p-2.5 text-[11px] text-[#dfd9cc] shadow-lg">
+                <div className="flex items-center justify-between gap-4 mb-1">
+                  <span className="font-mono text-[9px] text-[#8f9cab]">
+                    Pan: Drag · Arrows/WASD · Screen Edge
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setShowLegend(false)}
+                    aria-label="Hide map legend"
+                    className="w-4 h-4 bg-[#e5dcc5] text-[#14171d] font-bold text-[10px] leading-none flex items-center justify-center cursor-pointer"
+                  >
+                    ×
+                  </button>
+                </div>
+                <div className="grid grid-cols-2 gap-x-4 gap-y-1.5">
+                  {activeMapModeDef.legend.map((entry) => {
+                    const swatchStyle: React.CSSProperties = entry.striped
+                      ? {
+                          backgroundImage: `repeating-linear-gradient(135deg, ${entry.color} 0px, ${entry.color} 4px, ${entry.secondaryColor ?? BLOC_FILL.NON_ALIGNED} 4px, ${entry.secondaryColor ?? BLOC_FILL.NON_ALIGNED} 8px)`,
+                        }
+                      : entry.blended
+                        ? {
+                            backgroundImage: `linear-gradient(90deg, ${entry.color} 0%, ${entry.secondaryColor ?? BLOC_FILL.USSR_SPHERE} 100%)`,
+                          }
+                        : { backgroundColor: entry.color };
+                    return (
+                      <div key={entry.label} className="flex items-center gap-2">
+                        <span
+                          className="w-4 h-3.5 inline-block shrink-0"
+                          style={{
+                            ...swatchStyle,
+                            border: entry.borderColor ? `1.5px solid ${entry.borderColor}` : undefined,
+                          }}
+                        />
+                        <span>{entry.label}</span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setShowLegend(true)}
+                className="bg-[#14171d]/90 border border-[#3e3a31] px-2.5 py-1.5 text-[11px] text-[#dfd9cc] hover:text-white cursor-pointer shadow"
+              >
+                Show Legend
+              </button>
+            )
+          ) : !showLegend ? (
             <button
               type="button"
-              onClick={() => setShowLegend(false)}
-              aria-label="Hide map legend"
-              className="w-4 h-4 bg-[#e5dcc5] text-[#14171d] font-bold text-[10px] leading-none flex items-center justify-center cursor-pointer"
+              onClick={() => setShowLegend(true)}
+              className="bg-[#14171d]/90 border border-[#3e3a31] px-2.5 py-1.5 text-[11px] text-[#dfd9cc] hover:text-white cursor-pointer shadow"
             >
-              ×
+              Show Legend
             </button>
-          </div>
-          <div className="grid grid-cols-2 gap-x-4 gap-y-1.5">
-            <div className="flex items-center gap-2">
-              <span className="w-4 h-3.5 bg-[#3d63ad] inline-block shrink-0" />
-              <span>United States Bloc</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <span className="w-4 h-3.5 bg-[#8da8d6] inline-block shrink-0" />
-              <span>United States Sphere</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <span className="w-4 h-3.5 bg-[#b53224] inline-block shrink-0" />
-              <span>USSR Bloc</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <span className="w-4 h-3.5 bg-[#d9877b] inline-block shrink-0" />
-              <span>USSR Sphere</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <span className="w-4 h-3.5 bg-[#c9c5a8] inline-block shrink-0" />
-              <span>Non-Aligned</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <span className="w-4 h-3.5 bg-[#2d7a58] border border-[#f59e0b] inline-block shrink-0" />
-              <span>Egypt / UAR</span>
-            </div>
-          </div>
+          ) : null}
         </div>
-      ) : (
-        <button
-          type="button"
-          onClick={() => setShowLegend(true)}
-          className="absolute bottom-14 left-14 z-20 bg-[#14171d]/90 border border-[#3e3a31] px-2.5 py-1 text-[11px] text-[#dfd9cc] hover:text-white cursor-pointer"
+      )}
+
+      {/* Cold War II Bottom-Center Horizontal Swatch Legend Strip for Non-Political Mapmodes */}
+      {mapMode !== 'political' && showLegend && !anyOverlayOpen && (
+        <div
+          data-map-hud="true"
+          className="hidden md:flex absolute bottom-14 left-1/2 -translate-x-1/2 z-20 bg-[#14171d]/94 border border-[#3e3a31] shadow-xl items-stretch max-w-[calc(100vw-450px)]"
         >
-          Show Legend
-        </button>
+          <div className="flex flex-wrap items-center justify-center divide-x divide-[#2c2822]">
+            {activeMapModeDef.legend.map((entry) => {
+              const swatchStyle: React.CSSProperties = entry.striped
+                ? {
+                    backgroundImage: `repeating-linear-gradient(135deg, ${entry.color} 0px, ${entry.color} 4px, ${entry.secondaryColor ?? BLOC_FILL.NON_ALIGNED} 4px, ${entry.secondaryColor ?? BLOC_FILL.NON_ALIGNED} 8px)`,
+                  }
+                : entry.blended
+                  ? {
+                      backgroundImage: `linear-gradient(90deg, ${entry.color} 0%, ${entry.secondaryColor ?? BLOC_FILL.USSR_SPHERE} 100%)`,
+                    }
+                  : { backgroundColor: entry.color };
+              return (
+                <div
+                  key={entry.label}
+                  className="px-2.5 py-1.5 flex items-center gap-2 text-[11px] text-[#e5dfd2] whitespace-nowrap"
+                >
+                  <span
+                    className="w-3.5 h-3.5 inline-block shrink-0"
+                    style={{
+                      ...swatchStyle,
+                      border: entry.borderColor ? `1.5px solid ${entry.borderColor}` : '1px solid #0e131b',
+                    }}
+                  />
+                  <span>{entry.label}</span>
+                </div>
+              );
+            })}
+          </div>
+          <button
+            type="button"
+            onClick={() => setShowLegend(false)}
+            aria-label="Hide mapmode legend"
+            className="px-2 bg-[#1b2029] hover:bg-[#2a313e] text-[#c2b8a3] hover:text-white border-l border-[#2c2822] text-xs font-bold cursor-pointer"
+          >
+            ×
+          </button>
+        </div>
       )}
     </div>
   );

@@ -11,6 +11,11 @@ import {
   SOCIETY_POLICIES,
 } from '../data/egyptPolicies';
 import { EGYPT_SCENARIOS } from '../data/egyptScenarios';
+import {
+  resolveGuerrillaFlagVariant,
+  resolveHistoricalCountryVariant,
+} from '../data/flags';
+import { isInUAR, isInUSASphere, isInUSSRSphere } from '../data/mapModes';
 import { BASE_WORLD_COUNTRIES, getScenarioCountryOverrides } from '../data/worldMapPaths';
 import {
   ActionReport,
@@ -78,6 +83,10 @@ function syncCountryGuerrillas(country: WorldCountry, list: GuerrillaGroup[]): W
   };
 }
 
+function applySpherePrestige(amount: number, inActorSphere: boolean): number {
+  return inActorSphere ? amount * 2 : amount;
+}
+
 export const MONTH_NAMES = [
   'January',
   'February',
@@ -101,10 +110,63 @@ const DIFFICULTY_BUDGET_MOD: Record<DifficultyLevel, number> = {
   GULAG: -4,
 };
 
-export function getBudgetCap(state: { egypt: { traits: string[] }; flags: string[] }): number {
+export function getBudgetCap(state: GameState): number {
   const arabUnited =
     state.egypt.traits.includes('arab_united') || state.flags.includes('arab_unity_achieved');
-  return arabUnited ? 100 : 50;
+  const ceiling = arabUnited ? 200 : 100;
+  const monthlyNet = computeMonthlyNetBudget(state).net;
+  return Math.min(ceiling, Math.max(10, monthlyNet * 10));
+}
+
+function appendCountryNews(
+  existingMap: Record<string, string[]> | undefined,
+  countryId: string,
+  entry: string
+): Record<string, string[]> {
+  const prevMap = existingMap ?? {};
+  const prevList = prevMap[countryId] ?? [];
+  if (prevList[0] === entry) return prevMap;
+  return {
+    ...prevMap,
+    [countryId]: [entry, ...prevList].slice(0, 45),
+  };
+}
+
+function logMonthlyActivitiesToNews(
+  existingMap: Record<string, string[]> | undefined,
+  items: MonthlyActivity[],
+  countries: Record<string, WorldCountry>,
+  dateLabel: string
+): Record<string, string[]> {
+  let nextMap = existingMap ?? {};
+  const countryEntries = Object.values(countries);
+
+  for (const item of items) {
+    const line = `${dateLabel} — ${item.text}`;
+    const matchedIds = new Set<string>();
+    if (item.targetCountryId && countries[item.targetCountryId]) {
+      matchedIds.add(item.targetCountryId);
+    }
+    if (item.actorCountryId && countries[item.actorCountryId]) {
+      matchedIds.add(item.actorCountryId);
+    }
+    const lowerText = item.text.toLowerCase();
+    for (const c of countryEntries) {
+      const cName = c.name.toLowerCase();
+      if (
+        lowerText.startsWith(`${cName}:`) ||
+        lowerText.startsWith(`${cName} `) ||
+        lowerText.includes(`in ${cName}`) ||
+        lowerText.includes(`to ${cName}`)
+      ) {
+        matchedIds.add(c.id);
+      }
+    }
+    for (const cid of matchedIds) {
+      nextMap = appendCountryNews(nextMap, cid, line);
+    }
+  }
+  return nextMap;
 }
 
 const CORE_ARAB_SPHERE_IDS = [
@@ -659,6 +721,55 @@ export function toggleRnDProject(state: GameState, projectId: string): GameState
   return { ...state, rndProjects };
 }
 
+/**
+ * Silently updates historical & alt-history flagVariant fields across all nations,
+ * Egypt/UAR, and guerrillas in real time without notifying the player.
+ */
+export function syncAllDynamicFlags(state: GameState): GameState {
+  const nextCountries: Record<string, WorldCountry> = {};
+  let changed = false;
+
+  for (const [id, country] of Object.entries(state.countries)) {
+    const resolvedVariant = resolveHistoricalCountryVariant(id, country, state);
+    const list = getCountryGuerrillas(country);
+    let guerrillaChanged = false;
+    const updatedGuerrillas = list.map((g) => {
+      const gv = resolveGuerrillaFlagVariant(g.id, g.name, id, resolvedVariant) ?? g.flagVariant;
+      if (gv !== g.flagVariant) {
+        guerrillaChanged = true;
+        return { ...g, flagVariant: gv };
+      }
+      return g;
+    });
+
+    if (resolvedVariant !== country.flagVariant || guerrillaChanged) {
+      changed = true;
+      nextCountries[id] = {
+        ...country,
+        flagVariant: resolvedVariant,
+        guerrillas: updatedGuerrillas,
+        guerrilla: updatedGuerrillas[0] ?? null,
+      };
+    } else {
+      nextCountries[id] = country;
+    }
+  }
+
+  const egyptVariant = nextCountries.egypt?.flagVariant ?? state.egypt.flagVariant;
+  if (!changed && egyptVariant === state.egypt.flagVariant) {
+    return state;
+  }
+
+  return {
+    ...state,
+    egypt: {
+      ...state.egypt,
+      flagVariant: egyptVariant,
+    },
+    countries: nextCountries,
+  };
+}
+
 export function createInitialGameState(
   scenarioId: string,
   difficulty: DifficultyLevel
@@ -791,6 +902,10 @@ export function createInitialGameState(
         text: 'China: modernization of the armed forces',
       },
     ],
+    countryNews: {
+      egypt: [`${MONTH_NAMES[scenario.startMonth - 1] ?? 'Start'} ${scenario.startYear} — ${scenario.title}`],
+      china: [`${MONTH_NAMES[scenario.startMonth - 1] ?? 'Start'} ${scenario.startYear} — China: modernization of the armed forces`],
+    },
     outcome: null,
   };
 
@@ -822,7 +937,21 @@ export function createInitialGameState(
     };
   }
 
-  return initialState;
+  const syncedInit = syncAllDynamicFlags(initialState);
+  return {
+    ...syncedInit,
+    tickerItems: syncedInit.tickerItems.map((t) =>
+      t.id === 'init-1'
+        ? {
+            ...t,
+            actorCountryId: 'egypt',
+            actorFlagVariant: syncedInit.egypt.flagVariant,
+          }
+        : t.id === 'init-2'
+          ? { ...t, actorCountryId: 'china' }
+          : t
+    ),
+  };
 }
 
 export type CountryActionType =
@@ -841,9 +970,41 @@ export function performCountryAction(
   countryId: string,
   actionType: CountryActionType
 ): { state: GameState; message: string; success: boolean; error?: string } {
+  const res = performCountryActionInternal(state, countryId, actionType);
+  if (!res.error || res.success) {
+    const dateLabel = `${MONTH_NAMES[state.month - 1] ?? 'Month'} ${state.year}`;
+    return {
+      ...res,
+      state: {
+        ...res.state,
+        countryNews: appendCountryNews(
+          res.state.countryNews,
+          countryId,
+          `${dateLabel} — ${res.message}`
+        ),
+      },
+    };
+  }
+  return res;
+}
+
+function performCountryActionInternal(
+  state: GameState,
+  countryId: string,
+  actionType: CountryActionType
+): { state: GameState; message: string; success: boolean; error?: string } {
   const target = state.countries[countryId];
   if (!target || target.id === 'egypt') {
     return { state, message: 'Cannot target Egypt with external diplomacy.', success: false, error: 'Invalid target.' };
+  }
+  if ((target.id === 'usa' || target.id === 'ussr') && actionType !== 'improve_relations') {
+    const err = `${target.name} is a Cold War superpower. Cairo can send envoys to improve diplomatic ties, but cannot annex, subvert, or pressure them into Egypt's bloc.`;
+    return { state, message: err, success: false, error: err };
+  }
+  if (state.egypt.budget < 0) {
+    const err =
+      'Cairo is currently in debt. Diplomatic, aid, covert, and military actions on the country screen are suspended until the treasury recovers to $0 or above.';
+    return { state, message: err, success: false, error: err };
   }
 
   const nextCountries = { ...state.countries };
@@ -855,6 +1016,7 @@ export function performCountryAction(
   const isArab = Boolean(target.isArab);
   const isAfrican = Boolean(target.isAfrican);
   const isNonAligned = target.bloc === 'NON_ALIGNED';
+  const inEgyptSp = Boolean(target.inEgyptSphere && !isInUAR(target));
 
   const diploBonus =
     (state.foreignPolicy === 'non_interference' ? -3 : 0) +
@@ -906,7 +1068,8 @@ export function performCountryAction(
     nextEgypt.budget -= 5;
     const gain = clamp(12 + diploBonus * 3 + Math.round(nextEgypt.thirdWorldScore / 2), 4, 28);
     updated.relationWithEgypt = clamp(updated.relationWithEgypt + gain, -100, 100);
-    nextEgypt.prestige += 5;
+    const prestigeGain = applySpherePrestige(5, inEgyptSp);
+    nextEgypt.prestige += prestigeGain;
     nextCountries[countryId] = updated;
 
     // Hamas / Stage 4-5 taboo on negotiating with Israel
@@ -922,7 +1085,7 @@ export function performCountryAction(
     return {
       state: { ...state, egypt: nextEgypt, countries: nextCountries, flags: nextFlags },
       success: true,
-      message: `Cairo envoys improve ties with ${target.name} (+${gain} Relations, +5 Prestige).`,
+      message: `Cairo envoys improve ties with ${target.name} (+${gain} Relations, +${prestigeGain} Prestige).`,
     };
   }
 
@@ -938,7 +1101,7 @@ export function performCountryAction(
     if (state.societyPolicy === 'pharaonic_projects') {
       nextEgypt.development = clamp(nextEgypt.development + 2, 0, 300);
     }
-    nextEgypt.prestige += 8;
+    nextEgypt.prestige += applySpherePrestige(8, inEgyptSp);
     nextCountries[countryId] = updated;
     return {
       state: { ...state, egypt: nextEgypt, countries: nextCountries },
@@ -988,13 +1151,16 @@ export function performCountryAction(
     updated.hasDefenseTreaty = true;
     updated.hasEconomicTreaty = true;
     updated.bloc = 'PLAYER';
-    nextEgypt.prestige += target.prestigeValue;
+    updated.inUSASphere = false;
+    updated.inUSSRSphere = false;
+    const prestigeGain = applySpherePrestige(target.prestigeValue, inEgyptSp);
+    nextEgypt.prestige += prestigeGain;
 
-    let msg = `Defense Pact signed with ${target.name} (+${target.prestigeValue} Prestige)!`;
+    let msg = `Defense Pact signed with ${target.name} (+${prestigeGain} Prestige)!`;
     if (state.flags.includes('uar_formed') && target.isArab && target.id !== 'israel') {
       updated.isProtectorate = true;
       updated.neglect = 10;
-      msg = `${target.name} joins the United Arab Republic (+${target.prestigeValue} Prestige)!`;
+      msg = `${target.name} joins the United Arab Republic (+${prestigeGain} Prestige)!`;
       if (target.id === 'iraq') nextFlags.push('iraq_in_uar');
       if (target.id === 'saudi') nextFlags.push('arabia_uar_pending');
     }
@@ -1020,12 +1186,13 @@ export function performCountryAction(
     }
     nextEgypt.budget -= 5;
     updated.hasEconomicTreaty = true;
-    nextEgypt.prestige += 20;
+    const prestigeGain = applySpherePrestige(20, inEgyptSp);
+    nextEgypt.prestige += prestigeGain;
     nextCountries[countryId] = updated;
     return {
       state: { ...state, egypt: nextEgypt, countries: nextCountries },
       success: true,
-      message: `Economic & Trade Agreement signed with ${target.name} (+20 Prestige).`,
+      message: `Economic & Trade Agreement signed with ${target.name} (+${prestigeGain} Prestige).`,
     };
   }
 
@@ -1038,12 +1205,13 @@ export function performCountryAction(
     if (Math.random() <= chance) {
       updated.opposition = 'EGYPT';
       updated.stability = clamp(updated.stability - 1, 1, 10);
-      nextEgypt.prestige += 15;
+      const prestigeGain = applySpherePrestige(15, inEgyptSp);
+      nextEgypt.prestige += prestigeGain;
       nextCountries[countryId] = updated;
       return {
         state: { ...state, egypt: nextEgypt, countries: nextCountries },
         success: true,
-        message: `Nasserist opposition cell organized inside ${target.name} (-1 Stability, +15 Prestige).`,
+        message: `Nasserist opposition cell organized inside ${target.name} (-1 Stability, +${prestigeGain} Prestige).`,
       };
     }
     return {
@@ -1082,13 +1250,17 @@ export function performCountryAction(
       list[idx] = { ...targetG, strength: nextStr };
       const synced = syncCountryGuerrillas(updated, list);
       synced.stability = clamp(updated.stability - 1, 1, 10);
-      nextEgypt.prestige += 20;
+      nextEgypt.prestige += applySpherePrestige(20, inEgyptSp);
 
       if (nextStr >= targetG.maxStrength || synced.stability <= 2) {
         synced.guerrilla = null;
         synced.guerrillas = [];
         synced.government = 'Republic';
         synced.bloc = state.flags.includes('uar_formed') && isArab ? 'PLAYER' : 'NON_ALIGNED';
+        if (synced.bloc === 'PLAYER') {
+          synced.inUSASphere = false;
+          synced.inUSSRSphere = false;
+        }
         synced.stability = 5;
         synced.relationWithEgypt = 80;
         synced.hasAlert = false;
@@ -1102,7 +1274,8 @@ export function performCountryAction(
         } else if (canPanAfrican || targetG.alignment === 'Pan-Africanist') {
           synced.hasDefenseTreaty = true;
         }
-        nextEgypt.prestige += target.prestigeValue * 2;
+        const victoryPrestige = applySpherePrestige(target.prestigeValue * 2, inEgyptSp);
+        nextEgypt.prestige += victoryPrestige;
         nextEgypt.popularity = clamp(nextEgypt.popularity + 5, 0, 100);
         nextCountries[countryId] = synced;
         return {
@@ -1113,9 +1286,7 @@ export function performCountryAction(
             flags: Array.from(new Set(nextFlags)),
           }),
           success: true,
-          message: `Revolutionary victory in ${target.name}! New government aligns with Cairo (+${
-            target.prestigeValue * 2
-          } Prestige)!`,
+          message: `Revolutionary victory in ${target.name}! New government aligns with Cairo (+${victoryPrestige} Prestige)!`,
         };
       }
 
@@ -1133,6 +1304,12 @@ export function performCountryAction(
       id: `${countryId}_${Date.now()}`,
       name: gName,
       flag: updated.flag,
+      flagVariant: resolveGuerrillaFlagVariant(
+        undefined,
+        gName,
+        countryId,
+        updated.flagVariant
+      ),
       strength: 2,
       maxStrength: 6,
       alignment: canPanAfrican ? 'Pan-Africanist' : 'Nasserist',
@@ -1144,12 +1321,13 @@ export function performCountryAction(
     const syncedNew = syncCountryGuerrillas(updated, [newG]);
     syncedNew.hasAlert = true;
     syncedNew.stability = clamp(updated.stability - 1, 1, 10);
-    nextEgypt.prestige += 25;
+    const spawnPrestige = applySpherePrestige(25, inEgyptSp);
+    nextEgypt.prestige += spawnPrestige;
     nextCountries[countryId] = syncedNew;
     return {
-      state: { ...state, egypt: nextEgypt, countries: nextCountries },
+      state: syncAllDynamicFlags({ ...state, egypt: nextEgypt, countries: nextCountries }),
       success: true,
-      message: `${gName} takes up arms inside ${target.name}! (+25 Prestige)`,
+      message: `${gName} takes up arms inside ${target.name}! (+${spawnPrestige} Prestige)`,
     };
   }
 
@@ -1252,19 +1430,21 @@ export function performCountryAction(
     if (power >= target.stability) {
       updated.relationWithEgypt = clamp(updated.relationWithEgypt - 20, -100, 100);
       updated.stability = clamp(updated.stability - 2, 1, 10);
-      nextEgypt.prestige += 40;
+      const prestigeGain = applySpherePrestige(40, inEgyptSp);
+      nextEgypt.prestige += prestigeGain;
       nextCountries[countryId] = updated;
       return {
         state: { ...state, egypt: nextEgypt, countries: nextCountries, defcon },
         success: true,
-        message: `Egyptian military pressure forces concessions along ${target.name}’s border! (+40 Prestige, DEFCON ${defcon}).`,
+        message: `Egyptian military pressure forces concessions along ${target.name}’s border! (+${prestigeGain} Prestige, DEFCON ${defcon}).`,
       };
     }
-    nextEgypt.prestige = Math.max(0, nextEgypt.prestige - 20);
+    const prestigeLoss = applySpherePrestige(20, inEgyptSp);
+    nextEgypt.prestige = Math.max(0, nextEgypt.prestige - prestigeLoss);
     return {
       state: { ...state, egypt: nextEgypt, defcon },
       success: false,
-      message: `${target.name} holds the border against Cairo’s military pressure (-20 Prestige).`,
+      message: `${target.name} holds the border against Cairo’s military pressure (-${prestigeLoss} Prestige).`,
     };
   }
 
@@ -1285,9 +1465,44 @@ export function performGuerrillaAction(
   error?: string;
   report?: ActionReport;
 } {
+  const res = performGuerrillaActionInternal(state, countryId, guerrillaIndex, actionType);
+  if (!res.error || res.success) {
+    const dateLabel = `${MONTH_NAMES[state.month - 1] ?? 'Month'} ${state.year}`;
+    return {
+      ...res,
+      state: {
+        ...res.state,
+        countryNews: appendCountryNews(
+          res.state.countryNews,
+          countryId,
+          `${dateLabel} — ${res.message}`
+        ),
+      },
+    };
+  }
+  return res;
+}
+
+function performGuerrillaActionInternal(
+  state: GameState,
+  countryId: string,
+  guerrillaIndex: number,
+  actionType: GuerrillaActionType
+): {
+  state: GameState;
+  message: string;
+  success: boolean;
+  error?: string;
+  report?: ActionReport;
+} {
   const target = state.countries[countryId];
   if (!target) {
     return { state, message: 'Invalid country.', success: false, error: 'Invalid target.' };
+  }
+  if (state.egypt.budget < 0) {
+    const err =
+      'Cairo is currently in debt. Guerrilla and covert operations are suspended until the treasury recovers to $0 or above.';
+    return { state, message: err, success: false, error: err };
   }
 
   const list = [...getCountryGuerrillas(target)];
@@ -1306,6 +1521,7 @@ export function performGuerrillaAction(
   const beforeRel = getRelDescriptorText(target.relationWithEgypt);
   const beforePrestige = state.egypt.prestige;
   const beforeStrength = g.strength;
+  const inEgyptSp = Boolean(target.inEgyptSphere && !isInUAR(target));
 
   const isHostileToCairo =
     g.alignment === 'Royalist' ||
@@ -1320,7 +1536,8 @@ export function performGuerrillaAction(
       } else {
         list[guerrillaIndex] = { ...g, strength: nextStr };
       }
-      nextEgypt.prestige += 15;
+      const prestigeGain = applySpherePrestige(15, inEgyptSp);
+      nextEgypt.prestige += prestigeGain;
       const updated = syncCountryGuerrillas(target, list);
       nextCountries[countryId] = updated;
       const afterRel = getRelDescriptorText(updated.relationWithEgypt);
@@ -1350,7 +1567,7 @@ export function performGuerrillaAction(
       return {
         state: { ...state, egypt: nextEgypt, countries: nextCountries },
         success: true,
-        message: `Counter-operations degraded ${g.name} in ${target.name} (+15 Prestige).`,
+        message: `Counter-operations degraded ${g.name} in ${target.name} (+${prestigeGain} Prestige).`,
         report,
       };
     }
@@ -1360,7 +1577,8 @@ export function performGuerrillaAction(
     list[guerrillaIndex] = { ...g, relationWithEgypt: nextGRel };
     const updated = syncCountryGuerrillas(target, list);
     updated.relationWithEgypt = clamp(target.relationWithEgypt - 5, -100, 100);
-    nextEgypt.prestige += 10;
+    const prestigeGain = applySpherePrestige(10, inEgyptSp);
+    nextEgypt.prestige += prestigeGain;
     nextCountries[countryId] = updated;
     const afterRel = getRelDescriptorText(updated.relationWithEgypt);
     const report: ActionReport = {
@@ -1388,7 +1606,7 @@ export function performGuerrillaAction(
     return {
       state: { ...state, egypt: nextEgypt, countries: nextCountries },
       success: true,
-      message: `Established clandestine ties with ${g.name} (+10 Prestige).`,
+      message: `Established clandestine ties with ${g.name} (+${prestigeGain} Prestige).`,
       report,
     };
   }
@@ -1397,7 +1615,8 @@ export function performGuerrillaAction(
   const baseGain =
     actionType === 'aid_heavy' ? 5 : actionType === 'aid_medium' ? 3 : hasExtraterritorial ? 2 : 1;
   const relPenalty = actionType === 'aid_heavy' ? 25 : actionType === 'aid_medium' ? 15 : 10;
-  const prestigeDelta = actionType === 'aid_heavy' ? 35 : actionType === 'aid_medium' ? 20 : 10;
+  const basePrestigeDelta = actionType === 'aid_heavy' ? 35 : actionType === 'aid_medium' ? 20 : 10;
+  const prestigeDelta = applySpherePrestige(basePrestigeDelta, inEgyptSp);
 
   const nextStr = Math.min(g.maxStrength, g.strength + baseGain);
   list[guerrillaIndex] = {
@@ -1435,6 +1654,12 @@ export function performGuerrillaAction(
         : state.flags.includes('uar_formed') && target.isArab
           ? 'PLAYER'
           : 'NON_ALIGNED';
+    if (updated.bloc === 'PLAYER') {
+      updated.inUSASphere = false;
+      updated.inUSSRSphere = false;
+    } else if (updated.bloc === 'USSR_SPHERE') {
+      updated.inUSSRSphere = true;
+    }
     updated.stability = 5;
     updated.relationWithEgypt = 80;
     updated.colonialMaster = undefined;
@@ -1449,11 +1674,10 @@ export function performGuerrillaAction(
       updated.hasDefenseTreaty = true;
       updated.hasEconomicTreaty = true;
     }
-    nextEgypt.prestige += target.prestigeValue * 2;
+    const victoryPrestige = applySpherePrestige(target.prestigeValue * 2, inEgyptSp);
+    nextEgypt.prestige += victoryPrestige;
     nextEgypt.popularity = clamp(nextEgypt.popularity + 4, 0, 100);
-    victoryMsg = `${g.name} has overthrown the government of ${target.name}! (+${
-      target.prestigeValue * 2
-    } Prestige)`;
+    victoryMsg = `${g.name} has overthrown the government of ${target.name}! (+${victoryPrestige} Prestige)`;
   }
 
   nextCountries[countryId] = updated;
@@ -1682,6 +1906,8 @@ function applyConditionalOutcome(key: string, ctx: ConditionalCtx): void {
             hasDefenseTreaty: true,
             hasEconomicTreaty: true,
             bloc: 'PLAYER',
+            inUSASphere: false,
+            inUSSRSphere: false,
             contestation: null,
           },
           filteredG
@@ -1721,6 +1947,8 @@ function applyConditionalOutcome(key: string, ctx: ConditionalCtx): void {
           hasDefenseTreaty: true,
           hasEconomicTreaty: true,
           bloc: 'PLAYER',
+          inUSASphere: false,
+          inUSSRSphere: false,
           neglect: 15,
         };
       }
@@ -1738,6 +1966,7 @@ function applyConditionalOutcome(key: string, ctx: ConditionalCtx): void {
           id: 'fatah_jordan',
           name: 'Fatah / PLO',
           flag: '🇵🇸',
+          flagVariant: 'palestine',
           strength: 4,
           maxStrength: 8,
           alignment: 'Nasserist',
@@ -1827,6 +2056,8 @@ function applyConditionalOutcome(key: string, ctx: ConditionalCtx): void {
           hasDefenseTreaty: true,
           hasEconomicTreaty: true,
           bloc: 'PLAYER',
+          inUSASphere: false,
+          inUSSRSphere: false,
           neglect: 20,
         };
         setFlag('united_arab_state_done');
@@ -1865,11 +2096,14 @@ function applyConditionalOutcome(key: string, ctx: ConditionalCtx): void {
     case 'unification_of_the_arabs_effects': {
       for (const c of Object.values(countries)) {
         if (c.isArab && c.id !== 'egypt' && c.id !== 'israel') {
+          const joinedUAR = c.hasDefenseTreaty || c.isProtectorate;
           countries[c.id] = {
             ...c,
             inEgyptSphere: true,
-            isProtectorate: c.hasDefenseTreaty || c.isProtectorate,
-            bloc: c.hasDefenseTreaty || c.isProtectorate ? 'PLAYER' : c.bloc,
+            isProtectorate: joinedUAR,
+            bloc: joinedUAR ? 'PLAYER' : c.bloc,
+            inUSASphere: joinedUAR ? false : c.inUSASphere,
+            inUSSRSphere: joinedUAR ? false : c.inUSSRSphere,
           };
         }
       }
@@ -1883,6 +2117,7 @@ function applyConditionalOutcome(key: string, ctx: ConditionalCtx): void {
             id: 'kurdish_peshmerga',
             name: 'Kurdistan Democratic Party',
             flag: '☀️',
+            flagVariant: 'kurdistan',
             strength: 4,
             maxStrength: 8,
             alignment: 'Separatist',
@@ -2080,7 +2315,15 @@ function applyConditionalOutcome(key: string, ctx: ConditionalCtx): void {
         egypt.popularity = clamp(egypt.popularity + 6, 0, 100);
         if (ny) {
           countries.north_yemen = syncCountryGuerrillas(
-            { ...ny, government: 'Republic', stability: 7, hasDefenseTreaty: true, bloc: 'PLAYER' },
+            {
+              ...ny,
+              government: 'Republic',
+              stability: 7,
+              hasDefenseTreaty: true,
+              bloc: 'PLAYER',
+              inUSASphere: false,
+              inUSSRSphere: false,
+            },
             []
           );
         }
@@ -2145,6 +2388,8 @@ function applyConditionalOutcome(key: string, ctx: ConditionalCtx): void {
             government: 'Republic',
             hasDefenseTreaty: true,
             bloc: 'PLAYER',
+            inUSASphere: false,
+            inUSSRSphere: false,
           },
           []
         );
@@ -2154,7 +2399,13 @@ function applyConditionalOutcome(key: string, ctx: ConditionalCtx): void {
     case 'yemen_eviction_lessons': {
       ctx.societyPolicyMonths = 0;
       if (countries.north_yemen) {
-        countries.north_yemen = { ...countries.north_yemen, government: 'Monarchy', bloc: 'USA_SPHERE', relationWithEgypt: -40 };
+        countries.north_yemen = {
+          ...countries.north_yemen,
+          government: 'Monarchy',
+          bloc: 'USA_SPHERE',
+          inUSASphere: true,
+          relationWithEgypt: -40,
+        };
       }
       break;
     }
@@ -2281,6 +2532,8 @@ function applyConditionalOutcome(key: string, ctx: ConditionalCtx): void {
             hasDefenseTreaty: true,
             hasEconomicTreaty: true,
             bloc: 'PLAYER',
+            inUSASphere: false,
+            inUSSRSphere: false,
             relationWithEgypt: clamp(countries[id].relationWithEgypt + 30, -100, 100),
           };
         }
@@ -2298,6 +2551,7 @@ function applyConditionalOutcome(key: string, ctx: ConditionalCtx): void {
           id: 'gizenga_lumumbist',
           name: 'Lumumbist National Liberation Front',
           flag: '🇨🇩',
+          flagVariant: 'congo_1960',
           strength: 4,
           maxStrength: 8,
           alignment: 'Pan-Africanist',
@@ -2342,6 +2596,7 @@ function applyConditionalOutcome(key: string, ctx: ConditionalCtx): void {
           id: 'elf_eritrea',
           name: 'Eritrean Liberation Front',
           flag: '🇪🇷',
+          flagVariant: 'eritrea_1952',
           strength: 4,
           maxStrength: 8,
           alignment: 'Nasserist',
@@ -2382,6 +2637,8 @@ function applyConditionalOutcome(key: string, ctx: ConditionalCtx): void {
             hasDefenseTreaty: true,
             hasEconomicTreaty: true,
             bloc: 'PLAYER',
+            inUSASphere: false,
+            inUSSRSphere: false,
             neglect: 10,
           };
         }
@@ -2410,6 +2667,8 @@ function applyConditionalOutcome(key: string, ctx: ConditionalCtx): void {
           ...countries.sudan,
           government: 'Republic',
           bloc: 'PLAYER',
+          inUSASphere: false,
+          inUSSRSphere: false,
           hasDefenseTreaty: true,
           relationWithEgypt: 75,
         };
@@ -2492,7 +2751,13 @@ function applyConditionalOutcome(key: string, ctx: ConditionalCtx): void {
       if (coupWin) {
         setFlag('sudan_communist_coup_won');
         if (countries.sudan) {
-          countries.sudan = { ...countries.sudan, government: 'PeoplesRepublic', bloc: 'USSR_SPHERE' };
+          countries.sudan = {
+            ...countries.sudan,
+            government: 'PeoplesRepublic',
+            bloc: 'USSR_SPHERE',
+            inUSSRSphere: true,
+            inUSASphere: false,
+          };
         }
       } else {
         setFlag('sudan_communist_coup_failed');
@@ -2526,6 +2791,8 @@ function applyConditionalOutcome(key: string, ctx: ConditionalCtx): void {
           hasDefenseTreaty: true,
           hasEconomicTreaty: true,
           bloc: 'PLAYER',
+          inUSASphere: false,
+          inUSSRSphere: false,
           neglect: 15,
         };
         egypt.prestige += 200;
@@ -2580,6 +2847,8 @@ function applyConditionalOutcome(key: string, ctx: ConditionalCtx): void {
             hasDefenseTreaty: true,
             hasEconomicTreaty: true,
             bloc: 'PLAYER',
+            inUSASphere: false,
+            inUSSRSphere: false,
           };
         }
       }
@@ -2761,6 +3030,7 @@ function applyConditionalOutcome(key: string, ctx: ConditionalCtx): void {
           id: 'hamas',
           name: 'Hamas',
           flag: '🇵🇸',
+          flagVariant: 'palestine',
           strength: 3,
           maxStrength: 10,
           alignment: 'Islamist',
@@ -2954,6 +3224,7 @@ export function resolveEventChoice(state: GameState, choice: EventChoice): GameS
 
   if (eff.newLeader) ctx.egypt.leaderName = eff.newLeader;
   if (eff.newNationName) ctx.egypt.nationName = eff.newNationName;
+  if (eff.newFlagVariant) ctx.egypt.flagVariant = eff.newFlagVariant;
   if (eff.foreignPolicy) {
     ctx.foreignPolicy = eff.foreignPolicy;
     ctx.foreignPolicyMonths = 0;
@@ -3026,6 +3297,8 @@ export function resolveEventChoice(state: GameState, choice: EventChoice): GameS
           ...c,
           isProtectorate: true,
           bloc: 'PLAYER',
+          inUSASphere: false,
+          inUSSRSphere: false,
         };
       }
     }
@@ -3047,10 +3320,31 @@ export function resolveEventChoice(state: GameState, choice: EventChoice): GameS
       if (cu.addTraits) traits = Array.from(new Set([...traits, ...cu.addTraits]));
       if (cu.removeTraits) traits = traits.filter((t) => !cu.removeTraits?.includes(t));
 
+      let nextInUSA = cu.inUSASphere ?? prev.inUSASphere;
+      let nextInUSSR = cu.inUSSRSphere ?? prev.inUSSRSphere;
+      if (cu.bloc === 'PLAYER') {
+        if (cu.inUSASphere === undefined) nextInUSA = false;
+        if (cu.inUSSRSphere === undefined) nextInUSSR = false;
+      } else if (cu.bloc === 'USA_SPHERE' && cu.inUSASphere === undefined) {
+        nextInUSA = true;
+      } else if (cu.bloc === 'USSR_SPHERE' && cu.inUSSRSphere === undefined) {
+        nextInUSSR = true;
+      } else if (cu.bloc === 'USA_BLOC') {
+        if (cu.inUSASphere === undefined) nextInUSA = true;
+        if (cu.inUSSRSphere === undefined) nextInUSSR = false;
+      } else if (cu.bloc === 'USSR_BLOC') {
+        if (cu.inUSSRSphere === undefined) nextInUSSR = true;
+        if (cu.inUSASphere === undefined) nextInUSA = false;
+      } else if (cu.bloc === 'NON_ALIGNED') {
+        if (prev.bloc === 'USA_BLOC' && cu.inUSASphere === undefined) nextInUSA = false;
+        if (prev.bloc === 'USSR_BLOC' && cu.inUSSRSphere === undefined) nextInUSSR = false;
+      }
+
       ctx.countries[cu.countryId] = {
         ...prev,
         name: cu.name ?? prev.name,
         flag: cu.flag ?? prev.flag,
+        flagVariant: cu.flagVariant ?? prev.flagVariant,
         bloc: cu.bloc ?? prev.bloc,
         government: cu.government ?? prev.government,
         wealth: cu.wealth ?? prev.wealth,
@@ -3075,6 +3369,8 @@ export function resolveEventChoice(state: GameState, choice: EventChoice): GameS
         hasDefenseTreaty: cu.hasDefenseTreaty ?? prev.hasDefenseTreaty,
         hasEconomicTreaty: cu.hasEconomicTreaty ?? prev.hasEconomicTreaty,
         inEgyptSphere: cu.inEgyptSphere ?? prev.inEgyptSphere,
+        inUSASphere: nextInUSA,
+        inUSSRSphere: nextInUSSR,
         opposition: cu.opposition !== undefined ? cu.opposition : prev.opposition,
         contestation: cu.contestation !== undefined ? cu.contestation : prev.contestation,
         guerrilla:
@@ -3187,6 +3483,8 @@ export function resolveEventChoice(state: GameState, choice: EventChoice): GameS
     outcome: ctx.outcome,
   });
 
+  nextState = syncAllDynamicFlags(nextState);
+
   const eventBudgetCap = getBudgetCap(nextState);
   if (nextState.egypt.budget > eventBudgetCap) {
     nextState = {
@@ -3194,6 +3492,36 @@ export function resolveEventChoice(state: GameState, choice: EventChoice): GameS
       egypt: { ...nextState.egypt, budget: eventBudgetCap },
     };
   }
+
+  // Record historical event outcome in country news feeds for any updated or changed nation
+  const eventDateLabel = `${MONTH_NAMES[state.month - 1] ?? 'Month'} ${state.year}`;
+  const eventNewsEntry = `${eventDateLabel} — ${state.activeEvent?.title ?? 'Crisis'}: ${choice.label}`;
+  let nextCountryNews = nextState.countryNews ?? {};
+  const affectedCountryIds = new Set<string>(
+    (eff.countryUpdates ?? []).map((u) => u.countryId)
+  );
+  for (const cid of Object.keys(nextState.countries)) {
+    const beforeC = state.countries[cid];
+    const afterC = nextState.countries[cid];
+    if (
+      beforeC &&
+      afterC &&
+      (beforeC.bloc !== afterC.bloc ||
+        beforeC.government !== afterC.government ||
+        beforeC.stability !== afterC.stability ||
+        beforeC.relationWithEgypt !== afterC.relationWithEgypt ||
+        beforeC.isProtectorate !== afterC.isProtectorate ||
+        beforeC.hasDefenseTreaty !== afterC.hasDefenseTreaty ||
+        beforeC.hasEconomicTreaty !== afterC.hasEconomicTreaty ||
+        getCountryGuerrillas(beforeC).length !== getCountryGuerrillas(afterC).length)
+    ) {
+      affectedCountryIds.add(cid);
+    }
+  }
+  for (const cid of affectedCountryIds) {
+    nextCountryNews = appendCountryNews(nextCountryNews, cid, eventNewsEntry);
+  }
+  nextState = { ...nextState, countryNews: nextCountryNews };
 
   // Resolve next active event: explicit chain -> immediate flag follow-ups -> queued events from same turn
   let nextActiveEvent: HistoricalEvent | null = null;
@@ -3941,26 +4269,34 @@ export function advanceMonth(state: GameState): GameState {
   const pickB = aiTargets[Math.floor(Math.random() * aiTargets.length)];
   if (pickA) {
     const isUsa = Math.random() > 0.48;
+    const spId = isUsa ? 'usa' : 'ussr';
     const spFlag = isUsa ? '🇺🇸' : '🇷🇺';
     const spName = isUsa ? 'USA' : 'USSR';
-    if (isUsa) usaPrestige += 4;
-    else ussrPrestige += 4;
+    if (isUsa) usaPrestige += applySpherePrestige(4, isInUSASphere(pickA));
+    else ussrPrestige += applySpherePrestige(4, isInUSSRSphere(pickA));
     enemyCol.push({
       id: `sp-${nextTurn}-1`,
       column: 'enemy',
       actorFlag: spFlag,
+      actorCountryId: spId,
       targetFlag: pickA.flag,
+      targetCountryId: pickA.id,
+      targetFlagVariant: pickA.flagVariant,
       actionTag: Math.random() > 0.5 ? 'AID' : 'INFLUENCE',
       costTag: '$5',
       text: `${spName} dispatches advisors & credit to ${pickA.name}`,
     });
   }
   if (pickB) {
+    const isUsaB = Math.random() > 0.5;
     enemyCol.push({
       id: `sp-${nextTurn}-2`,
       column: 'enemy',
-      actorFlag: Math.random() > 0.5 ? '🇺🇸' : '🇷🇺',
+      actorFlag: isUsaB ? '🇺🇸' : '🇷🇺',
+      actorCountryId: isUsaB ? 'usa' : 'ussr',
       targetFlag: pickB.flag,
+      targetCountryId: pickB.id,
+      targetFlagVariant: pickB.flagVariant,
       actionTag: 'OPPOSITION',
       text: `Cold War intrigue stirs political opposition in ${pickB.name}`,
     });
@@ -4022,6 +4358,28 @@ export function advanceMonth(state: GameState): GameState {
     ensureFlag('zero_popularity_coup', true);
   }
 
+  const protectorateNewsTagged = [...enemyCol, ...worldCol].map((item) => {
+    if (item.actorCountryId || item.targetCountryId) return item;
+    if (
+      item.id.startsWith('sep-') ||
+      item.id.startsWith('neg') ||
+      item.id.startsWith('ch')
+    ) {
+      const idParts = item.id.split('-');
+      const pid = idParts.slice(1, -1).join('-');
+      if (nextCountries[pid]) return { ...item, actorCountryId: pid };
+    }
+    if (
+      item.id.startsWith('yr-') ||
+      item.id.startsWith('suez-') ||
+      item.id.startsWith('pop-') ||
+      item.id.startsWith('ikh-')
+    ) {
+      return { ...item, actorCountryId: 'egypt' };
+    }
+    return item;
+  });
+
   let nextState: GameState = {
     ...state,
     turn: nextTurn,
@@ -4045,11 +4403,11 @@ export function advanceMonth(state: GameState): GameState {
     speakUsedThisTurn: false,
     suezWarActive,
     enemyForces,
-    monthlyReport: [...enemyCol, ...worldCol],
+    monthlyReport: protectorateNewsTagged,
     tickerItems: worldCol.slice(0, 3),
   };
 
-  nextState = checkSphereMilestones(nextState);
+  nextState = syncAllDynamicFlags(checkSphereMilestones(nextState));
 
   const monthBudgetCap = getBudgetCap(nextState);
   if (nextState.egypt.budget > monthBudgetCap) {
@@ -4058,6 +4416,8 @@ export function advanceMonth(state: GameState): GameState {
       id: `infl-${nextTurn}`,
       column: 'world',
       actorFlag: '🇪🇬',
+      actorCountryId: 'egypt',
+      actorFlagVariant: nextState.egypt.flagVariant,
       text: `Inflation absorbs $${absorbed} in reserves above Egypt’s $${monthBudgetCap} treasury ceiling`,
     };
     nextState = {
@@ -4067,6 +4427,17 @@ export function advanceMonth(state: GameState): GameState {
       tickerItems: [inflItem, ...nextState.tickerItems].slice(0, 3),
     };
   }
+
+  const nextDateLabel = `${MONTH_NAMES[nextMonth - 1] ?? 'Month'} ${nextYear}`;
+  nextState = {
+    ...nextState,
+    countryNews: logMonthlyActivitiesToNews(
+      state.countryNews,
+      nextState.monthlyReport,
+      nextState.countries,
+      nextDateLabel
+    ),
+  };
 
   // 10. Collect All Eligible Historical Events into Event Queue
   const eligibleEvents = EGYPT_EVENTS.filter((ev) => isEventEligible(ev, nextState));

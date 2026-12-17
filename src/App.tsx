@@ -12,6 +12,7 @@ import {
   Volume2,
   VolumeX,
 } from 'lucide-react';
+import { CountryFlag } from './components/CountryFlag';
 import { CrisisModal } from './components/CrisisModal';
 import { EndGameModal } from './components/EndGameModal';
 import { DrawerTab, MedallionDrawer } from './components/MedallionDrawer';
@@ -32,6 +33,7 @@ import {
   performGuerrillaAction,
   resolveEventChoice,
   switchPolicy,
+  syncAllDynamicFlags,
   toggleRnDProject,
 } from './engine/gameEngine';
 import {
@@ -56,7 +58,7 @@ export default function App() {
   const [gameState, setGameState] = useState<GameState | null>(() => {
     try {
       const saved = localStorage.getItem(STORAGE_ACTIVE_KEY);
-      return saved ? (JSON.parse(saved) as GameState) : null;
+      return saved ? syncAllDynamicFlags(JSON.parse(saved) as GameState) : null;
     } catch {
       return null;
     }
@@ -247,7 +249,7 @@ export default function App() {
   };
 
   const handleImportState = (loadedState: GameState) => {
-    setGameState(loadedState);
+    setGameState(syncAllDynamicFlags(loadedState));
     setRecordedOutcomeKey(null);
     setActiveDrawer(null);
     setSelectedCountryId(null);
@@ -369,16 +371,22 @@ export default function App() {
           </div>
 
           <div className="hidden md:flex items-center gap-5 font-mono text-sm tabular-nums">
-            <div className="flex items-center gap-2" title="Egypt Prestige">
-              <span>🇪🇬</span>
+            <div className="flex items-center gap-2" title={`${gameState.egypt.nationName} Prestige`}>
+              <CountryFlag
+                countryId="egypt"
+                flagVariant={gameState.egypt.flagVariant}
+                state={gameState}
+                alt={gameState.egypt.nationName}
+                size="sm"
+              />
               <span className="text-[#fbbf24] font-bold">{gameState.egypt.prestige}</span>
             </div>
             <div className="flex items-center gap-2" title="USSR Prestige">
-              <span>🇷🇺</span>
+              <CountryFlag countryId="ussr" state={gameState} alt="USSR" size="sm" />
               <span className="text-[#e6e2d8]">{gameState.ussrPrestige}</span>
             </div>
             <div className="flex items-center gap-2" title="USA Prestige">
-              <span>🇺🇸</span>
+              <CountryFlag countryId="usa" state={gameState} alt="USA" size="sm" />
               <span className="text-[#e6e2d8]">{gameState.usaPrestige}</span>
             </div>
           </div>
@@ -632,7 +640,13 @@ export default function App() {
         >
           {gameState.tickerItems.slice(0, 2).map((item) => (
             <span key={item.id} className="truncate flex items-center gap-2">
-              <span>{item.actorFlag}</span>
+              <CountryFlag
+                countryId={item.actorCountryId}
+                flagVariant={item.actorFlagVariant}
+                emoji={item.actorFlag}
+                state={gameState}
+                size="xs"
+              />
               <span className="truncate">{item.text}</span>
             </span>
           ))}

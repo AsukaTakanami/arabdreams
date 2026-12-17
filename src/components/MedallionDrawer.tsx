@@ -12,6 +12,7 @@ import {
   getCountryGuerrillas,
 } from '../engine/gameEngine';
 import { GameState, PolicyDefinition } from '../types/game';
+import { CountryFlag } from './CountryFlag';
 import { FormattedGameText } from './FormattedGameText';
 
 function getEffectivePolicyMeta(pol: PolicyDefinition, flags: string[]): PolicyDefinition {
@@ -483,8 +484,16 @@ export const MedallionDrawer: React.FC<MedallionDrawerProps> = ({
                   className="w-full text-left border border-[#2b3442] hover:border-[#d97706] bg-[#161b23] p-3 rounded-sm cursor-pointer transition-colors"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-display text-sm font-semibold text-[#f2eee4]">
-                      {c.flag} {c.name}
+                    <span className="font-display text-sm font-semibold text-[#f2eee4] inline-flex items-center gap-2">
+                      <CountryFlag
+                        countryId={c.id}
+                        flagVariant={c.flagVariant}
+                        emoji={c.flag}
+                        state={state}
+                        alt={c.name}
+                        size="sm"
+                      />
+                      <span>{c.name}</span>
                     </span>
                     <span className="font-mono text-[11px] text-[#fbbf24] tabular-nums">
                       Rel {c.relationWithEgypt > 0 ? `+${c.relationWithEgypt}` : c.relationWithEgypt}

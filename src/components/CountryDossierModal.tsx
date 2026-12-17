@@ -5,6 +5,7 @@ import {
   DollarSign,
   Flag,
   FlaskConical,
+  Globe,
   Handshake,
   Landmark,
   Lock,
@@ -13,15 +14,26 @@ import {
   Plus,
   ShieldAlert,
   Swords,
+  Tags,
   Users,
   X,
 } from 'lucide-react';
 import { TRAIT_LABELS } from '../data/egyptContent';
+import { COLONIAL_MASTER_FLAG_KEYS } from '../data/flags';
 import {
   ECONOMIC_POLICIES,
   FOREIGN_POLICIES,
   SOCIETY_POLICIES,
 } from '../data/egyptPolicies';
+import {
+  getCountryBannerStyle,
+  getCountrySpheres,
+  isInUAR,
+  isInUSASphere,
+  isInUSSRSphere,
+} from '../data/mapModes';
+import { getEgyptLeaderPortrait, getSuperpowerProfile } from '../data/superpowers';
+import { getTraitColor } from '../data/traitColors';
 import {
   canSwitchPolicy,
   computeMonthlyNetBudget,
@@ -38,6 +50,7 @@ import {
   PolicyDefinition,
   WorldCountry,
 } from '../types/game';
+import { CountryFlag } from './CountryFlag';
 import { FormattedGameText } from './FormattedGameText';
 
 interface CountryDossierModalProps {
@@ -55,8 +68,9 @@ interface CountryDossierModalProps {
   onToggleRnD?: (projectId: string) => void;
 }
 
-type PlayerTabId = 'budget' | 'rnd' | 'policies' | 'traits' | 'sphere';
-type ForeignMode = 'actions' | 'traits' | 'guerrillas';
+type PlayerTabId = 'budget' | 'rnd' | 'policies' | 'traits' | 'news' | 'sphere';
+type SuperpowerTabId = 'overview' | 'news' | 'bloc' | 'diplomacy' | 'doctrine';
+type ForeignMode = 'actions' | 'news' | 'traits' | 'guerrillas';
 
 const BLOC_LABEL: Record<BlocStatus, string> = {
   USA_BLOC: 'United States Bloc',
@@ -65,21 +79,6 @@ const BLOC_LABEL: Record<BlocStatus, string> = {
   USSR_SPHERE: 'USSR Sphere',
   NON_ALIGNED: 'Non-Aligned',
   PLAYER: 'Egypt / UAR',
-};
-
-const COLONIAL_FLAGS: Record<string, string> = {
-  'United Kingdom': '🇬🇧',
-  France: '🇫🇷',
-  Belgium: '🇧🇪',
-  Portugal: '🇵🇹',
-  Spain: '🇪🇸',
-  Netherlands: '🇳🇱',
-  Denmark: '🇩🇰',
-  'United States': '🇺🇸',
-  Australia: '🇦🇺',
-  'South Africa': '🇿🇦',
-  'Italy / UK': '🇮🇹',
-  'UK / France': '🇬🇧',
 };
 
 const COUNTRY_TRAIT_DESCRIPTIONS: Record<string, string> = {
@@ -151,14 +150,47 @@ function getStabilityLabel(stab: number): { text: string; color: string } {
   if (stab <= 4) return { text: 'Low', color: 'text-[#f97316]' };
   if (stab <= 6) return { text: 'Average', color: 'text-[#eab308]' };
   if (stab <= 8) return { text: 'High', color: 'text-[#4ade80]' };
-  return { text: 'Exceptional', color: 'text-[#4ade80]' };
+  return { text: 'Very Strong', color: 'text-[#22c55e]' };
+}
+
+function getGovernmentColor(gov: WorldCountry['government']): string {
+  switch (gov) {
+    case 'PeoplesRepublic':
+      return 'text-[#ea580c]';
+    case 'Democracy':
+      return 'text-[#67b7e1]';
+    case 'Republic':
+      return 'text-[#4ade80]';
+    case 'Monarchy':
+      return 'text-[#c084fc]';
+    case 'Dictatorship':
+      return 'text-[#a3e635]';
+    case 'IslamicState':
+      return 'text-[#34d399]';
+    case 'Colony':
+      return 'text-[#cbd5e1]';
+  }
+}
+
+function getEconomyColor(economy?: WorldCountry['economy']): string {
+  switch (economy) {
+    case 'Planned Economy':
+      return 'text-[#e06c75]';
+    case 'Agrarian':
+      return 'text-[#4ade80]';
+    case 'Mixed Economy':
+      return 'text-[#f3ead3]';
+    case 'Market Economy':
+    default:
+      return 'text-[#67b7e1]';
+  }
 }
 
 function getWealthColor(wealth: WorldCountry['wealth']): string {
-  if (wealth === 'Third World') return 'text-[#e06c58]';
-  if (wealth === 'Developing') return 'text-[#e5c07b]';
-  if (wealth === 'Average') return 'text-[#8fd18e]';
-  return 'text-[#78b4e8]';
+  if (wealth === 'Third World') return 'text-[#ea580c]';
+  if (wealth === 'Developing') return 'text-[#f59e0b]';
+  if (wealth === 'Average') return 'text-[#eab308]';
+  return 'text-[#4ade80]';
 }
 
 function getRelationDescriptor(val: number): { text: string; color: string } {
@@ -217,6 +249,45 @@ function getEffectivePolicyMeta(pol: PolicyDefinition, flags: string[]): PolicyD
   return pol;
 }
 
+const LeaderPortrait: React.FC<{
+  src: string;
+  name: string;
+  titleLabel: string;
+  grayscale?: boolean;
+}> = ({ src, name, titleLabel, grayscale = false }) => {
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    setFailed(false);
+  }, [src]);
+
+  if (failed) {
+    return (
+      <div className="w-28 h-36 shrink-0 border border-[#5f6873] bg-gradient-to-b from-[#232b36] to-[#12161c] flex flex-col items-center justify-between p-2 shadow-lg">
+        <div className="w-16 h-16 rounded-full border border-[#8e856d] bg-[#1a222d] flex items-center justify-center font-display text-2xl font-bold text-[#e5dcc5] mt-2">
+          {getLeaderInitials(name)}
+        </div>
+        <div className="w-full text-center border-t border-[#323a46] pt-1.5 font-mono text-[10px] text-[#9aa6b5] uppercase tracking-wider truncate">
+          {titleLabel}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="w-28 h-36 shrink-0 border border-[#5f6873] bg-[#12161c] overflow-hidden shadow-lg">
+      <img
+        src={src}
+        alt={name}
+        onError={() => setFailed(true)}
+        className={`w-full h-full object-cover object-top ${
+          grayscale ? 'grayscale contrast-115' : ''
+        }`}
+      />
+    </div>
+  );
+};
+
 export const CountryDossierModal: React.FC<CountryDossierModalProps> = ({
   country,
   state,
@@ -231,15 +302,22 @@ export const CountryDossierModal: React.FC<CountryDossierModalProps> = ({
   const [selectedGuerrillaIdx, setSelectedGuerrillaIdx] = useState<number>(0);
   const [actionReport, setActionReport] = useState<ActionReport | null>(null);
   const [playerTab, setPlayerTab] = useState<PlayerTabId>('budget');
+  const [superpowerTab, setSuperpowerTab] = useState<SuperpowerTabId>('overview');
   const [hoveredPolicy, setHoveredPolicy] = useState<PolicyDefinition | null>(null);
 
   useEffect(() => {
     setForeignMode('actions');
     setSelectedGuerrillaIdx(0);
     setActionReport(null);
+    setSuperpowerTab('overview');
   }, [country.id]);
 
   const isPlayerEgypt = country.id === 'egypt';
+  const isSuperpower = country.id === 'usa' || country.id === 'ussr';
+  const isInDebt = state.egypt.budget < 0;
+  const debtTooltip = isInDebt
+    ? `Unavailable while in debt (-$${Math.abs(state.egypt.budget)}). Recover treasury to $0+ first.`
+    : undefined;
 
   // ------------------------------------------------------------------
   // PLAYER NATION SCREEN (EGYPT / UNITED ARAB REPUBLIC)
@@ -280,7 +358,8 @@ export const CountryDossierModal: React.FC<CountryDossierModalProps> = ({
       label: string;
       icon: React.ReactNode;
     }> = [
-      { id: 'traits', label: 'Traits & Overview', icon: <Newspaper className="w-5 h-5" /> },
+      { id: 'news', label: 'Cairo News & Telex', icon: <Newspaper className="w-5 h-5" /> },
+      { id: 'traits', label: 'Details of the Traits', icon: <Tags className="w-5 h-5" /> },
       { id: 'budget', label: 'Budget & Treasury', icon: <DollarSign className="w-5 h-5" /> },
       { id: 'rnd', label: 'R&D & Mega-Projects', icon: <FlaskConical className="w-5 h-5" /> },
       { id: 'policies', label: 'National Policies', icon: <Landmark className="w-5 h-5" /> },
@@ -311,7 +390,7 @@ export const CountryDossierModal: React.FC<CountryDossierModalProps> = ({
       >
         {/* Top Angled Nation Banner */}
         <div
-          className="relative bg-[#265f45] text-[#f5f1e8] px-6 sm:px-10 pt-4 pb-6 shadow-2xl border-b-2 border-[#12191f]"
+          className="relative bg-[#1d7534] text-[#f5f1e8] px-6 sm:px-10 pt-4 pb-6 shadow-2xl border-b-2 border-[#12191f]"
           style={{
             clipPath: 'polygon(0 0, 100% 0, 100% 82%, 0 100%)',
           }}
@@ -325,8 +404,15 @@ export const CountryDossierModal: React.FC<CountryDossierModalProps> = ({
 
           <div className="max-w-6xl mx-auto flex items-center justify-between gap-4">
             <div className="flex items-center gap-5">
-              <div className="flex items-center bg-[#14201b]/90 border border-[#e5dcc5]/60 px-3 py-1.5 shadow-md">
-                <span className="text-4xl leading-none">{country.flag}</span>
+              <div className="flex items-center bg-[#14201b]/90 border border-[#e5dcc5]/60 p-1.5 shadow-md">
+                <CountryFlag
+                  countryId="egypt"
+                  flagVariant={state.egypt.flagVariant ?? country.flagVariant}
+                  emoji={country.flag}
+                  state={state}
+                  alt={state.egypt.nationName}
+                  size="lg"
+                />
               </div>
               <div>
                 <h2
@@ -358,26 +444,27 @@ export const CountryDossierModal: React.FC<CountryDossierModalProps> = ({
           <div className="lg:col-span-5 space-y-5">
             {/* Leader Portrait & Traits */}
             <div className="flex items-start gap-5">
-              <div className="w-28 h-36 shrink-0 border border-[#5f6873] bg-gradient-to-b from-[#232b36] to-[#12161c] flex flex-col items-center justify-between p-2 shadow-lg">
-                <div className="w-16 h-16 rounded-full border border-[#8e856d] bg-[#1a222d] flex items-center justify-center font-display text-2xl font-bold text-[#e5dcc5] mt-2">
-                  {getLeaderInitials(state.egypt.leaderName)}
-                </div>
-                <div className="w-full text-center border-t border-[#323a46] pt-1.5 font-mono text-[10px] text-[#9aa6b5] uppercase tracking-wider">
-                  {state.egypt.nationName === 'United Arab Republic' ? 'UAR President' : 'President'}
-                </div>
-              </div>
+              <LeaderPortrait
+                src={getEgyptLeaderPortrait(state.egypt.leaderName)}
+                name={state.egypt.leaderName}
+                titleLabel={
+                  state.egypt.nationName === 'United Arab Republic' ? 'UAR President' : 'President'
+                }
+              />
 
               <div className="space-y-1.5 pt-1">
                 <div className="text-lg font-medium text-[#f2eee4]">
                   {state.egypt.leaderName}
                 </div>
-                <div className="space-y-0.5 text-sm text-[#cbd2dc]">
+                <div className="space-y-0.5 text-sm">
                   {state.egypt.traits.length > 0 ? (
                     state.egypt.traits.slice(0, 4).map((t) => (
-                      <div key={t}>* {TRAIT_LABELS[t]?.label ?? t}</div>
+                      <div key={t} className={getTraitColor(t)}>
+                        * {TRAIT_LABELS[t]?.label ?? t}
+                      </div>
                     ))
                   ) : (
-                    <div>* Revolutionary Command Council</div>
+                    <div className="text-[#cbd2dc]">* Revolutionary Command Council</div>
                   )}
                 </div>
               </div>
@@ -507,9 +594,11 @@ export const CountryDossierModal: React.FC<CountryDossierModalProps> = ({
 
                     <p className="text-xs text-[#9aa6b5] leading-relaxed">
                       Monthly revenue comes from the Nile economy, Suez Canal tolls, oil fields,
-                      and Arab solidarity. Due to inflation, treasury reserves are capped at $
-                      {budgetCap} ($100 once Arab unity is achieved). Cairo may still spend into
-                      debt, though monthly deficits strain domestic popularity and prestige.
+                      and Arab solidarity. Due to inflation, treasury reserves are capped at 10×
+                      monthly net income (up to $100 normally, or $200 once Arab unity is achieved;
+                      currently ${budgetCap}). Cairo may still spend into debt via events or
+                      actions, though being in debt suspends country-screen diplomacy until
+                      reserves recover to $0 or above.
                     </p>
                   </div>
                 </div>
@@ -702,6 +791,28 @@ export const CountryDossierModal: React.FC<CountryDossierModalProps> = ({
                 </div>
               )}
 
+              {/* TAB: CAIRO NEWS & TELEX */}
+              {playerTab === 'news' && (
+                <div className="space-y-4">
+                  <h3 className="font-display text-lg tracking-wider text-[#f2eee4] uppercase text-center mb-3">
+                    News
+                  </h3>
+                  {(state.countryNews?.egypt ?? []).length === 0 ? (
+                    <p className="text-sm text-[#9aa6b5] text-center pt-6">
+                      No dispatches recorded in Cairo archives yet.
+                    </p>
+                  ) : (
+                    <div className="space-y-2 max-h-[380px] overflow-y-auto pr-2 text-sm text-[#e6e2d8]">
+                      {(state.countryNews?.egypt ?? []).map((entry, idx) => (
+                        <div key={`${idx}-${entry.slice(0, 18)}`} className="leading-relaxed">
+                          * {entry}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+
               {/* TAB: TRAITS & OVERVIEW */}
               {playerTab === 'traits' && (
                 <div className="space-y-4">
@@ -717,7 +828,11 @@ export const CountryDossierModal: React.FC<CountryDossierModalProps> = ({
                     <div className="space-y-4 max-h-[380px] overflow-y-auto pr-2">
                       {egyptTraits.map((item) => (
                         <div key={item.key} className="text-sm leading-relaxed">
-                          <span className="font-display font-bold uppercase tracking-wide text-[#f2eee4] mr-2">
+                          <span
+                            className={`font-display font-bold uppercase tracking-wide mr-2 ${getTraitColor(
+                              item.key
+                            )}`}
+                          >
                             {item.title}:
                           </span>
                           <span className="text-[#d4d8df]">
@@ -752,14 +867,24 @@ export const CountryDossierModal: React.FC<CountryDossierModalProps> = ({
                           className="w-full text-left border border-[#252d38] bg-[#0c1017] hover:border-[#d97706] px-3.5 py-2.5 flex items-center justify-between gap-3 cursor-pointer"
                         >
                           <div>
-                            <div className="font-display text-sm text-[#f2eee4]">
-                              {c.flag} {c.name}
+                            <div className="font-display text-sm text-[#f2eee4] flex items-center gap-2">
+                              <CountryFlag
+                                countryId={c.id}
+                                flagVariant={c.flagVariant}
+                                emoji={c.flag}
+                                state={state}
+                                alt={c.name}
+                                size="sm"
+                              />
+                              <span>{c.name}</span>
                             </div>
                             <div className="font-mono text-[11px] text-[#9aa6b5]">
                               {[
                                 c.isProtectorate ? `UAR Province (${c.neglect}% Neglect)` : null,
                                 c.hasDefenseTreaty ? 'Defense Treaty' : null,
-                                c.inEgyptSphere && !c.isProtectorate ? 'In Sphere' : null,
+                                c.inEgyptSphere && !c.isProtectorate
+                                  ? 'In Sphere (Prestige ×2)'
+                                  : null,
                                 ...getCountryGuerrillas(c).map(
                                   (g) => `${g.name} (${g.strength}/${g.maxStrength})`
                                 ),
@@ -808,6 +933,390 @@ export const CountryDossierModal: React.FC<CountryDossierModalProps> = ({
   }
 
   // ------------------------------------------------------------------
+  // SUPERPOWER PLAYER SCREEN (UNITED STATES & USSR)
+  // Matches Cold War II Superpower Dossier Screens
+  // ------------------------------------------------------------------
+  if (isSuperpower) {
+    const profile = getSuperpowerProfile(country.id as 'usa' | 'ussr', state);
+    const isUSA = profile.id === 'usa';
+    const blocCode = isUSA ? 'USA_BLOC' : 'USSR_BLOC';
+    const blocCountries = Object.values(state.countries).filter(
+      (c) => c.id !== country.id && c.bloc === blocCode
+    );
+    const sphereCountries = Object.values(state.countries).filter(
+      (c) =>
+        c.id !== country.id &&
+        c.bloc !== blocCode &&
+        !isInUAR(c) &&
+        (isUSA ? isInUSASphere(c) : isInUSSRSphere(c))
+    );
+    const egyptRel = getRelationDescriptor(country.relationWithEgypt);
+    const rivalRel = getRelationDescriptor(
+      isUSA ? (country.relationWithUSSR ?? -80) : (country.relationWithUSA ?? -80)
+    );
+
+    const countryNewsList = state.countryNews?.[country.id] ?? [];
+
+    const superpowerTabs: Array<{
+      id: SuperpowerTabId;
+      label: string;
+      icon: React.ReactNode;
+    }> = [
+      { id: 'overview', label: 'Strategic Overview', icon: <Globe className="w-5 h-5" /> },
+      { id: 'news', label: 'Country News & Telex', icon: <Newspaper className="w-5 h-5" /> },
+      { id: 'bloc', label: 'Bloc & Sphere', icon: <Flag className="w-5 h-5" /> },
+      { id: 'diplomacy', label: 'Diplomatic Channel', icon: <Handshake className="w-5 h-5" /> },
+      { id: 'doctrine', label: 'Doctrine & Traits', icon: <Landmark className="w-5 h-5" /> },
+    ];
+
+    return (
+      <div
+        className="fixed inset-0 z-40 bg-[#0b0e14]/88 backdrop-blur-[2px] flex flex-col justify-start overflow-y-auto"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="superpower-dossier-title"
+      >
+        {/* Top Angled Superpower Banner (USA Sky-Blue / USSR Red-Orange) */}
+        <div
+          className="relative text-white px-6 sm:px-10 pt-4 pb-6 shadow-2xl border-b-2 border-[#12191f]"
+          style={{
+            backgroundColor: profile.bannerBg,
+            clipPath: 'polygon(0 0, 100% 0, 100% 82%, 0 100%)',
+          }}
+        >
+          <div className="pointer-events-none absolute right-0 top-2 w-48 h-10 opacity-25 flex flex-col gap-1.5 items-end">
+            <div className="w-40 h-0.5 bg-[#090d10]" />
+            <div className="w-28 h-0.5 bg-[#090d10]" />
+            <div className="w-44 h-0.5 bg-[#090d10]" />
+          </div>
+
+          <div className="max-w-6xl mx-auto flex items-center justify-between gap-4">
+            <div className="flex items-center gap-5">
+              <div className="flex items-center bg-[#141a22]/85 border border-[#f5f1e8]/75 p-1.5 shadow-md">
+                <CountryFlag
+                  countryId={country.id}
+                  flagVariant={country.flagVariant}
+                  emoji={country.flag}
+                  state={state}
+                  alt={profile.title}
+                  size="lg"
+                />
+              </div>
+              <div>
+                <h2
+                  id="superpower-dossier-title"
+                  className="font-display text-2xl sm:text-3xl font-bold tracking-wider uppercase text-white"
+                  style={{ textShadow: '0 2px 4px rgba(0,0,0,0.65)' }}
+                >
+                  {profile.title}
+                </h2>
+                <div
+                  className="font-display text-sm tracking-wider uppercase tabular-nums mt-0.5 text-[#fdfcf7]"
+                  style={{ textShadow: '0 1px 2px rgba(0,0,0,0.6)' }}
+                >
+                  {profile.prestige} POINTS · {profile.leaderName}
+                </div>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label={`Close ${profile.title} dossier`}
+              className="w-7 h-7 bg-[#e5dcc5] text-[#14171d] hover:bg-white flex items-center justify-center cursor-pointer shadow z-10"
+            >
+              <X className="w-4 h-4 stroke-[2.5]" />
+            </button>
+          </div>
+        </div>
+
+        {/* Main Two-Column Superpower Player Body */}
+        <div className="max-w-6xl w-full mx-auto px-6 sm:px-10 py-6 grid grid-cols-1 lg:grid-cols-12 gap-8 flex-1 items-start">
+          {/* LEFT COLUMN: Leader Portrait + Traits + Superpower Status + National Policies */}
+          <div className="lg:col-span-5 space-y-5">
+            <div className="flex items-start gap-5">
+              <LeaderPortrait
+                src={profile.leaderPortraitUrl}
+                name={profile.leaderName}
+                titleLabel={profile.leaderTitle}
+                grayscale={profile.leaderGrayscale}
+              />
+
+              <div className="space-y-1.5 pt-1 bg-[#141820]/75 border border-[#232b36] px-4 py-3 flex-1">
+                <div className="text-lg font-medium text-[#f2eee4]">{profile.leaderName}</div>
+                <div className="space-y-0.5 text-sm text-[#cbd2dc]">
+                  {profile.leaderTraits.map((trait) => (
+                    <div key={trait}>* {trait}</div>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* Brass divider with dot */}
+            <div className="relative flex items-center justify-center py-1">
+              <div className="w-full h-px bg-[#a38b66]/80" />
+              <div className="w-1.5 h-1.5 rounded-full bg-[#e5dcc5] absolute" />
+            </div>
+
+            {/* Superpower Status Bullets */}
+            <div className="space-y-1 text-sm tabular-nums">
+              {profile.statusBullets.map((item) => (
+                <div key={item.text} className={item.colorClass}>
+                  * {item.text}
+                </div>
+              ))}
+            </div>
+
+            {/* Brass divider with dot */}
+            <div className="relative flex items-center justify-center py-1">
+              <div className="w-full h-px bg-[#a38b66]/80" />
+              <div className="w-1.5 h-1.5 rounded-full bg-[#e5dcc5] absolute" />
+            </div>
+
+            {/* National Policies Summary */}
+            <div className="space-y-1 text-sm text-[#e6e2d8]">
+              <div className="font-display tracking-wider uppercase text-[#f2eee4] mb-1">
+                National Policies:
+              </div>
+              {profile.nationalPolicies.map((line) => (
+                <div key={line}>* {line}</div>
+              ))}
+            </div>
+          </div>
+
+          {/* RIGHT COLUMN: Dark Command Panel + Vertical Right Icon Rail */}
+          <div className="lg:col-span-7 flex gap-3 items-start">
+            <div className="flex-1 bg-[#06080b]/95 border border-[#232b36] p-6 min-h-[450px] flex flex-col justify-between shadow-2xl">
+              {superpowerTab === 'overview' && (
+                <div className="space-y-5">
+                  <h3 className="font-display text-lg tracking-wider text-[#f2eee4] uppercase text-center">
+                    Superpower Strategic Balance
+                  </h3>
+
+                  <div className="grid grid-cols-2 gap-4 text-sm font-mono tabular-nums">
+                    <div className="bg-[#0d1118] border border-[#222934] p-3">
+                      <div className="text-[11px] text-[#9aa6b5] uppercase">Global Prestige</div>
+                      <div className="text-xl font-bold text-[#fbbf24] mt-1">
+                        {profile.prestige} PT
+                      </div>
+                    </div>
+                    <div className="bg-[#0d1118] border border-[#222934] p-3">
+                      <div className="text-[11px] text-[#9aa6b5] uppercase">Armed Forces</div>
+                      <div className="text-xl font-bold text-[#f2eee4] mt-1">
+                        {country.armedForces ?? 45} / {country.maxArmedForces ?? 60}
+                      </div>
+                    </div>
+                    <div className="bg-[#0d1118] border border-[#222934] p-3">
+                      <div className="text-[11px] text-[#9aa6b5] uppercase">Bloc Allies</div>
+                      <div className="text-xl font-bold text-[#67b7e1] mt-1">
+                        {blocCountries.length} States
+                      </div>
+                    </div>
+                    <div className="bg-[#0d1118] border border-[#222934] p-3">
+                      <div className="text-[11px] text-[#9aa6b5] uppercase">Sphere Influence</div>
+                      <div className="text-xl font-bold text-[#86efac] mt-1">
+                        {sphereCountries.length} States
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="space-y-2 text-sm font-mono tabular-nums border-t border-[#1e2530] pt-4">
+                    <div>
+                      <span className="text-[#cbd2dc]">Relations with Egypt: </span>
+                      <span className={egyptRel.color}>{egyptRel.text}</span>
+                    </div>
+                    <div>
+                      <span className="text-[#cbd2dc]">
+                        Relations with {isUSA ? 'USSR' : 'United States'}:{' '}
+                      </span>
+                      <span className={rivalRel.color}>{rivalRel.text}</span>
+                    </div>
+                    <div>
+                      <span className="text-[#cbd2dc]">Government / Economy: </span>
+                      <span className={getGovernmentColor(country.government)}>
+                        {formatGovernment(country)}
+                      </span>
+                      <span className="text-[#64748b]"> · </span>
+                      <span className={getEconomyColor(country.economy)}>
+                        {country.economy ?? 'Market Economy'}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="border-t border-[#1e2530] pt-4 text-xs text-[#9aa6b5] leading-relaxed">
+                    {profile.title} is an autonomous Cold War superpower competing globally across
+                    Europe, Asia, Africa, and the Middle East. Cairo can manage bilateral diplomacy
+                    and respond to crises involving {profile.title}, but superpowers cannot be
+                    annexed, subverted, or painted into Egypt’s bloc.
+                  </div>
+                </div>
+              )}
+
+              {superpowerTab === 'news' && (
+                <div className="space-y-4">
+                  <h3 className="font-display text-lg tracking-wider text-[#f2eee4] uppercase text-center">
+                    News
+                  </h3>
+                  {countryNewsList.length === 0 ? (
+                    <p className="text-sm text-[#9aa6b5] text-center pt-6">
+                      No dispatches recorded for {profile.title} yet. Advance turns or conduct
+                      diplomacy to populate telex history.
+                    </p>
+                  ) : (
+                    <div className="space-y-2 max-h-[360px] overflow-y-auto pr-2 text-sm text-[#e6e2d8]">
+                      {countryNewsList.map((entry, idx) => (
+                        <div key={`${idx}-${entry.slice(0, 18)}`} className="leading-relaxed">
+                          * {entry}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {superpowerTab === 'bloc' && (
+                <div className="space-y-4">
+                  <h3 className="font-display text-lg tracking-wider text-[#f2eee4] uppercase text-center">
+                    {profile.title} Bloc & Sphere ({blocCountries.length + sphereCountries.length})
+                  </h3>
+
+                  <div className="space-y-2 max-h-[360px] overflow-y-auto pr-1">
+                    {[...blocCountries, ...sphereCountries].map((member) => (
+                      <button
+                        key={member.id}
+                        type="button"
+                        onClick={() => onSelectCountry?.(member.id)}
+                        className="w-full text-left border border-[#222a35] bg-[#0c1017] hover:border-[#8e856d] px-3 py-2 flex items-center justify-between gap-3 cursor-pointer"
+                      >
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <CountryFlag
+                            countryId={member.id}
+                            flagVariant={member.flagVariant}
+                            emoji={member.flag}
+                            state={state}
+                            alt={member.name}
+                            size="sm"
+                          />
+                          <span className="font-display text-sm text-[#f2eee4] truncate">
+                            {member.name}
+                          </span>
+                        </div>
+                        <span
+                          className={`font-mono text-[11px] shrink-0 ${
+                            member.bloc === blocCode ? 'text-[#fbbf24]' : 'text-[#9aa6b5]'
+                          }`}
+                        >
+                          {member.bloc === blocCode ? 'Full Bloc' : 'Sphere'}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {superpowerTab === 'diplomacy' && (
+                <div className="space-y-5">
+                  <h3 className="font-display text-lg tracking-wider text-[#f2eee4] uppercase text-center">
+                    Cairo–{isUSA ? 'Washington' : 'Moscow'} Channel
+                  </h3>
+
+                  <div className="font-mono text-xs text-[#9aa6b5]">
+                    Cairo Treasury:{' '}
+                    <span className={state.egypt.budget < 0 ? 'text-[#f87171]' : 'text-[#e6e2d8]'}>
+                      {state.egypt.budget < 0
+                        ? `-$${Math.abs(state.egypt.budget)} (DEBT)`
+                        : `$${state.egypt.budget}`}
+                      /${getBudgetCap(state)}
+                    </span>{' '}
+                    · Current Relations:{' '}
+                    <span className={egyptRel.color}>{egyptRel.text}</span>
+                  </div>
+
+                  <div className="bg-[#0d1118] border border-[#232b36] p-4 space-y-4">
+                    <p className="text-xs text-[#cbd2dc] leading-relaxed">
+                      Egypt engages {profile.title} through sovereign diplomacy, summit channels,
+                      and arms/aid negotiations rather than minor-state subversion or bloc annexation.
+                    </p>
+
+                    {isInDebt && (
+                      <div className="border border-[#7f2a2a] bg-[#241214] px-3 py-2 text-xs font-mono text-[#fca5a5]">
+                        Treasury in Debt (-${Math.abs(state.egypt.budget)}): Diplomatic actions are
+                        suspended until Egypt’s balance returns to $0 or higher.
+                      </div>
+                    )}
+
+                    <div className="flex flex-wrap gap-3">
+                      <button
+                        type="button"
+                        disabled={isInDebt}
+                        title={debtTooltip}
+                        onClick={() => onAction(country.id, 'improve_relations')}
+                        className="flex items-center gap-3 px-4 py-2.5 border border-[#323d4d] bg-[#161c25] hover:border-[#60a5fa] hover:bg-[#1c2838] disabled:opacity-40 disabled:grayscale disabled:cursor-not-allowed cursor-pointer"
+                      >
+                        <Handshake className="w-5 h-5 text-[#93c5fd]" />
+                        <div className="text-left">
+                          <div className="font-mono text-xs text-[#f2eee4] font-semibold">
+                            Dispatch Cairo Envoys ($5)
+                          </div>
+                          <div className="font-mono text-[10px] text-[#9aa6b5]">
+                            Improve diplomatic ties with {profile.title} (+5 Prestige)
+                          </div>
+                        </div>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {superpowerTab === 'doctrine' && (
+                <div className="space-y-4">
+                  <h3 className="font-display text-lg tracking-wider text-[#f2eee4] uppercase text-center">
+                    Superpower Institutions & Doctrine
+                  </h3>
+
+                  <div className="space-y-4 max-h-[360px] overflow-y-auto pr-2">
+                    {profile.traitDetails.map((item) => (
+                      <div key={item.title} className="text-sm leading-relaxed">
+                        <span className="font-display font-bold uppercase tracking-wide text-[#eab308] mr-2">
+                          {item.title}:
+                        </span>
+                        <span className="text-[#d4d8df]">{item.description}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Far-Right Vertical Icon Rail */}
+            <div className="flex flex-col gap-2.5 pt-2 shrink-0">
+              {superpowerTabs.map((tab) => {
+                const active = superpowerTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setSuperpowerTab(tab.id)}
+                    title={tab.label}
+                    aria-label={tab.label}
+                    className={`w-11 h-11 flex items-center justify-center border transition-colors cursor-pointer ${
+                      active
+                        ? 'border-[#f5f1e8] bg-[#1a222d] text-[#fbbf24]'
+                        : 'border-[#333c4a] bg-[#0c1016] text-[#cbd2dc] hover:text-white hover:border-[#8e856d]'
+                    }`}
+                  >
+                    {tab.icon}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // ------------------------------------------------------------------
   // FOREIGN COUNTRY DOSSIER VIEW
   // Matches CW2 Foreign Country Dossier & Details of the Traits (Images 1 & 4)
   // ------------------------------------------------------------------
@@ -815,12 +1324,13 @@ export const CountryDossierModal: React.FC<CountryDossierModalProps> = ({
   const egyptRel = getRelationDescriptor(country.relationWithEgypt);
   const usaRel = getRelationDescriptor(country.relationWithUSA ?? 0);
   const ussrRel = getRelationDescriptor(country.relationWithUSSR ?? 0);
-  const colonialFlag =
+  const colonialMasterFlag =
     country.government === 'Colony' && country.colonialMaster
-      ? COLONIAL_FLAGS[country.colonialMaster]
+      ? COLONIAL_MASTER_FLAG_KEYS[country.colonialMaster] ?? null
       : null;
   const oppLabel = getOppositionLabel(country.opposition);
   const countryTraits = country.traits ?? [];
+  const activeSpheres = getCountrySpheres(country);
   const guerrillas = getCountryGuerrillas(country);
   const totalGuerrillaStrength = guerrillas.reduce((sum, g) => sum + g.strength, 0);
   const safeGuerrillaIdx = Math.min(
@@ -873,8 +1383,15 @@ export const CountryDossierModal: React.FC<CountryDossierModalProps> = ({
                 title="Aligned / Friendly with Cairo"
               />
             )}
-            <div className="w-11 h-7 bg-[#1a222d] border border-[#56606d] flex items-center justify-center text-xl leading-none shadow">
-              {g.flag ?? country.flag}
+            <div className="bg-[#1a222d] border border-[#56606d] p-1 flex items-center justify-center shadow">
+              <CountryFlag
+                countryId={g.flagVariant ? undefined : country.id}
+                flagVariant={g.flagVariant ?? country.flagVariant}
+                emoji={g.flag ?? country.flag}
+                state={state}
+                alt={g.name}
+                size="md"
+              />
             </div>
             <div className="bg-[#7f1d1d] border border-[#b91c1c] text-[#f5f1e8] font-mono text-[11px] font-bold px-2 leading-tight -mt-0.5 tabular-nums">
               {g.strength}
@@ -892,10 +1409,11 @@ export const CountryDossierModal: React.FC<CountryDossierModalProps> = ({
       aria-modal="true"
       aria-labelledby="country-dossier-title"
     >
-      {/* Top Angled Steel-Gray Banner (Matches Cold War II Country Dossier Screenshot) */}
+      {/* Top Angled Bloc-Colored Banner (Matches Cold War II Country Dossier Screenshot) */}
       <div
-        className="relative bg-[#767a7e] text-[#f5f1e8] px-6 sm:px-10 pt-4 pb-6 shadow-2xl border-b-2 border-[#161b22]"
+        className="relative text-[#f5f1e8] px-6 sm:px-10 pt-4 pb-6 shadow-2xl border-b-2 border-[#161b22]"
         style={{
+          ...getCountryBannerStyle(country, state),
           clipPath: 'polygon(0 0, 100% 0, 100% 82%, 0 100%)',
         }}
       >
@@ -907,29 +1425,51 @@ export const CountryDossierModal: React.FC<CountryDossierModalProps> = ({
 
         <div className="max-w-6xl mx-auto flex items-center justify-between gap-4">
           <div className="flex items-center gap-5">
-            <div className="flex items-center gap-2 bg-[#1a1f26]/85 border border-[#c8c0ae]/60 px-3 py-1.5 shadow-md">
-              {colonialFlag && (
-                <span
-                  className="text-3xl leading-none"
+            <div className="flex items-center gap-2 bg-[#1a1f26]/85 border border-[#c8c0ae]/60 p-1.5 shadow-md">
+              {colonialMasterFlag && (
+                <CountryFlag
+                  countryId={colonialMasterFlag.countryId}
+                  flagVariant={colonialMasterFlag.flagVariant}
+                  state={state}
                   title={`Ruled by ${country.colonialMaster}`}
-                >
-                  {colonialFlag}
-                </span>
+                  alt={`${country.colonialMaster} flag`}
+                  size="md"
+                />
               )}
-              <span className="text-4xl leading-none">{country.flag}</span>
+              <CountryFlag
+                countryId={country.id}
+                flagVariant={country.flagVariant}
+                emoji={country.flag}
+                state={state}
+                alt={country.name}
+                size="lg"
+              />
             </div>
             <div>
               <h2
                 id="country-dossier-title"
-                className="font-display text-2xl sm:text-3xl font-bold tracking-wider uppercase text-white drop-shadow"
+                className="font-display text-2xl sm:text-3xl font-bold tracking-wider uppercase text-white"
+                style={{ textShadow: '0 2px 4px rgba(0,0,0,0.65)' }}
               >
                 {country.name}
               </h2>
-              <div className="font-display text-sm tracking-wider text-[#f3efe4] uppercase tabular-nums mt-0.5">
+              <div
+                className="font-display text-sm tracking-wider text-[#fdfcf7] uppercase tabular-nums mt-0.5"
+                style={{ textShadow: '0 1px 2px rgba(0,0,0,0.65)' }}
+              >
                 {country.prestigeValue} POINTS · {BLOC_LABEL[country.bloc]}
               </div>
             </div>
           </div>
+
+          {activeSpheres.length > 0 && (
+            <div
+              className="hidden md:block font-display text-xs tracking-widest uppercase text-[#fdfcf7] bg-[#0b0e14]/55 border border-[#f5f1e8]/30 px-3 py-1"
+              style={{ textShadow: '0 1px 2px rgba(0,0,0,0.75)' }}
+            >
+              Sphere of Influence: {activeSpheres.join(' & ')} (Prestige ×2)
+            </div>
+          )}
 
           <button
             type="button"
@@ -1060,8 +1600,15 @@ export const CountryDossierModal: React.FC<CountryDossierModalProps> = ({
             /* CW2 GUERRILLA LEFT DOSSIER (Screenshot 2) */
             <div className="space-y-4">
               <div className="flex items-center gap-4">
-                <div className="w-12 h-8 bg-[#1a222d] border border-[#56606d] flex items-center justify-center text-2xl leading-none shadow">
-                  {activeGuerrilla.flag ?? country.flag}
+                <div className="bg-[#1a222d] border border-[#56606d] p-1 flex items-center justify-center shadow">
+                  <CountryFlag
+                    countryId={activeGuerrilla.flagVariant ? undefined : country.id}
+                    flagVariant={activeGuerrilla.flagVariant ?? country.flagVariant}
+                    emoji={activeGuerrilla.flag ?? country.flag}
+                    state={state}
+                    alt={activeGuerrilla.name}
+                    size="md"
+                  />
                 </div>
                 <div className="text-lg font-medium text-[#f2eee4]">{activeGuerrilla.name}</div>
               </div>
@@ -1126,7 +1673,7 @@ export const CountryDossierModal: React.FC<CountryDossierModalProps> = ({
                   : ['Rural Guerrilla', activeGuerrilla.alignment]
                 ).map((trait) => (
                   <div key={trait}>
-                    <span className="text-[#eab308] mr-1.5">{trait}:</span>
+                    <span className={`font-medium mr-1.5 ${getTraitColor(trait)}`}>{trait}:</span>
                     <span className="text-[#e6e2d8]">
                       {GUERRILLA_TRAIT_DESCRIPTIONS[trait] ??
                         `Active operational doctrine shaping this movement’s insurgency inside ${country.name}.`}
@@ -1144,13 +1691,15 @@ export const CountryDossierModal: React.FC<CountryDossierModalProps> = ({
                   <div className="font-display text-sm tracking-wider text-[#f2eee4] uppercase">
                     Government
                   </div>
-                  <div className="text-sm text-[#4ade80] mt-0.5">{formatGovernment(country)}</div>
+                  <div className={`text-sm mt-0.5 ${getGovernmentColor(country.government)}`}>
+                    {formatGovernment(country)}
+                  </div>
                 </div>
                 <div>
                   <div className="font-display text-sm tracking-wider text-[#f2eee4] uppercase">
                     Economy
                   </div>
-                  <div className="text-sm text-[#67b7e1] mt-0.5">
+                  <div className={`text-sm mt-0.5 ${getEconomyColor(country.economy)}`}>
                     {country.economy ?? 'Market Economy'}
                   </div>
                 </div>
@@ -1180,14 +1729,33 @@ export const CountryDossierModal: React.FC<CountryDossierModalProps> = ({
 
               {/* Traits & Special Status */}
               <div className="space-y-2">
-                <div className="text-sm leading-relaxed">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActionReport(null);
+                    setForeignMode((m) => (m === 'traits' ? 'actions' : 'traits'));
+                  }}
+                  title="Click to inspect Details of the Traits"
+                  className="text-sm leading-relaxed text-left w-full rounded-sm px-1.5 py-1 -mx-1.5 hover:bg-[#161c25]/80 transition-colors cursor-pointer"
+                >
                   <span className="font-display tracking-wider text-[#f2eee4] uppercase mr-2">
                     Traits:
                   </span>
-                  <span className="text-[#d4ccc0]">
-                    {countryTraits.length > 0 ? countryTraits.join(', ') : 'Standard Sovereignty'}
-                  </span>
-                </div>
+                  {countryTraits.length > 0 ? (
+                    <span>
+                      {countryTraits.map((trait, idx) => (
+                        <React.Fragment key={trait}>
+                          <span className={getTraitColor(trait)}>{trait}</span>
+                          {idx < countryTraits.length - 1 && (
+                            <span className="text-[#9aa6b5]">, </span>
+                          )}
+                        </React.Fragment>
+                      ))}
+                    </span>
+                  ) : (
+                    <span className="text-[#9aa6b5]">Standard Sovereignty</span>
+                  )}
+                </button>
 
                 {country.contestation && (
                   <div className="text-xs font-mono text-[#fbbf24]">
@@ -1196,12 +1764,13 @@ export const CountryDossierModal: React.FC<CountryDossierModalProps> = ({
                 )}
                 {(country.hasDefenseTreaty ||
                   country.hasEconomicTreaty ||
-                  country.inEgyptSphere) && (
+                  activeSpheres.length > 0 ||
+                  country.isProtectorate) && (
                   <div className="text-xs font-mono text-[#93c5fd]">
                     {[
                       country.isProtectorate ? 'UAR Protectorate' : null,
-                      country.inEgyptSphere && !country.isProtectorate
-                        ? 'Cairo Sphere of Influence'
+                      activeSpheres.length > 0
+                        ? `Sphere${activeSpheres.length > 1 ? 's' : ''}: ${activeSpheres.join(' + ')} (Prestige ×2)`
                         : null,
                       country.hasDefenseTreaty ? 'Defense Treaty' : null,
                       country.hasEconomicTreaty ? 'Economic Treaty' : null,
@@ -1291,10 +1860,27 @@ export const CountryDossierModal: React.FC<CountryDossierModalProps> = ({
           )}
         </div>
 
-        {/* RIGHT COLUMN: Actions / Traits Details / Guerrillas & Armed Groups */}
+        {/* RIGHT COLUMN: Actions / News / Traits Details / Guerrillas & Armed Groups */}
         <div className="lg:col-span-7 flex gap-3 items-start">
           <div className="flex-1">
-            {foreignMode === 'traits' ? (
+            {foreignMode === 'news' ? (
+              <div className="bg-[#06080b]/96 border border-[#242b35] p-6 space-y-5 shadow-2xl min-h-[380px] max-h-[460px] overflow-y-auto pr-3">
+                <h3 className="font-display text-base tracking-wider text-[#f2eee4] uppercase text-center">
+                  News
+                </h3>
+                {(state.countryNews?.[country.id] ?? []).length === 0 ? (
+                  <p className="text-sm text-[#9aa6b5] text-center pt-6">
+                    No telex dispatches or actions recorded for {country.name} yet.
+                  </p>
+                ) : (
+                  <div className="space-y-2 text-sm text-[#e6e2d8] leading-relaxed">
+                    {(state.countryNews?.[country.id] ?? []).map((entry, idx) => (
+                      <div key={`${idx}-${entry.slice(0, 18)}`}>* {entry}</div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            ) : foreignMode === 'traits' ? (
               <div className="bg-[#06080b]/96 border border-[#242b35] p-6 space-y-5 shadow-2xl max-h-[460px] overflow-y-auto pr-3">
                 <h3 className="font-display text-base tracking-wider text-[#f2eee4] uppercase text-center">
                   Details of the Traits
@@ -1318,7 +1904,11 @@ export const CountryDossierModal: React.FC<CountryDossierModalProps> = ({
                   <div className="space-y-4">
                     {countryTraits.map((trait) => (
                       <div key={trait} className="text-sm leading-relaxed">
-                        <span className="font-display font-bold uppercase tracking-wide text-[#f2eee4] mr-2">
+                        <span
+                          className={`font-display font-bold uppercase tracking-wide mr-2 ${getTraitColor(
+                            trait
+                          )}`}
+                        >
                           {trait}:
                         </span>
                         <span className="text-[#d4d8df]">
@@ -1336,6 +1926,13 @@ export const CountryDossierModal: React.FC<CountryDossierModalProps> = ({
                   guerrillas and armed groups
                 </div>
 
+                {isInDebt && (
+                  <div className="border border-[#7f2a2a] bg-[#241214] px-3 py-2 text-xs font-mono text-[#fca5a5]">
+                    Treasury in Debt (-${Math.abs(state.egypt.budget)}): Guerrilla and covert
+                    actions are suspended until Egypt’s balance returns to $0 or higher.
+                  </div>
+                )}
+
                 {guerrillas.length === 0 ? (
                   <div className="border border-[#2b3442] bg-[#12161d] p-5 text-center space-y-3">
                     <p className="text-sm text-[#cbd2dc]">
@@ -1343,8 +1940,10 @@ export const CountryDossierModal: React.FC<CountryDossierModalProps> = ({
                     </p>
                     <button
                       type="button"
+                      disabled={isInDebt}
+                      title={debtTooltip}
                       onClick={() => onAction(country.id, 'fund_guerrilla')}
-                      className="inline-flex items-center gap-2 px-4 py-2 border border-[#5c4125] bg-[#241d15] hover:border-[#fbbf24] text-xs font-mono text-[#fde68a] cursor-pointer"
+                      className="inline-flex items-center gap-2 px-4 py-2 border border-[#5c4125] bg-[#241d15] hover:border-[#fbbf24] disabled:opacity-40 disabled:grayscale disabled:cursor-not-allowed text-xs font-mono text-[#fde68a] cursor-pointer"
                     >
                       <ShieldAlert className="w-4 h-4" />
                       <span>Organize Nasserist / Liberation Guerrilla ($10)</span>
@@ -1364,13 +1963,15 @@ export const CountryDossierModal: React.FC<CountryDossierModalProps> = ({
                           {/* Button 1: Establish Contact OR Counter-Insurgency ($5) */}
                           <button
                             type="button"
+                            disabled={isInDebt}
                             onClick={() => handleRunGuerrillaAction('contact_or_suppress')}
                             title={
-                              isHostileGuerrilla
+                              debtTooltip ??
+                              (isHostileGuerrilla
                                 ? 'Counter-Insurgency Strike ($5)'
-                                : 'Establish Direct Liaison with Guerrilla ($5)'
+                                : 'Establish Direct Liaison with Guerrilla ($5)')
                             }
-                            className="flex flex-col items-center gap-1.5 px-3 py-2.5 border border-[#323d4d] bg-[#161c25] hover:border-[#60a5fa] hover:bg-[#1c2838] cursor-pointer min-w-[96px]"
+                            className="flex flex-col items-center gap-1.5 px-3 py-2.5 border border-[#323d4d] bg-[#161c25] hover:border-[#60a5fa] hover:bg-[#1c2838] disabled:opacity-40 disabled:grayscale disabled:cursor-not-allowed cursor-pointer min-w-[96px]"
                           >
                             <div className="relative">
                               <Users
@@ -1390,9 +1991,10 @@ export const CountryDossierModal: React.FC<CountryDossierModalProps> = ({
                           {/* Button 2: Small Arms Aid ($5) */}
                           <button
                             type="button"
+                            disabled={isInDebt}
                             onClick={() => handleRunGuerrillaAction('aid_small')}
-                            title="Small Arms Delivery ($5)"
-                            className="flex flex-col items-center gap-1.5 px-3 py-2.5 border border-[#323d4d] bg-[#161c25] hover:border-[#f59e0b] hover:bg-[#241d15] cursor-pointer min-w-[96px]"
+                            title={debtTooltip ?? 'Small Arms Delivery ($5)'}
+                            className="flex flex-col items-center gap-1.5 px-3 py-2.5 border border-[#323d4d] bg-[#161c25] hover:border-[#f59e0b] hover:bg-[#241d15] disabled:opacity-40 disabled:grayscale disabled:cursor-not-allowed cursor-pointer min-w-[96px]"
                           >
                             <div className="relative">
                               <Coins className="w-6 h-6 text-[#e5dcc5]" />
@@ -1408,9 +2010,10 @@ export const CountryDossierModal: React.FC<CountryDossierModalProps> = ({
                           {/* Button 3: Medium Arms Aid ($10) */}
                           <button
                             type="button"
+                            disabled={isInDebt}
                             onClick={() => handleRunGuerrillaAction('aid_medium')}
-                            title="Medium Arms Shipment ($10)"
-                            className="flex flex-col items-center gap-1.5 px-3 py-2.5 border border-[#323d4d] bg-[#161c25] hover:border-[#f59e0b] hover:bg-[#241d15] cursor-pointer min-w-[96px]"
+                            title={debtTooltip ?? 'Medium Arms Shipment ($10)'}
+                            className="flex flex-col items-center gap-1.5 px-3 py-2.5 border border-[#323d4d] bg-[#161c25] hover:border-[#f59e0b] hover:bg-[#241d15] disabled:opacity-40 disabled:grayscale disabled:cursor-not-allowed cursor-pointer min-w-[96px]"
                           >
                             <div className="relative">
                               <Coins className="w-6 h-6 text-[#fde68a]" />
@@ -1426,9 +2029,10 @@ export const CountryDossierModal: React.FC<CountryDossierModalProps> = ({
                           {/* Button 4: Heavy Arms Aid ($25) */}
                           <button
                             type="button"
+                            disabled={isInDebt}
                             onClick={() => handleRunGuerrillaAction('aid_heavy')}
-                            title="Heavy Weapons Airlift ($25)"
-                            className="flex flex-col items-center gap-1.5 px-3 py-2.5 border border-[#323d4d] bg-[#161c25] hover:border-[#ef4444] hover:bg-[#29191c] cursor-pointer min-w-[96px]"
+                            title={debtTooltip ?? 'Heavy Weapons Airlift ($25)'}
+                            className="flex flex-col items-center gap-1.5 px-3 py-2.5 border border-[#323d4d] bg-[#161c25] hover:border-[#ef4444] hover:bg-[#29191c] disabled:opacity-40 disabled:grayscale disabled:cursor-not-allowed cursor-pointer min-w-[96px]"
                           >
                             <div className="relative">
                               <ShieldAlert className="w-6 h-6 text-[#fbbf24]" />
@@ -1448,7 +2052,7 @@ export const CountryDossierModal: React.FC<CountryDossierModalProps> = ({
               </div>
             ) : (
               <div>
-                <div className="font-mono text-xs text-[#9aa6b5] mb-5">
+                <div className="font-mono text-xs text-[#9aa6b5] mb-3">
                   Cairo Treasury:{' '}
                   <span className={state.egypt.budget < 0 ? 'text-[#f87171]' : 'text-[#e6e2d8]'}>
                     {state.egypt.budget < 0
@@ -1459,6 +2063,14 @@ export const CountryDossierModal: React.FC<CountryDossierModalProps> = ({
                   · Prestige: {state.egypt.prestige}
                 </div>
 
+                {isInDebt && (
+                  <div className="mb-4 border border-[#7f2a2a] bg-[#241214] px-3 py-2 text-xs font-mono text-[#fca5a5]">
+                    Treasury in Debt (-${Math.abs(state.egypt.budget)}): All diplomatic, aid,
+                    covert, and military actions on the country screen are suspended until Egypt’s
+                    balance recovers to $0 or above.
+                  </div>
+                )}
+
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-8">
                   {/* ECONOMIC AID */}
                   <div>
@@ -1468,8 +2080,10 @@ export const CountryDossierModal: React.FC<CountryDossierModalProps> = ({
                     <div className="flex flex-wrap gap-3">
                       <button
                         type="button"
+                        disabled={isInDebt}
+                        title={debtTooltip}
                         onClick={() => onAction(country.id, 'economic_aid')}
-                        className="flex flex-col items-center gap-1.5 px-3 py-2.5 border border-[#323d4d] bg-[#161c25] hover:border-[#d97706] hover:bg-[#1e2633] cursor-pointer min-w-[116px]"
+                        className="flex flex-col items-center gap-1.5 px-3 py-2.5 border border-[#323d4d] bg-[#161c25] hover:border-[#d97706] hover:bg-[#1e2633] disabled:opacity-40 disabled:grayscale disabled:cursor-not-allowed cursor-pointer min-w-[116px]"
                       >
                         <div className="relative">
                           <Coins className="w-6 h-6 text-[#e5dcc5]" />
@@ -1485,8 +2099,9 @@ export const CountryDossierModal: React.FC<CountryDossierModalProps> = ({
                       <button
                         type="button"
                         onClick={() => onAction(country.id, 'sign_economic_treaty')}
-                        disabled={Boolean(country.hasEconomicTreaty)}
-                        className="flex flex-col items-center gap-1.5 px-3 py-2.5 border border-[#323d4d] bg-[#161c25] hover:border-[#34d399] hover:bg-[#1a2923] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer min-w-[116px]"
+                        disabled={isInDebt || Boolean(country.hasEconomicTreaty)}
+                        title={debtTooltip}
+                        className="flex flex-col items-center gap-1.5 px-3 py-2.5 border border-[#323d4d] bg-[#161c25] hover:border-[#34d399] hover:bg-[#1a2923] disabled:opacity-40 disabled:grayscale disabled:cursor-not-allowed cursor-pointer min-w-[116px]"
                       >
                         <div className="relative">
                           <Handshake className="w-6 h-6 text-[#86efac]" />
@@ -1509,8 +2124,10 @@ export const CountryDossierModal: React.FC<CountryDossierModalProps> = ({
                     <div className="flex flex-wrap gap-3">
                       <button
                         type="button"
+                        disabled={isInDebt}
+                        title={debtTooltip}
                         onClick={() => onAction(country.id, 'improve_relations')}
-                        className="flex flex-col items-center gap-1.5 px-3 py-2.5 border border-[#323d4d] bg-[#161c25] hover:border-[#60a5fa] hover:bg-[#1c2838] cursor-pointer min-w-[116px]"
+                        className="flex flex-col items-center gap-1.5 px-3 py-2.5 border border-[#323d4d] bg-[#161c25] hover:border-[#60a5fa] hover:bg-[#1c2838] disabled:opacity-40 disabled:grayscale disabled:cursor-not-allowed cursor-pointer min-w-[116px]"
                       >
                         <div className="relative">
                           <Handshake className="w-6 h-6 text-[#93c5fd]" />
@@ -1526,8 +2143,9 @@ export const CountryDossierModal: React.FC<CountryDossierModalProps> = ({
                       <button
                         type="button"
                         onClick={() => onAction(country.id, 'sign_defense_treaty')}
-                        disabled={Boolean(country.hasDefenseTreaty)}
-                        className="flex flex-col items-center gap-1.5 px-3 py-2.5 border border-[#323d4d] bg-[#161c25] hover:border-[#34d399] hover:bg-[#1a2923] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer min-w-[116px]"
+                        disabled={isInDebt || Boolean(country.hasDefenseTreaty)}
+                        title={debtTooltip}
+                        className="flex flex-col items-center gap-1.5 px-3 py-2.5 border border-[#323d4d] bg-[#161c25] hover:border-[#34d399] hover:bg-[#1a2923] disabled:opacity-40 disabled:grayscale disabled:cursor-not-allowed cursor-pointer min-w-[116px]"
                       >
                         <div className="relative">
                           <ShieldAlert className="w-6 h-6 text-[#86efac]" />
@@ -1544,8 +2162,9 @@ export const CountryDossierModal: React.FC<CountryDossierModalProps> = ({
                         <button
                           type="button"
                           onClick={() => onAction(country.id, 'uar_speak_to_people')}
-                          disabled={state.speakUsedThisTurn}
-                          className="flex flex-col items-center gap-1.5 px-3 py-2.5 border border-[#5e4d2d] bg-[#241e14] hover:border-[#fbbf24] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer min-w-[116px]"
+                          disabled={isInDebt || state.speakUsedThisTurn}
+                          title={debtTooltip}
+                          className="flex flex-col items-center gap-1.5 px-3 py-2.5 border border-[#5e4d2d] bg-[#241e14] hover:border-[#fbbf24] disabled:opacity-40 disabled:grayscale disabled:cursor-not-allowed cursor-pointer min-w-[116px]"
                         >
                           <Users className="w-6 h-6 text-[#fde68a]" />
                           <span className="font-mono text-[11px] text-[#fde68a] mt-1">
@@ -1564,8 +2183,10 @@ export const CountryDossierModal: React.FC<CountryDossierModalProps> = ({
                     <div className="flex flex-wrap gap-3">
                       <button
                         type="button"
+                        disabled={isInDebt}
+                        title={debtTooltip}
                         onClick={() => onAction(country.id, 'fund_guerrilla')}
-                        className="flex flex-col items-center gap-1.5 px-3 py-2.5 border border-[#323d4d] bg-[#161c25] hover:border-[#f59e0b] hover:bg-[#241d15] cursor-pointer min-w-[116px]"
+                        className="flex flex-col items-center gap-1.5 px-3 py-2.5 border border-[#323d4d] bg-[#161c25] hover:border-[#f59e0b] hover:bg-[#241d15] disabled:opacity-40 disabled:grayscale disabled:cursor-not-allowed cursor-pointer min-w-[116px]"
                       >
                         <div className="relative">
                           <ShieldAlert className="w-6 h-6 text-[#fbbf24]" />
@@ -1581,8 +2202,10 @@ export const CountryDossierModal: React.FC<CountryDossierModalProps> = ({
                       {country.isProtectorate && (
                         <button
                           type="button"
+                          disabled={isInDebt}
+                          title={debtTooltip}
                           onClick={() => onAction(country.id, 'uar_create_militia')}
-                          className="flex flex-col items-center gap-1.5 px-3 py-2.5 border border-[#5e4d2d] bg-[#241e14] hover:border-[#fbbf24] cursor-pointer min-w-[116px]"
+                          className="flex flex-col items-center gap-1.5 px-3 py-2.5 border border-[#5e4d2d] bg-[#241e14] hover:border-[#fbbf24] disabled:opacity-40 disabled:grayscale disabled:cursor-not-allowed cursor-pointer min-w-[116px]"
                         >
                           <div className="relative">
                             <Users className="w-6 h-6 text-[#fde68a]" />
@@ -1606,8 +2229,10 @@ export const CountryDossierModal: React.FC<CountryDossierModalProps> = ({
                     <div className="flex flex-wrap gap-3">
                       <button
                         type="button"
+                        disabled={isInDebt}
+                        title={debtTooltip}
                         onClick={() => onAction(country.id, 'create_opposition')}
-                        className="flex flex-col items-center gap-1.5 px-3 py-2.5 border border-[#323d4d] bg-[#161c25] hover:border-[#ef4444] hover:bg-[#29191c] cursor-pointer min-w-[116px]"
+                        className="flex flex-col items-center gap-1.5 px-3 py-2.5 border border-[#323d4d] bg-[#161c25] hover:border-[#ef4444] hover:bg-[#29191c] disabled:opacity-40 disabled:grayscale disabled:cursor-not-allowed cursor-pointer min-w-[116px]"
                       >
                         <div className="relative">
                           <Users className="w-6 h-6 text-[#fca5a5]" />
@@ -1630,8 +2255,10 @@ export const CountryDossierModal: React.FC<CountryDossierModalProps> = ({
                     <div className="flex flex-wrap gap-3">
                       <button
                         type="button"
+                        disabled={isInDebt}
+                        title={debtTooltip}
                         onClick={() => onAction(country.id, 'invade_or_pressure')}
-                        className="flex items-center gap-3 px-4 py-2.5 border border-[#7f2a2a] bg-[#2a1416] hover:bg-[#3d1b1e] cursor-pointer"
+                        className="flex items-center gap-3 px-4 py-2.5 border border-[#7f2a2a] bg-[#2a1416] hover:bg-[#3d1b1e] disabled:opacity-40 disabled:grayscale disabled:cursor-not-allowed cursor-pointer"
                       >
                         <Swords className="w-5 h-5 text-[#fca5a5]" />
                         <div className="text-left">
@@ -1650,8 +2277,29 @@ export const CountryDossierModal: React.FC<CountryDossierModalProps> = ({
             )}
           </div>
 
-          {/* Right-Edge Vertical Icon Buttons: Traits Newspaper + Raised Fist Guerrillas */}
+          {/* Right-Edge Vertical Icon Buttons: Country News + Dedicated Traits Details + Raised Fist Guerrillas */}
           <div className="flex flex-col gap-2.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => {
+                setActionReport(null);
+                setForeignMode((m) => (m === 'news' ? 'actions' : 'news'));
+              }}
+              title={
+                foreignMode === 'news'
+                  ? 'Back to Diplomatic & Military Actions'
+                  : 'News (Past Telex Events & Actions)'
+              }
+              aria-label={foreignMode === 'news' ? 'Show actions' : 'Country news'}
+              className={`p-2 border transition-colors cursor-pointer ${
+                foreignMode === 'news'
+                  ? 'border-[#f5f1e8] bg-[#1a222d] text-[#fbbf24]'
+                  : 'border-[#4a4438] bg-[#1a2029] text-[#e5dcc5] hover:text-white'
+              }`}
+            >
+              <Newspaper className="w-4 h-4" />
+            </button>
+
             <button
               type="button"
               onClick={() => {
@@ -1670,7 +2318,7 @@ export const CountryDossierModal: React.FC<CountryDossierModalProps> = ({
                   : 'border-[#4a4438] bg-[#1a2029] text-[#e5dcc5] hover:text-white'
               }`}
             >
-              <Newspaper className="w-4 h-4" />
+              <Tags className="w-4 h-4" />
             </button>
 
             <button

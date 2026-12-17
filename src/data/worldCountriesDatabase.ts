@@ -28,6 +28,8 @@ interface CountrySeed {
   isAfrican?: boolean;
   isOilProducer?: boolean;
   inEgyptSphere?: boolean;
+  inUSASphere?: boolean;
+  inUSSRSphere?: boolean;
   contestation?: WorldCountry['contestation'];
   guerrilla?: WorldCountry['guerrilla'];
   guerrillas?: WorldCountry['guerrillas'];
@@ -36,11 +38,109 @@ interface CountrySeed {
   summary: string;
 }
 
+const WESTERN_EUROPE_IDS = new Set([
+  'uk',
+  'ireland',
+  'iceland',
+  'norway',
+  'sweden',
+  'finland',
+  'denmark',
+  'france',
+  'spain',
+  'portugal',
+  'netherlands',
+  'belgium',
+  'luxembourg',
+  'switzerland',
+  'austria',
+  'west_germany',
+  'italy',
+  'greece',
+]);
+
+const AUS_NZ_PH_JP_SK_IDS = new Set([
+  'australia',
+  'new_zealand',
+  'philippines',
+  'japan',
+  'south_korea',
+]);
+
+const EASTERN_EUROPE_IDS = new Set([
+  'east_germany',
+  'poland',
+  'czechoslovakia',
+  'hungary',
+  'romania',
+  'bulgaria',
+  'albania',
+  'yugoslavia',
+]);
+
+const USSR_NEIGHBOR_NO_NORWAY_IDS = new Set([
+  'finland',
+  'poland',
+  'czechoslovakia',
+  'hungary',
+  'romania',
+  'turkey',
+  'iran',
+  'afghanistan',
+  'china',
+  'mongolia',
+  'north_korea',
+  'japan',
+]);
+
 function makeCountry(s: CountrySeed): WorldCountry {
-  const defaultUsaRel =
-    s.bloc === 'USA_BLOC' ? 75 : s.bloc === 'USA_SPHERE' ? 40 : s.bloc === 'USSR_BLOC' ? -65 : s.bloc === 'USSR_SPHERE' ? -30 : 0;
-  const defaultUssrRel =
-    s.bloc === 'USSR_BLOC' ? 75 : s.bloc === 'USSR_SPHERE' ? 40 : s.bloc === 'USA_BLOC' ? -65 : s.bloc === 'USA_SPHERE' ? -30 : 0;
+  const defaultInUSASphere =
+    s.inUSASphere ??
+    (s.id !== 'usa' &&
+      (s.region === 'americas' ||
+        WESTERN_EUROPE_IDS.has(s.id) ||
+        AUS_NZ_PH_JP_SK_IDS.has(s.id)));
+
+  const defaultInUSSRSphere =
+    s.inUSSRSphere ??
+    (EASTERN_EUROPE_IDS.has(s.id) || USSR_NEIGHBOR_NO_NORWAY_IDS.has(s.id));
+
+  let defaultUsaRel = 0;
+  let defaultUssrRel = 0;
+
+  if (s.government === 'Colony') {
+    if (s.colonialMaster === 'Spain') {
+      defaultUsaRel = 25;
+      defaultUssrRel = -25;
+    } else if (s.colonialMaster === 'South Africa') {
+      defaultUsaRel = 20;
+      defaultUssrRel = -50;
+    } else {
+      defaultUsaRel = 40;
+      defaultUssrRel = -35;
+    }
+  } else {
+    defaultUsaRel =
+      s.bloc === 'USA_BLOC'
+        ? 75
+        : s.bloc === 'USA_SPHERE' || defaultInUSASphere
+          ? 40
+          : s.bloc === 'USSR_BLOC'
+            ? -65
+            : s.bloc === 'USSR_SPHERE' || defaultInUSSRSphere
+              ? -30
+              : 0;
+    defaultUssrRel =
+      s.bloc === 'USSR_BLOC'
+        ? 75
+        : s.bloc === 'USSR_SPHERE' || defaultInUSSRSphere
+          ? 40
+          : s.bloc === 'USA_BLOC'
+            ? -65
+            : s.bloc === 'USA_SPHERE' || defaultInUSASphere
+              ? -30
+              : 0;
+  }
 
   return {
     x: 0,
@@ -58,6 +158,8 @@ function makeCountry(s: CountrySeed): WorldCountry {
     relationWithUSA: s.relationWithUSA ?? defaultUsaRel,
     relationWithUSSR: s.relationWithUSSR ?? defaultUssrRel,
     traits: s.traits ?? [],
+    inUSASphere: defaultInUSASphere,
+    inUSSRSphere: defaultInUSSRSphere,
     ...s,
     guerrillas: s.guerrillas ?? (s.guerrilla ? [s.guerrilla] : []),
   };
@@ -87,7 +189,7 @@ const SEEDS: CountrySeed[] = [
     name: 'Greenland',
     flag: '🇬🇱',
     region: 'americas',
-    bloc: 'USA_BLOC',
+    bloc: 'NON_ALIGNED',
     government: 'Colony',
     colonialMaster: 'Denmark',
     economy: 'Market Economy',
@@ -190,7 +292,7 @@ const SEEDS: CountrySeed[] = [
     name: 'Jamaica',
     flag: '🇯🇲',
     region: 'americas',
-    bloc: 'USA_BLOC',
+    bloc: 'NON_ALIGNED',
     government: 'Colony',
     colonialMaster: 'United Kingdom',
     wealth: 'Developing',
@@ -205,7 +307,7 @@ const SEEDS: CountrySeed[] = [
     name: 'Bahamas',
     flag: '🇧🇸',
     region: 'americas',
-    bloc: 'USA_BLOC',
+    bloc: 'NON_ALIGNED',
     government: 'Colony',
     colonialMaster: 'United Kingdom',
     wealth: 'Developing',
@@ -219,7 +321,7 @@ const SEEDS: CountrySeed[] = [
     name: 'Puerto Rico',
     flag: '🇵🇷',
     region: 'americas',
-    bloc: 'USA_BLOC',
+    bloc: 'NON_ALIGNED',
     government: 'Colony',
     colonialMaster: 'United States',
     wealth: 'Average',
@@ -233,7 +335,7 @@ const SEEDS: CountrySeed[] = [
     name: 'Trinidad & Tobago',
     flag: '🇹🇹',
     region: 'americas',
-    bloc: 'USA_BLOC',
+    bloc: 'NON_ALIGNED',
     government: 'Colony',
     colonialMaster: 'United Kingdom',
     wealth: 'Developing',
@@ -249,11 +351,13 @@ const SEEDS: CountrySeed[] = [
     name: 'Guatemala',
     flag: '🇬🇹',
     region: 'americas',
-    bloc: 'NON_ALIGNED',
+    bloc: 'USA_SPHERE',
     government: 'Democracy',
     wealth: 'Third World',
     stability: 4,
     relationWithEgypt: 15,
+    relationWithUSA: -35,
+    relationWithUSSR: 20,
     traits: ['Agrarian Reform'],
     prestigeValue: 15,
     hasAlert: true,
@@ -265,7 +369,7 @@ const SEEDS: CountrySeed[] = [
     name: 'British Honduras',
     flag: '🇧🇿',
     region: 'americas',
-    bloc: 'USA_BLOC',
+    bloc: 'NON_ALIGNED',
     government: 'Colony',
     colonialMaster: 'United Kingdom',
     wealth: 'Third World',
@@ -382,7 +486,7 @@ const SEEDS: CountrySeed[] = [
     name: 'British Guiana',
     flag: '🇬🇾',
     region: 'americas',
-    bloc: 'USA_BLOC',
+    bloc: 'NON_ALIGNED',
     government: 'Colony',
     colonialMaster: 'United Kingdom',
     wealth: 'Third World',
@@ -396,7 +500,7 @@ const SEEDS: CountrySeed[] = [
     name: 'Suriname',
     flag: '🇸🇷',
     region: 'americas',
-    bloc: 'USA_BLOC',
+    bloc: 'NON_ALIGNED',
     government: 'Colony',
     colonialMaster: 'Netherlands',
     wealth: 'Developing',
@@ -436,7 +540,7 @@ const SEEDS: CountrySeed[] = [
     name: 'Bolivia',
     flag: '🇧🇴',
     region: 'americas',
-    bloc: 'NON_ALIGNED',
+    bloc: 'USA_SPHERE',
     government: 'Republic',
     wealth: 'Third World',
     stability: 4,
@@ -494,7 +598,7 @@ const SEEDS: CountrySeed[] = [
     name: 'Argentina',
     flag: '🇦🇷',
     region: 'americas',
-    bloc: 'NON_ALIGNED',
+    bloc: 'USA_SPHERE',
     government: 'Republic',
     economy: 'Mixed Economy',
     wealth: 'Average',
@@ -523,7 +627,7 @@ const SEEDS: CountrySeed[] = [
     name: 'Falkland Islands',
     flag: '🇫🇰',
     region: 'americas',
-    bloc: 'USA_BLOC',
+    bloc: 'NON_ALIGNED',
     government: 'Colony',
     colonialMaster: 'United Kingdom',
     wealth: 'Average',
@@ -556,7 +660,7 @@ const SEEDS: CountrySeed[] = [
     name: 'Ireland',
     flag: '🇮🇪',
     region: 'europe',
-    bloc: 'NON_ALIGNED',
+    bloc: 'USA_SPHERE',
     government: 'Democracy',
     wealth: 'Average',
     stability: 8,
@@ -598,7 +702,7 @@ const SEEDS: CountrySeed[] = [
     name: 'Sweden',
     flag: '🇸🇪',
     region: 'europe',
-    bloc: 'NON_ALIGNED',
+    bloc: 'USA_SPHERE',
     government: 'Democracy',
     economy: 'Mixed Economy',
     wealth: 'Wealthy',
@@ -619,6 +723,8 @@ const SEEDS: CountrySeed[] = [
     wealth: 'Wealthy',
     stability: 8,
     relationWithEgypt: 20,
+    inUSASphere: true,
+    inUSSRSphere: true,
     traits: ['Paasikivi-Kekkonen Line'],
     prestigeValue: 25,
     summary: 'Neutral Nordic republic balancing Western trade with Soviet security treaties.',
@@ -729,7 +835,7 @@ const SEEDS: CountrySeed[] = [
     name: 'Switzerland',
     flag: '🇨🇭',
     region: 'europe',
-    bloc: 'NON_ALIGNED',
+    bloc: 'USA_SPHERE',
     government: 'Democracy',
     wealth: 'Wealthy',
     stability: 10,
@@ -743,7 +849,7 @@ const SEEDS: CountrySeed[] = [
     name: 'Austria',
     flag: '🇦🇹',
     region: 'europe',
-    bloc: 'NON_ALIGNED',
+    bloc: 'USA_SPHERE',
     government: 'Democracy',
     wealth: 'Wealthy',
     stability: 8,
@@ -820,7 +926,7 @@ const SEEDS: CountrySeed[] = [
     name: 'Cyprus',
     flag: '🇨🇾',
     region: 'mideast',
-    bloc: 'USA_BLOC',
+    bloc: 'NON_ALIGNED',
     government: 'Colony',
     colonialMaster: 'United Kingdom',
     wealth: 'Average',
@@ -940,12 +1046,14 @@ const SEEDS: CountrySeed[] = [
     name: 'Yugoslavia',
     flag: '🇷🇸',
     region: 'europe',
-    bloc: 'NON_ALIGNED',
+    bloc: 'USSR_SPHERE',
     government: 'PeoplesRepublic',
     economy: 'Mixed Economy',
     wealth: 'Average',
     stability: 7,
     relationWithEgypt: 70,
+    relationWithUSA: 15,
+    relationWithUSSR: 20,
     armedForces: 12,
     maxArmedForces: 25,
     traits: ['Non-Aligned Founder', 'Titoism'],
@@ -1036,13 +1144,15 @@ const SEEDS: CountrySeed[] = [
     name: 'Iraq',
     flag: '🇮🇶',
     region: 'mideast',
-    bloc: 'USA_SPHERE',
+    bloc: 'NON_ALIGNED',
     government: 'Monarchy',
     economy: 'Market Economy',
     wealth: 'Developing',
     stability: 5,
     relationWithEgypt: -15,
-    traits: ['Oil Producer', 'Baghdad Pact', 'Hashemite'],
+    relationWithUSA: 40,
+    relationWithUSSR: -40,
+    traits: ['Oil Producer', 'Hashemite'],
     prestigeValue: 35,
     isArab: true,
     isOilProducer: true,
@@ -1057,7 +1167,7 @@ const SEEDS: CountrySeed[] = [
     name: 'Kuwait',
     flag: '🇰🇼',
     region: 'mideast',
-    bloc: 'USA_BLOC',
+    bloc: 'NON_ALIGNED',
     government: 'Colony',
     colonialMaster: 'United Kingdom',
     wealth: 'Wealthy',
@@ -1075,12 +1185,14 @@ const SEEDS: CountrySeed[] = [
     name: 'Iran',
     flag: '🇮🇷',
     region: 'mideast',
-    bloc: 'USA_SPHERE',
+    bloc: 'USSR_SPHERE',
     government: 'Monarchy',
     economy: 'Market Economy',
     wealth: 'Developing',
     stability: 5,
     relationWithEgypt: -20,
+    relationWithUSA: 45,
+    relationWithUSSR: -40,
     armedForces: 10,
     maxArmedForces: 25,
     traits: ['Oil Producer', 'Pahlavi Monarchy'],
@@ -1093,17 +1205,19 @@ const SEEDS: CountrySeed[] = [
     name: 'Israel',
     flag: '🇮🇱',
     region: 'mideast',
-    bloc: 'USA_BLOC',
+    bloc: 'NON_ALIGNED',
     government: 'Democracy',
     economy: 'Mixed Economy',
     wealth: 'Average',
     stability: 8,
     relationWithEgypt: 0,
+    relationWithUSA: 50,
+    relationWithUSSR: -15,
     armedForces: 14,
     maxArmedForces: 28,
     traits: ['High Readiness IDF'],
     prestigeValue: 30,
-    inEgyptSphere: true,
+    inEgyptSphere: false,
     summary: 'Armed regional adversary bordering Sinai across the Negev and Gaza.',
   },
   {
@@ -1111,11 +1225,13 @@ const SEEDS: CountrySeed[] = [
     name: 'Jordan',
     flag: '🇯🇴',
     region: 'mideast',
-    bloc: 'USA_SPHERE',
+    bloc: 'NON_ALIGNED',
     government: 'Monarchy',
     wealth: 'Third World',
     stability: 5,
     relationWithEgypt: 10,
+    relationWithUSA: 35,
+    relationWithUSSR: -30,
     traits: ['Hashemite', 'Arab Legion'],
     prestigeValue: 20,
     isArab: true,
@@ -1149,11 +1265,13 @@ const SEEDS: CountrySeed[] = [
     name: 'Saudi Arabia',
     flag: '🇸🇦',
     region: 'mideast',
-    bloc: 'USA_BLOC',
+    bloc: 'NON_ALIGNED',
     government: 'Monarchy',
     wealth: 'Developing',
     stability: 7,
     relationWithEgypt: 15,
+    relationWithUSA: 55,
+    relationWithUSSR: -45,
     isOilProducer: true,
     traits: ['Oil Producer', 'ARAMCO', 'Islamic Heartland'],
     prestigeValue: 40,
@@ -1166,7 +1284,7 @@ const SEEDS: CountrySeed[] = [
     name: 'Qatar',
     flag: '🇶🇦',
     region: 'mideast',
-    bloc: 'USA_BLOC',
+    bloc: 'NON_ALIGNED',
     government: 'Colony',
     colonialMaster: 'United Kingdom',
     wealth: 'Wealthy',
@@ -1183,7 +1301,7 @@ const SEEDS: CountrySeed[] = [
     name: 'Trucial States (UAE)',
     flag: '🇦🇪',
     region: 'mideast',
-    bloc: 'USA_BLOC',
+    bloc: 'NON_ALIGNED',
     government: 'Colony',
     colonialMaster: 'United Kingdom',
     wealth: 'Average',
@@ -1200,11 +1318,13 @@ const SEEDS: CountrySeed[] = [
     name: 'Oman',
     flag: '🇴🇲',
     region: 'mideast',
-    bloc: 'USA_SPHERE',
+    bloc: 'NON_ALIGNED',
     government: 'Monarchy',
     wealth: 'Third World',
     stability: 5,
     relationWithEgypt: 0,
+    relationWithUSA: 30,
+    relationWithUSSR: -30,
     isOilProducer: true,
     traits: ['Strait of Hormuz', 'Tribalism'],
     prestigeValue: 15,
@@ -1243,7 +1363,7 @@ const SEEDS: CountrySeed[] = [
     name: 'Aden & South Yemen',
     flag: '🇾🇪',
     region: 'mideast',
-    bloc: 'USA_BLOC',
+    bloc: 'NON_ALIGNED',
     government: 'Colony',
     colonialMaster: 'United Kingdom',
     wealth: 'Third World',
@@ -1261,11 +1381,13 @@ const SEEDS: CountrySeed[] = [
     name: 'Libya',
     flag: '🇱🇾',
     region: 'africa',
-    bloc: 'USA_SPHERE',
+    bloc: 'NON_ALIGNED',
     government: 'Monarchy',
     wealth: 'Developing',
     stability: 6,
     relationWithEgypt: 20,
+    relationWithUSA: 35,
+    relationWithUSSR: -30,
     isArab: true,
     isAfrican: true,
     isOilProducer: true,
@@ -1280,7 +1402,7 @@ const SEEDS: CountrySeed[] = [
     name: 'Tunisia',
     flag: '🇹🇳',
     region: 'africa',
-    bloc: 'USA_BLOC',
+    bloc: 'NON_ALIGNED',
     government: 'Colony',
     colonialMaster: 'France',
     wealth: 'Developing',
@@ -1297,7 +1419,7 @@ const SEEDS: CountrySeed[] = [
     name: 'Algeria',
     flag: '🇩🇿',
     region: 'africa',
-    bloc: 'USA_BLOC',
+    bloc: 'NON_ALIGNED',
     government: 'Colony',
     colonialMaster: 'France',
     wealth: 'Developing',
@@ -1355,7 +1477,7 @@ const SEEDS: CountrySeed[] = [
     name: 'Morocco',
     flag: '🇲🇦',
     region: 'africa',
-    bloc: 'USA_BLOC',
+    bloc: 'NON_ALIGNED',
     government: 'Colony',
     colonialMaster: 'France',
     wealth: 'Developing',
@@ -1372,7 +1494,7 @@ const SEEDS: CountrySeed[] = [
     name: 'Spanish Sahara',
     flag: '🇪🇭',
     region: 'africa',
-    bloc: 'USA_SPHERE',
+    bloc: 'NON_ALIGNED',
     government: 'Colony',
     colonialMaster: 'Spain',
     wealth: 'Third World',
@@ -1411,7 +1533,7 @@ const SEEDS: CountrySeed[] = [
     name: 'Mauritania',
     flag: '🇲🇷',
     region: 'africa',
-    bloc: 'USA_BLOC',
+    bloc: 'NON_ALIGNED',
     government: 'Colony',
     colonialMaster: 'France',
     wealth: 'Third World',
@@ -1428,7 +1550,7 @@ const SEEDS: CountrySeed[] = [
     name: 'Mali',
     flag: '🇲🇱',
     region: 'africa',
-    bloc: 'USA_BLOC',
+    bloc: 'NON_ALIGNED',
     government: 'Colony',
     colonialMaster: 'France',
     wealth: 'Third World',
@@ -1444,7 +1566,7 @@ const SEEDS: CountrySeed[] = [
     name: 'Niger',
     flag: '🇳🇪',
     region: 'africa',
-    bloc: 'USA_BLOC',
+    bloc: 'NON_ALIGNED',
     government: 'Colony',
     colonialMaster: 'France',
     wealth: 'Third World',
@@ -1460,7 +1582,7 @@ const SEEDS: CountrySeed[] = [
     name: 'Chad',
     flag: '🇹🇩',
     region: 'africa',
-    bloc: 'USA_BLOC',
+    bloc: 'NON_ALIGNED',
     government: 'Colony',
     colonialMaster: 'France',
     wealth: 'Third World',
@@ -1476,7 +1598,7 @@ const SEEDS: CountrySeed[] = [
     name: 'Senegal',
     flag: '🇸🇳',
     region: 'africa',
-    bloc: 'USA_BLOC',
+    bloc: 'NON_ALIGNED',
     government: 'Colony',
     colonialMaster: 'France',
     wealth: 'Third World',
@@ -1492,7 +1614,7 @@ const SEEDS: CountrySeed[] = [
     name: 'The Gambia',
     flag: '🇬🇲',
     region: 'africa',
-    bloc: 'USA_BLOC',
+    bloc: 'NON_ALIGNED',
     government: 'Colony',
     colonialMaster: 'United Kingdom',
     wealth: 'Third World',
@@ -1507,7 +1629,7 @@ const SEEDS: CountrySeed[] = [
     name: 'Portuguese Guinea',
     flag: '🇬🇼',
     region: 'africa',
-    bloc: 'USA_BLOC',
+    bloc: 'NON_ALIGNED',
     government: 'Colony',
     colonialMaster: 'Portugal',
     wealth: 'Third World',
@@ -1523,7 +1645,7 @@ const SEEDS: CountrySeed[] = [
     name: 'Guinea',
     flag: '🇬🇳',
     region: 'africa',
-    bloc: 'USA_BLOC',
+    bloc: 'NON_ALIGNED',
     government: 'Colony',
     colonialMaster: 'France',
     wealth: 'Third World',
@@ -1539,7 +1661,7 @@ const SEEDS: CountrySeed[] = [
     name: 'Sierra Leone',
     flag: '🇸🇱',
     region: 'africa',
-    bloc: 'USA_BLOC',
+    bloc: 'NON_ALIGNED',
     government: 'Colony',
     colonialMaster: 'United Kingdom',
     wealth: 'Third World',
@@ -1554,11 +1676,13 @@ const SEEDS: CountrySeed[] = [
     name: 'Liberia',
     flag: '🇱🇷',
     region: 'africa',
-    bloc: 'USA_SPHERE',
+    bloc: 'NON_ALIGNED',
     government: 'Republic',
     wealth: 'Third World',
     stability: 7,
     relationWithEgypt: 15,
+    relationWithUSA: 50,
+    relationWithUSSR: -35,
     isAfrican: true,
     traits: ['Rubber Plantations', 'US Ties'],
     prestigeValue: 15,
@@ -1569,7 +1693,7 @@ const SEEDS: CountrySeed[] = [
     name: 'Ivory Coast',
     flag: '🇨🇮',
     region: 'africa',
-    bloc: 'USA_BLOC',
+    bloc: 'NON_ALIGNED',
     government: 'Colony',
     colonialMaster: 'France',
     wealth: 'Developing',
@@ -1585,7 +1709,7 @@ const SEEDS: CountrySeed[] = [
     name: 'Upper Volta',
     flag: '🇧🇫',
     region: 'africa',
-    bloc: 'USA_BLOC',
+    bloc: 'NON_ALIGNED',
     government: 'Colony',
     colonialMaster: 'France',
     wealth: 'Third World',
@@ -1601,7 +1725,7 @@ const SEEDS: CountrySeed[] = [
     name: 'Gold Coast (Ghana)',
     flag: '🇬🇭',
     region: 'africa',
-    bloc: 'USA_BLOC',
+    bloc: 'NON_ALIGNED',
     government: 'Colony',
     colonialMaster: 'United Kingdom',
     wealth: 'Third World',
@@ -1619,7 +1743,7 @@ const SEEDS: CountrySeed[] = [
     name: 'Togo',
     flag: '🇹🇬',
     region: 'africa',
-    bloc: 'USA_BLOC',
+    bloc: 'NON_ALIGNED',
     government: 'Colony',
     colonialMaster: 'France',
     wealth: 'Third World',
@@ -1634,7 +1758,7 @@ const SEEDS: CountrySeed[] = [
     name: 'Dahomey',
     flag: '🇧🇯',
     region: 'africa',
-    bloc: 'USA_BLOC',
+    bloc: 'NON_ALIGNED',
     government: 'Colony',
     colonialMaster: 'France',
     wealth: 'Third World',
@@ -1649,7 +1773,7 @@ const SEEDS: CountrySeed[] = [
     name: 'Nigeria',
     flag: '🇳🇬',
     region: 'africa',
-    bloc: 'USA_BLOC',
+    bloc: 'NON_ALIGNED',
     government: 'Colony',
     colonialMaster: 'United Kingdom',
     wealth: 'Developing',
@@ -1666,7 +1790,7 @@ const SEEDS: CountrySeed[] = [
     name: 'Cameroon',
     flag: '🇨🇲',
     region: 'africa',
-    bloc: 'USA_BLOC',
+    bloc: 'NON_ALIGNED',
     government: 'Colony',
     colonialMaster: 'France',
     wealth: 'Third World',
@@ -1682,7 +1806,7 @@ const SEEDS: CountrySeed[] = [
     name: 'Ubangi-Shari (CAR)',
     flag: '🇨🇫',
     region: 'africa',
-    bloc: 'USA_BLOC',
+    bloc: 'NON_ALIGNED',
     government: 'Colony',
     colonialMaster: 'France',
     wealth: 'Third World',
@@ -1698,7 +1822,7 @@ const SEEDS: CountrySeed[] = [
     name: 'Spanish Guinea',
     flag: '🇬🇶',
     region: 'africa',
-    bloc: 'USA_SPHERE',
+    bloc: 'NON_ALIGNED',
     government: 'Colony',
     colonialMaster: 'Spain',
     wealth: 'Third World',
@@ -1713,7 +1837,7 @@ const SEEDS: CountrySeed[] = [
     name: 'Gabon',
     flag: '🇬🇦',
     region: 'africa',
-    bloc: 'USA_BLOC',
+    bloc: 'NON_ALIGNED',
     government: 'Colony',
     colonialMaster: 'France',
     wealth: 'Developing',
@@ -1730,7 +1854,7 @@ const SEEDS: CountrySeed[] = [
     name: 'Middle Congo',
     flag: '🇨🇬',
     region: 'africa',
-    bloc: 'USA_BLOC',
+    bloc: 'NON_ALIGNED',
     government: 'Colony',
     colonialMaster: 'France',
     wealth: 'Third World',
@@ -1746,7 +1870,7 @@ const SEEDS: CountrySeed[] = [
     name: 'Belgian Congo',
     flag: '🇨🇩',
     region: 'africa',
-    bloc: 'USA_BLOC',
+    bloc: 'NON_ALIGNED',
     government: 'Colony',
     colonialMaster: 'Belgium',
     wealth: 'Third World',
@@ -1764,11 +1888,13 @@ const SEEDS: CountrySeed[] = [
     name: 'Ethiopia',
     flag: '🇪🇹',
     region: 'africa',
-    bloc: 'USA_SPHERE',
+    bloc: 'NON_ALIGNED',
     government: 'Monarchy',
     wealth: 'Third World',
     stability: 6,
     relationWithEgypt: 5,
+    relationWithUSA: 45,
+    relationWithUSSR: -20,
     isAfrican: true,
     traits: ['Solomonic Dynasty', 'Blue Nile Headwaters'],
     prestigeValue: 20,
@@ -1779,7 +1905,7 @@ const SEEDS: CountrySeed[] = [
     name: 'French Somaliland',
     flag: '🇩🇯',
     region: 'africa',
-    bloc: 'USA_BLOC',
+    bloc: 'NON_ALIGNED',
     government: 'Colony',
     colonialMaster: 'France',
     wealth: 'Third World',
@@ -1795,7 +1921,7 @@ const SEEDS: CountrySeed[] = [
     name: 'Somalia',
     flag: '🇸🇴',
     region: 'africa',
-    bloc: 'USA_BLOC',
+    bloc: 'NON_ALIGNED',
     government: 'Colony',
     colonialMaster: 'Italy / UK',
     wealth: 'Third World',
@@ -1811,7 +1937,7 @@ const SEEDS: CountrySeed[] = [
     name: 'Kenya',
     flag: '🇰🇪',
     region: 'africa',
-    bloc: 'USA_BLOC',
+    bloc: 'NON_ALIGNED',
     government: 'Colony',
     colonialMaster: 'United Kingdom',
     economy: 'Market Economy',
@@ -1844,7 +1970,7 @@ const SEEDS: CountrySeed[] = [
     name: 'Uganda',
     flag: '🇺🇬',
     region: 'africa',
-    bloc: 'USA_BLOC',
+    bloc: 'NON_ALIGNED',
     government: 'Colony',
     colonialMaster: 'United Kingdom',
     wealth: 'Third World',
@@ -1860,7 +1986,7 @@ const SEEDS: CountrySeed[] = [
     name: 'Ruanda',
     flag: '🇷🇼',
     region: 'africa',
-    bloc: 'USA_BLOC',
+    bloc: 'NON_ALIGNED',
     government: 'Colony',
     colonialMaster: 'Belgium',
     wealth: 'Third World',
@@ -1876,7 +2002,7 @@ const SEEDS: CountrySeed[] = [
     name: 'Urundi',
     flag: '🇧🇮',
     region: 'africa',
-    bloc: 'USA_BLOC',
+    bloc: 'NON_ALIGNED',
     government: 'Colony',
     colonialMaster: 'Belgium',
     wealth: 'Third World',
@@ -1892,7 +2018,7 @@ const SEEDS: CountrySeed[] = [
     name: 'Tanganyika',
     flag: '🇹🇿',
     region: 'africa',
-    bloc: 'USA_BLOC',
+    bloc: 'NON_ALIGNED',
     government: 'Colony',
     colonialMaster: 'United Kingdom',
     wealth: 'Third World',
@@ -1908,7 +2034,7 @@ const SEEDS: CountrySeed[] = [
     name: 'Angola',
     flag: '🇦🇴',
     region: 'africa',
-    bloc: 'USA_BLOC',
+    bloc: 'NON_ALIGNED',
     government: 'Colony',
     colonialMaster: 'Portugal',
     wealth: 'Third World',
@@ -1925,7 +2051,7 @@ const SEEDS: CountrySeed[] = [
     name: 'Northern Rhodesia',
     flag: '🇿🇲',
     region: 'africa',
-    bloc: 'USA_BLOC',
+    bloc: 'NON_ALIGNED',
     government: 'Colony',
     colonialMaster: 'United Kingdom',
     wealth: 'Third World',
@@ -1941,7 +2067,7 @@ const SEEDS: CountrySeed[] = [
     name: 'Nyasaland',
     flag: '🇲🇼',
     region: 'africa',
-    bloc: 'USA_BLOC',
+    bloc: 'NON_ALIGNED',
     government: 'Colony',
     colonialMaster: 'United Kingdom',
     wealth: 'Third World',
@@ -1957,7 +2083,7 @@ const SEEDS: CountrySeed[] = [
     name: 'Mozambique',
     flag: '🇲🇿',
     region: 'africa',
-    bloc: 'USA_BLOC',
+    bloc: 'NON_ALIGNED',
     government: 'Colony',
     colonialMaster: 'Portugal',
     wealth: 'Third World',
@@ -1973,7 +2099,7 @@ const SEEDS: CountrySeed[] = [
     name: 'Southern Rhodesia',
     flag: '🇿🇼',
     region: 'africa',
-    bloc: 'USA_BLOC',
+    bloc: 'NON_ALIGNED',
     government: 'Colony',
     colonialMaster: 'United Kingdom',
     wealth: 'Developing',
@@ -1989,7 +2115,7 @@ const SEEDS: CountrySeed[] = [
     name: 'South West Africa',
     flag: '🇳🇦',
     region: 'africa',
-    bloc: 'USA_BLOC',
+    bloc: 'NON_ALIGNED',
     government: 'Colony',
     colonialMaster: 'South Africa',
     wealth: 'Developing',
@@ -2005,7 +2131,7 @@ const SEEDS: CountrySeed[] = [
     name: 'Bechuanaland',
     flag: '🇧🇼',
     region: 'africa',
-    bloc: 'USA_BLOC',
+    bloc: 'NON_ALIGNED',
     government: 'Colony',
     colonialMaster: 'United Kingdom',
     wealth: 'Third World',
@@ -2020,12 +2146,14 @@ const SEEDS: CountrySeed[] = [
     name: 'South Africa',
     flag: '🇿🇦',
     region: 'africa',
-    bloc: 'USA_BLOC',
+    bloc: 'NON_ALIGNED',
     government: 'Democracy',
     economy: 'Market Economy',
     wealth: 'Average',
     stability: 6,
     relationWithEgypt: -60,
+    relationWithUSA: 45,
+    relationWithUSSR: -70,
     armedForces: 12,
     maxArmedForces: 25,
     isAfrican: true,
@@ -2038,7 +2166,7 @@ const SEEDS: CountrySeed[] = [
     name: 'Basutoland',
     flag: '🇱🇸',
     region: 'africa',
-    bloc: 'USA_BLOC',
+    bloc: 'NON_ALIGNED',
     government: 'Colony',
     colonialMaster: 'United Kingdom',
     wealth: 'Third World',
@@ -2053,7 +2181,7 @@ const SEEDS: CountrySeed[] = [
     name: 'Swaziland',
     flag: '🇸🇿',
     region: 'africa',
-    bloc: 'USA_BLOC',
+    bloc: 'NON_ALIGNED',
     government: 'Colony',
     colonialMaster: 'United Kingdom',
     wealth: 'Third World',
@@ -2068,7 +2196,7 @@ const SEEDS: CountrySeed[] = [
     name: 'Madagascar',
     flag: '🇲🇬',
     region: 'africa',
-    bloc: 'USA_BLOC',
+    bloc: 'NON_ALIGNED',
     government: 'Colony',
     colonialMaster: 'France',
     wealth: 'Third World',
@@ -2086,7 +2214,7 @@ const SEEDS: CountrySeed[] = [
     name: 'Afghanistan',
     flag: '🇦🇫',
     region: 'asia',
-    bloc: 'NON_ALIGNED',
+    bloc: 'USSR_SPHERE',
     government: 'Monarchy',
     wealth: 'Third World',
     stability: 6,
@@ -2100,17 +2228,19 @@ const SEEDS: CountrySeed[] = [
     name: 'Pakistan',
     flag: '🇵🇰',
     region: 'asia',
-    bloc: 'USA_SPHERE',
+    bloc: 'NON_ALIGNED',
     government: 'Republic',
     economy: 'Mixed Economy',
     wealth: 'Third World',
     stability: 5,
     relationWithEgypt: 10,
+    relationWithUSA: 45,
+    relationWithUSSR: -25,
     armedForces: 12,
     maxArmedForces: 28,
-    traits: ['Baghdad Pact', 'SEATO', 'Two-Wing State'],
+    traits: ['Two-Wing State'],
     prestigeValue: 35,
-    summary: 'West & East Pakistan aligned with Washington and soon the Baghdad Pact.',
+    summary: 'West & East Pakistan leaning toward Washington’s Cold War security pacts.',
   },
   {
     id: 'india',
@@ -2238,26 +2368,30 @@ const SEEDS: CountrySeed[] = [
     name: 'Japan',
     flag: '🇯🇵',
     region: 'asia',
-    bloc: 'USA_BLOC',
+    bloc: 'USA_SPHERE',
     government: 'Democracy',
     economy: 'Market Economy',
     wealth: 'Wealthy',
     stability: 9,
     relationWithEgypt: 15,
+    inUSASphere: true,
+    inUSSRSphere: true,
     traits: ['US Security Treaty', 'Industrial Miracle'],
     prestigeValue: 55,
-    summary: 'East Asian industrial powerhouse anchored in Washington’s Pacific alliance.',
+    summary: 'East Asian industrial powerhouse contested between American protection and Soviet northern proximity.',
   },
   {
     id: 'taiwan',
     name: 'Taiwan (ROC)',
     flag: '🇹🇼',
     region: 'asia',
-    bloc: 'USA_BLOC',
+    bloc: 'NON_ALIGNED',
     government: 'Dictatorship',
     wealth: 'Developing',
     stability: 7,
     relationWithEgypt: -10,
+    relationWithUSA: 80,
+    relationWithUSSR: -80,
     traits: ['Seventh Fleet Shield'],
     prestigeValue: 25,
     summary: 'Nationalist Chinese island bastion backed by Washington.',
@@ -2281,14 +2415,16 @@ const SEEDS: CountrySeed[] = [
     name: 'Thailand',
     flag: '🇹🇭',
     region: 'asia',
-    bloc: 'USA_BLOC',
+    bloc: 'NON_ALIGNED',
     government: 'Dictatorship',
     wealth: 'Developing',
     stability: 6,
     relationWithEgypt: 5,
-    traits: ['SEATO Headquarters'],
+    relationWithUSA: 50,
+    relationWithUSSR: -40,
+    traits: ['Military Monarchy'],
     prestigeValue: 25,
-    summary: 'Southeast Asian military kingdom hosting SEATO.',
+    summary: 'Southeast Asian military kingdom leaning toward Washington.',
   },
   {
     id: 'laos',
@@ -2338,30 +2474,34 @@ const SEEDS: CountrySeed[] = [
     name: 'North Vietnam',
     flag: '🇻🇳',
     region: 'asia',
-    bloc: 'USSR_BLOC',
+    bloc: 'NON_ALIGNED',
     government: 'PeoplesRepublic',
     economy: 'Planned Economy',
     wealth: 'Third World',
     stability: 7,
     relationWithEgypt: 45,
+    relationWithUSA: -75,
+    relationWithUSSR: 75,
     armedForces: 14,
     maxArmedForces: 28,
     traits: ['Divided Nation', 'Viet Minh'],
     prestigeValue: 30,
     hasAlert: true,
-    alertNote: '1954 Geneva partition along the 17th parallel.',
-    summary: 'Democratic Republic of Vietnam north of the 17th parallel.',
+    alertNote: '1954 Indochina partition struggle along the 17th parallel.',
+    summary: 'Democratic Republic of Vietnam fighting for unification north of the 17th parallel.',
   },
   {
     id: 'south_vietnam',
     name: 'South Vietnam',
     flag: '🇻🇳',
     region: 'asia',
-    bloc: 'USA_SPHERE',
+    bloc: 'NON_ALIGNED',
     government: 'Dictatorship',
     wealth: 'Third World',
     stability: 4,
     relationWithEgypt: 0,
+    relationWithUSA: 60,
+    relationWithUSSR: -70,
     armedForces: 10,
     maxArmedForces: 25,
     traits: ['Divided Nation', 'US Advisors'],
@@ -2388,7 +2528,7 @@ const SEEDS: CountrySeed[] = [
     name: 'Malaya',
     flag: '🇲🇾',
     region: 'asia',
-    bloc: 'USA_BLOC',
+    bloc: 'NON_ALIGNED',
     government: 'Colony',
     colonialMaster: 'United Kingdom',
     wealth: 'Developing',
@@ -2415,7 +2555,7 @@ const SEEDS: CountrySeed[] = [
     name: 'Brunei',
     flag: '🇧🇳',
     region: 'asia',
-    bloc: 'USA_BLOC',
+    bloc: 'NON_ALIGNED',
     government: 'Colony',
     colonialMaster: 'United Kingdom',
     wealth: 'Wealthy',
@@ -2449,7 +2589,7 @@ const SEEDS: CountrySeed[] = [
     name: 'Portuguese Timor',
     flag: '🇹🇱',
     region: 'asia',
-    bloc: 'USA_BLOC',
+    bloc: 'NON_ALIGNED',
     government: 'Colony',
     colonialMaster: 'Portugal',
     wealth: 'Third World',
@@ -2477,7 +2617,7 @@ const SEEDS: CountrySeed[] = [
     name: 'Papua New Guinea',
     flag: '🇵🇬',
     region: 'asia',
-    bloc: 'USA_BLOC',
+    bloc: 'NON_ALIGNED',
     government: 'Colony',
     colonialMaster: 'Australia',
     wealth: 'Third World',
@@ -2520,7 +2660,7 @@ const SEEDS: CountrySeed[] = [
     name: 'Fiji',
     flag: '🇫🇯',
     region: 'asia',
-    bloc: 'USA_BLOC',
+    bloc: 'NON_ALIGNED',
     government: 'Colony',
     colonialMaster: 'United Kingdom',
     wealth: 'Third World',
@@ -2534,7 +2674,7 @@ const SEEDS: CountrySeed[] = [
     name: 'Solomon Islands',
     flag: '🇸🇧',
     region: 'asia',
-    bloc: 'USA_BLOC',
+    bloc: 'NON_ALIGNED',
     government: 'Colony',
     colonialMaster: 'United Kingdom',
     wealth: 'Third World',
@@ -2548,7 +2688,7 @@ const SEEDS: CountrySeed[] = [
     name: 'New Hebrides',
     flag: '🇻🇺',
     region: 'asia',
-    bloc: 'USA_BLOC',
+    bloc: 'NON_ALIGNED',
     government: 'Colony',
     colonialMaster: 'UK / France',
     wealth: 'Third World',
@@ -2562,7 +2702,7 @@ const SEEDS: CountrySeed[] = [
     name: 'New Caledonia',
     flag: '🇳🇨',
     region: 'asia',
-    bloc: 'USA_BLOC',
+    bloc: 'NON_ALIGNED',
     government: 'Colony',
     colonialMaster: 'France',
     wealth: 'Developing',
@@ -2581,16 +2721,50 @@ export function getScenarioCountryOverrides(
 ): Record<string, Partial<WorldCountry>> {
   const o: Record<string, Partial<WorldCountry>> = {};
 
-  // 1955+: West Germany joins NATO, Austria signs Neutrality State Treaty, Baghdad Pact forms
+  // 1955+: West Germany joins NATO, Austria signs Neutrality State Treaty, Baghdad Pact & SEATO form
   if (scenarioId !== 'arab_dreams_1954') {
-    o.west_germany = { bloc: 'USA_BLOC', traits: ['NATO', 'Wirtschaftswunder', 'Divided Nation'] };
-    o.austria = { bloc: 'NON_ALIGNED', traits: ['Permanent Neutrality'] };
-    o.iraq = { bloc: 'USA_BLOC', relationWithEgypt: -35, traits: ['Baghdad Pact', 'Oil Producer'] };
-    o.guatemala = { bloc: 'USA_SPHERE', government: 'Dictatorship', hasAlert: false };
+    o.west_germany = {
+      bloc: 'USA_BLOC',
+      inUSASphere: true,
+      traits: ['NATO', 'Wirtschaftswunder', 'Divided Nation'],
+    };
+    o.austria = {
+      bloc: 'NON_ALIGNED',
+      inUSASphere: false,
+      traits: ['Permanent Neutrality'],
+    };
+    o.iraq = {
+      bloc: 'USA_BLOC',
+      inUSASphere: false,
+      inEgyptSphere: true,
+      relationWithEgypt: -35,
+      traits: ['Baghdad Pact', 'Oil Producer', 'Hashemite'],
+    };
+    o.iran = {
+      bloc: 'USA_BLOC',
+      inUSSRSphere: true,
+      traits: ['Baghdad Pact', 'Oil Producer', 'Pahlavi Monarchy'],
+    };
+    o.pakistan = {
+      bloc: 'USA_BLOC',
+      traits: ['Baghdad Pact', 'SEATO', 'Two-Wing State'],
+    };
+    o.thailand = {
+      bloc: 'USA_BLOC',
+      traits: ['SEATO Headquarters'],
+    };
+    o.taiwan = { bloc: 'USA_BLOC' };
+    o.guatemala = {
+      bloc: 'USA_SPHERE',
+      inUSASphere: true,
+      government: 'Dictatorship',
+      hasAlert: false,
+    };
     o.south_vietnam = { bloc: 'USA_BLOC' };
+    o.north_vietnam = { bloc: 'USSR_SPHERE', inUSSRSphere: true };
   }
 
-  // 1959+: Decolonization wave 1956–1958 (Sudan, Morocco, Tunisia, Ghana, Guinea, Malaya), Cuba Revolution, Iraq 1958 Republic
+  // 1959+: Decolonization wave 1956–1958, Eisenhower Doctrine (USA+Egypt sphere overlap), Cuba Revolution, Iraq 1958 Republic
   if (
     scenarioId === 'cuba_libre_1959' ||
     scenarioId === 'double_front_1959' ||
@@ -2601,17 +2775,20 @@ export function getScenarioCountryOverrides(
       bloc: 'NON_ALIGNED',
       government: 'Dictatorship',
       colonialMaster: undefined,
+      inEgyptSphere: true,
       hasAlert: false,
       summary: 'Independent Nile Republic under General Abboud balancing Cairo and Khartoum ties.',
     };
     o.morocco = {
       bloc: 'USA_SPHERE',
+      inUSASphere: true,
       government: 'Monarchy',
       colonialMaster: undefined,
       summary: 'Independent Kingdom of Morocco navigating Maghrebi and Western alignments.',
     };
     o.tunisia = {
       bloc: 'USA_SPHERE',
+      inUSASphere: true,
       government: 'Republic',
       colonialMaster: undefined,
       summary: 'Independent Tunisian Republic under Habib Bourguiba.',
@@ -2637,10 +2814,13 @@ export function getScenarioCountryOverrides(
       bloc: 'USA_BLOC',
       government: 'Monarchy',
       colonialMaster: undefined,
+      traits: ['AMDA', 'Commonwealth'],
       summary: 'Independent Federation of Malaya aligned with Commonwealth security.',
     };
     o.iraq = {
       bloc: 'NON_ALIGNED',
+      inUSASphere: false,
+      inEgyptSphere: true,
       government: 'Republic',
       relationWithEgypt: -30,
       hasAlert: true,
@@ -2649,6 +2829,8 @@ export function getScenarioCountryOverrides(
     };
     o.cuba = {
       bloc: 'USSR_SPHERE',
+      inUSASphere: false,
+      inUSSRSphere: true,
       government: 'Dictatorship',
       relationWithEgypt: 55,
       hasAlert: true,
@@ -2664,8 +2846,20 @@ export function getScenarioCountryOverrides(
       neglect: 22,
       summary: 'Northern Region of the United Arab Republic ruled jointly from Cairo.',
     };
+    o.saudi = {
+      bloc: 'USA_SPHERE',
+      inUSASphere: true,
+    };
+    o.jordan = {
+      bloc: 'USA_SPHERE',
+      inUSASphere: true,
+      inEgyptSphere: true,
+      relationWithEgypt: -15,
+    };
     o.lebanon = {
       bloc: 'USA_SPHERE',
+      inUSASphere: true,
+      inEgyptSphere: true,
       relationWithEgypt: 25,
     };
     o.south_vietnam = {
@@ -2718,16 +2912,19 @@ export function getScenarioCountryOverrides(
       'gabon', 'congo_brazzaville', 'somalia', 'madagascar',
     ];
     for (const id of ind1960) {
+      const isMali = id === 'mali';
       o[id] = {
         government: 'Republic',
         colonialMaster: undefined,
-        bloc: id === 'mali' ? 'NON_ALIGNED' : 'USA_SPHERE',
+        bloc: isMali ? 'NON_ALIGNED' : 'USA_SPHERE',
+        inUSASphere: !isMali,
       };
     }
     o.mali = {
       government: 'Republic',
       colonialMaster: undefined,
       bloc: 'NON_ALIGNED',
+      inUSASphere: false,
       relationWithEgypt: 60,
       traits: ['Casablanca Group'],
     };
@@ -2736,12 +2933,14 @@ export function getScenarioCountryOverrides(
       government: 'Republic',
       colonialMaster: undefined,
       bloc: 'USA_SPHERE',
+      inUSASphere: true,
       stability: 3,
       hasAlert: true,
       summary: 'Post-independence Congo scarred by the Katanga secession and Lumumba’s murder.',
     };
     o.algeria = {
       bloc: 'NON_ALIGNED',
+      inUSASphere: false,
       government: 'Republic',
       colonialMaster: undefined,
       guerrilla: null,
@@ -2752,7 +2951,7 @@ export function getScenarioCountryOverrides(
       traits: ['Oil Producer', 'FLN Republic'],
       summary: 'Newly independent People’s Democratic Republic of Algeria under Ahmed Ben Bella.',
     };
-    o.sierra_leone = { government: 'Republic', colonialMaster: undefined, bloc: 'USA_SPHERE' };
+    o.sierra_leone = { government: 'Republic', colonialMaster: undefined, bloc: 'USA_SPHERE', inUSASphere: true };
     o.tanzania = {
       name: 'Tanganyika',
       government: 'Republic',
@@ -2762,10 +2961,10 @@ export function getScenarioCountryOverrides(
       summary: 'Independent East African republic led by Julius Nyerere.',
     };
     o.uganda = { government: 'Republic', colonialMaster: undefined, bloc: 'NON_ALIGNED' };
-    o.rwanda = { name: 'Rwanda', government: 'Republic', colonialMaster: undefined, bloc: 'USA_SPHERE' };
-    o.burundi = { name: 'Burundi', government: 'Monarchy', colonialMaster: undefined, bloc: 'USA_SPHERE' };
-    o.jamaica = { government: 'Democracy', colonialMaster: undefined, bloc: 'USA_SPHERE' };
-    o.trinidad_tobago = { government: 'Democracy', colonialMaster: undefined, bloc: 'USA_SPHERE' };
+    o.rwanda = { name: 'Rwanda', government: 'Republic', colonialMaster: undefined, bloc: 'USA_SPHERE', inUSASphere: true };
+    o.burundi = { name: 'Burundi', government: 'Monarchy', colonialMaster: undefined, bloc: 'USA_SPHERE', inUSASphere: true };
+    o.jamaica = { government: 'Democracy', colonialMaster: undefined, bloc: 'USA_SPHERE', inUSASphere: true };
+    o.trinidad_tobago = { government: 'Democracy', colonialMaster: undefined, bloc: 'USA_SPHERE', inUSASphere: true };
     o.cyprus = {
       government: 'Democracy',
       colonialMaster: undefined,
@@ -2774,7 +2973,24 @@ export function getScenarioCountryOverrides(
       guerrillas: [],
       hasAlert: true,
     };
-    o.kuwait = { government: 'Monarchy', colonialMaster: undefined, bloc: 'USA_SPHERE', relationWithEgypt: 30 };
+    o.kuwait = {
+      government: 'Monarchy',
+      colonialMaster: undefined,
+      bloc: 'USA_SPHERE',
+      inUSASphere: true,
+      inEgyptSphere: true,
+      relationWithEgypt: 30,
+    };
+    o.israel = {
+      bloc: 'USA_SPHERE',
+      inUSASphere: true,
+      inEgyptSphere: false,
+    };
+    o.japan = {
+      bloc: 'USA_BLOC',
+      inUSASphere: true,
+      inUSSRSphere: true,
+    };
     o.syria = {
       bloc: 'NON_ALIGNED',
       government: 'Republic',
@@ -2851,12 +3067,20 @@ export function getScenarioCountryOverrides(
     };
     o.cuba = {
       bloc: 'USSR_BLOC',
+      inUSASphere: false,
+      inUSSRSphere: true,
       government: 'PeoplesRepublic',
       relationWithEgypt: 60,
       hasAlert: false,
     };
+    o.china = {
+      bloc: 'NON_ALIGNED',
+      inUSSRSphere: false,
+      traits: ['Bandung Diplomacy', 'Sino-Soviet Split'],
+    };
     o.albania = {
       bloc: 'NON_ALIGNED',
+      inUSSRSphere: false,
       traits: ['Sino-Albanian Alignment'],
     };
   }
@@ -2865,6 +3089,7 @@ export function getScenarioCountryOverrides(
   if (scenarioId === 'lost_illusions_1964') {
     o.kenya = {
       bloc: 'USA_SPHERE',
+      inUSASphere: true,
       government: 'Republic',
       colonialMaster: undefined,
       guerrilla: null,
@@ -2884,6 +3109,7 @@ export function getScenarioCountryOverrides(
     o.malawi = {
       name: 'Malawi',
       bloc: 'USA_SPHERE',
+      inUSASphere: true,
       government: 'Republic',
       colonialMaster: undefined,
     };
