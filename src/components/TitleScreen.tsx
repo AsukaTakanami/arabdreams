@@ -335,8 +335,8 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                   Writing
                 </div>
                 <p className="text-[#c7b99e]">
-                  Asuka — all original narrative, event writing, and historical scenario text, aside
-                  from passages that explicitly state they belong to someone else.
+                  Asuka : all original narrative, event writing, and historical scenario text (aside
+                  from passages that explicitly state they belong to someone else.)
                 </p>
               </div>
               <div className="border border-[#3d2e22] bg-[#140f0b] px-3.5 py-2.5">
@@ -344,9 +344,12 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                   Major Inspiration
                 </div>
                 <p className="text-[#c7b99e]">
-                  Maestro Cinetik — creator of{' '}
+                  Maestro Cinetik : creator of{' '}
                   <span className="text-[#f2eee4] font-medium">Cold War II</span>, the foundational
-                  inspiration for this project, built with the developer’s express blessing.
+                  inspiration for this project, built with the developer’s express blessing. Several of the UI elements (including the entire layout) and texts here are credited to him.
+                  </p>
+                <p className="text-[#c7b99e] mt-2">
+                  Fun fact: the game was originally supposed to be a mod - or even a DLC - for Cold War II!
                 </p>
               </div>
             </div>
