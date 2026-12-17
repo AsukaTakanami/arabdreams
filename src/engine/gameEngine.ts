@@ -1653,15 +1653,15 @@ function applyConditionalOutcome(key: string, ctx: ConditionalCtx): void {
         0.15,
         0.9
       );
-      setFlag(Math.random() <= winProb ? 'air_focus_won_pending' : 'air_focus_lost_pending');
+      setFlag(Math.random() <= winProb ? 'fajr_victory_pending' : 'fajr_defeat_pending');
       break;
     }
     case 'wait_1967_crisis': {
-      setFlag('fajr_war_pending');
+      setFlag(Math.random() < 0.05 ? 'calm_after_storm_pending' : 'calm_before_storm_pending');
       break;
     }
     case 'six_day_land_war': {
-      const bonus = flags.includes('air_focus_won_pending') || !flags.includes('air_focus_lost_pending') ? 0.25 : 0;
+      const bonus = flags.includes('iaf_air_supremacy') ? 0 : 0.25;
       const winProb = clamp(
         0.2 + (egypt.militaryCompetence - 3) * 0.1 + bonus + (flags.includes('amer_eliminated') ? 0.15 : 0),
         0.1,
@@ -1669,7 +1669,7 @@ function applyConditionalOutcome(key: string, ctx: ConditionalCtx): void {
       );
       clearFlag('air_focus_won_pending');
       clearFlag('air_focus_lost_pending');
-      setFlag(Math.random() <= winProb ? 'fajr_victory_pending' : 'fajr_defeat_pending');
+      setFlag(Math.random() <= winProb ? 'barakah_pending' : 'naksa_pending');
       break;
     }
     case 'arabia_uar_society_shift': {
@@ -2827,7 +2827,7 @@ function applyConditionalOutcome(key: string, ctx: ConditionalCtx): void {
       break;
     }
     case 'operation_fajr_usa_roll': {
-      setFlag('fajr_coup_pending');
+      setFlag(Math.random() < 0.5 ? 'fajr_coup_pending' : 'fajr_war_pending');
       break;
     }
     case 'fajr_usa_strike_roll': {
@@ -3210,11 +3210,13 @@ export function resolveEventChoice(state: GameState, choice: EventChoice): GameS
 
   if (!nextState.outcome && !nextActiveEvent) {
     const immediateFollowUpIds: Array<[string, string]> = [
-      ['air_focus_won_pending', 'evt_air_focus_won'],
-      ['air_focus_lost_pending', 'evt_air_focus_lost'],
-      ['fajr_war_pending', 'evt_1967_war_begins'],
-      ['fajr_victory_pending', 'evt_six_day_barakah'],
-      ['fajr_defeat_pending', 'evt_six_day_naksa'],
+      ['air_focus_won_pending', 'evt_operation_failure'],
+      ['air_focus_lost_pending', 'evt_operation_focus'],
+      ['fajr_war_pending', 'evt_operation_fajr_usa'],
+      ['calm_before_storm_pending', 'evt_calm_before_storm'],
+      ['calm_after_storm_pending', 'evt_calm_after_storm'],
+      ['fajr_victory_pending', 'evt_fajr_barakah'],
+      ['fajr_defeat_pending', 'evt_fajr_nakba'],
       ['barakah_pending', 'evt_six_day_barakah'],
       ['naksa_pending', 'evt_six_day_naksa'],
       ['amer_win_pending', 'evt_amer_standoff_win'],
@@ -3226,7 +3228,7 @@ export function resolveEventChoice(state: GameState, choice: EventChoice): GameS
       ['ussr_volunteers_fight_pending', 'evt_ussr_volunteers_fight'],
       ['america_visit_both_win', 'evt_coming_to_america_both_yes'],
       ['america_visit_both_lose', 'evt_coming_to_america_both_no'],
-      ['fajr_coup_pending', 'evt_operation_fajr_usa'],
+      ['fajr_coup_pending', 'evt_operation_fajr_coup'],
       ['barakah_usa_pending', 'evt_barakah_usa'],
       ['nakba_usa_pending', 'evt_nakba_usa'],
       ['samson_usa_pending', 'evt_samson_usa'],
@@ -3766,6 +3768,33 @@ export function advanceMonth(state: GameState): GameState {
         twDelta >= 0 ? `+${twDelta}` : twDelta
       }`,
     });
+  }
+
+  // Six-Day War: Syria lead-up
+  const syria = nextCountries.syria;
+  const syriaIndependent = !!syria && !syria.isProtectorate;
+  ensureFlag('syria_independent_no_defense', syriaIndependent && !syria.hasDefenseTreaty);
+  if (syriaIndependent && syria.hasDefenseTreaty) ensureFlag('syria_defense_pact', true);
+
+  // Six-Day War: June 1967 opening
+  if (
+    nextFlags.includes('june_1967_war_inevitable') &&
+    nextYear * 12 + nextMonth >= 1967 * 12 + 6 &&
+    !['june_air_battle_done', 'air_focus_won_pending', 'air_focus_lost_pending',
+      'barakah_pending', 'naksa_pending', 'barakah_occurred', 'naksa_occurred']
+      .some((f) => nextFlags.includes(f))
+  ) {
+    const amer = nextFlags.includes('amer_eliminated');
+    const mil = nextEgypt.militaryCompetence;
+    if (nextFlags.includes('iaf_air_supremacy')) {
+      // Fajr already failed: go straight to the land war
+      const p = clamp(0.2 + (mil - 3) * 0.1 + (amer ? 0.15 : 0), 0.1, 0.9);
+      ensureFlag(Math.random() <= p ? 'barakah_pending' : 'naksa_pending', true);
+      ensureFlag('june_air_battle_done', true);
+    } else {
+      const p = clamp(0.15 + (mil - 4) * 0.1 + (amer ? 0.2 : 0), 0.1, 0.8);
+      ensureFlag(Math.random() <= p ? 'air_focus_won_pending' : 'air_focus_lost_pending', true);
+    }
   }
 
   // 6. UAR Provincial Neglect & Cherished Ticks
